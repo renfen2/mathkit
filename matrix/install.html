@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>安装到手机 / 电脑 · 矩阵计算器</title>
+<meta name="theme-color" content="#4f8cff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="css/home.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <img src="icons/icon-192.png" alt="">
+    <span>安装指南</span>
+    <span class="ver">矩阵计算器</span>
+  </div>
+  <div class="tools">
+    <a class="btn ghost" href="index.html">返回首页</a>
+    <button class="icon-btn" id="themeBtn" title="切换深色 / 浅色">🌙</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="install-cta">
+    <button class="btn primary big" data-pwa-install data-label="一键安装到桌面 / 主屏">一键安装到桌面 / 主屏</button>
+    <a class="btn big ghost" href="app.html">直接打开完整版</a>
+    <span class="hint">点「一键安装」，浏览器会弹出系统安装框，确认即可。<br>不装也能用，装了图标更好找、断网也能开。</span>
+  </div>
+
+  <section class="card">
+    <h3 class="sec-title">装和不装，有什么区别？</h3>
+    <table class="compare">
+      <thead>
+        <tr><th></th><th>直接打开网页</th><th>安装到桌面 / 主屏</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>怎么打开</td><td>浏览器输入网址</td><td>点桌面 / 主屏图标</td></tr>
+        <tr><td>界面</td><td>有地址栏和标签页</td><td>全屏，像独立 App</td></tr>
+        <tr><td>断网</td><td>打不开</td><td>能打开（用本地缓存）</td></tr>
+        <tr><td>更新</td><td>自动</td><td>自动</td></tr>
+        <tr><td>数据</td><td colspan="2">都存在本机浏览器里，两种打开方式共用同一份数据</td></tr>
+      </tbody>
+    </table>
+    <p class="hint">结论：装不装都能用。手机上推荐装一下，图标好找、全屏、断网也能看。</p>
+  </section>
+
+  <section class="card">
+    <h3 class="sec-title">安卓：直接下载安装包（APK）</h3>
+    <p class="hint">不想折腾浏览器？下载安装包，点一下就能装到手机上（系统会提示「未知来源」，允许即可）。</p>
+    <p class="hint"><b>注意</b>：这个包依赖 Google 的校验服务；国内手机通常连不上，可能显示地址栏。要无地址栏请用下面的「离线版」。</p>
+    <div class="install-cta">
+      <a class="btn primary big" href="download/matrix-calc.apk" download>下载安卓安装包（3.6 MB）</a>
+      <span class="hint">仅限安卓；iPhone 请用 Safari 添加到主屏幕。</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h3 class="sec-title">安卓：独立离线版（推荐 · 无地址栏）</h3>
+    <p class="hint">把全部网页文件打包在 App 内，<b>不联网也能用</b>，而且<b>不依赖 Google 校验</b>，打开就是全屏无地址栏。</p>
+    <div class="install-cta">
+      <a class="btn big" href="download/matrix-calc-offline.apk" download>下载离线版（150 KB）</a>
+      <span class="hint">更新方式：App 内会提示新版本，点提示去下载新包即可。</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="install-grid">
+      <div class="qr-box">
+        <div class="qr-title">用电脑打开本页，手机扫这个码</div>
+        <div id="qr"></div>
+        <div class="qr-url" id="qrUrl"></div>
+        <div class="qr-warn" id="qrWarn" hidden>
+          当前是本地文件（file://）打开，二维码指向本地路径，手机扫不到。<br>
+          请先用网址（如 matrix-calc.pages.dev）打开本页。
+        </div>
+      </div>
+
+      <div class="step-list">
+        <div class="step-card">
+          <h4>安卓 <span class="os">Chrome / Edge / 华为浏览器</span></h4>
+          <ol>
+            <li>点上面的 <b>直接打开完整版</b>（手机不用扫自己屏幕上的码）</li>
+            <li>点右上角 <b>⋮</b> 菜单 → <b>添加到主屏幕</b> / <b>安装应用</b></li>
+            <li>确认后，桌面出现图标，点开就是全屏应用</li>
+          </ol>
+        </div>
+
+        <div class="step-card">
+          <h4>iPhone <span class="os">必须用 Safari</span></h4>
+          <ol>
+            <li>用 <b>Safari</b>（不能用 Chrome）打开完整版</li>
+            <li>点底部 <b>分享</b> 按钮（方框 + 向上箭头）</li>
+            <li>选择 <b>添加到主屏幕</b> → <b>添加</b></li>
+            <li>主屏出现图标，打开后无地址栏，断网可用</li>
+          </ol>
+        </div>
+
+        <div class="step-card">
+          <h4>电脑 <span class="os">Windows / Mac</span></h4>
+          <ol>
+            <li>用 <b>Chrome</b> 或 <b>Edge</b> 打开完整版</li>
+            <li>点地址栏右侧的 <b>安装</b> 图标（或菜单 → 应用 → 安装此站点）</li>
+            <li>桌面出现图标，双击就是独立窗口；不想装就直接用网页版，功能一样</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <p class="hint">
+    数据保存在本机，不会上传。完整版还有历史矩阵、动画演示和云同步。
+  </p>
+
+</main>
+
+<script src="core/storage.js"></script>
+<script src="js/data.js"></script>
+<script src="js/ui-layer.js"></script>
+<script src="js/vendor/qrcode.js"></script>
+<script src="js/pwa-install.js"></script>
+<script>
+(function () {
+  'use strict';
+  var Q = window.qrcode || window.QRCode;
+
+  /* 主题 */
+  try {
+    var settings = window.Data ? window.Data.settings.load() : { theme: 'dark' };
+    document.documentElement.setAttribute('data-theme', settings.theme);
+    var tb = document.getElementById('themeBtn');
+    tb.textContent = settings.theme === 'dark' ? '🌙' : '☀️';
+    tb.addEventListener('click', function () {
+      var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      tb.textContent = next === 'dark' ? '🌙' : '☀️';
+      if (window.MatrixStorage) {
+        settings.theme = next;
+        window.Data.settings.save(settings);
+      }
+    });
+  } catch (e) { /* 忽略 */ }
+
+  /* 二维码（指向 app 页，手机扫码直接进完整版） */
+  var url = new URL('app.html', location.href).href;
+  var qrHost = document.getElementById('qr');
+  var urlEl = document.getElementById('qrUrl');
+  var warn = document.getElementById('qrWarn');
+  urlEl.textContent = url;
+
+  var isHttp = location.protocol === 'http:' || location.protocol === 'https:';
+  if (!isHttp) {
+    warn.hidden = false;
+    qrHost.textContent = '';
+    return;
+  }
+
+  try {
+    var qr = Q(0, 'M');
+    qr.addData(url);
+    qr.make();
+    qrHost.innerHTML = qr.createSvgTag({ cellSize: 5, margin: 0, scalable: true });
+  } catch (e) {
+    qrHost.textContent = '二维码生成失败';
+  }
+})();
+</script>
+</body>
+</html>

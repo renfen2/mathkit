@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="有限集合运算：空格分隔集合，计算交并差、关系、幂集、笛卡尔积与 Venn 图高亮。">
+  <link rel="icon" type="image/svg+xml" href="../../assets/icon.svg">
+  <meta name="theme-color" content="#090d12">
+  <title>Mathkit · 有限集合运算</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ha-theme');
+        document.documentElement.dataset.theme = saved === 'light' ? 'light' : 'dark';
+      } catch (error) {
+        document.documentElement.dataset.theme = 'dark';
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/base.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="set.css">
+</head>
+<body class="set-page">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../../portal.html" aria-label="返回数学工具箱门户">
+        <span class="brand-mark">
+          <img src="../../assets/icon.svg" alt="" width="30" height="30">
+        </span>
+        <span class="brand-text">
+          <span class="brand-title">数学工具箱</span>
+          <span class="brand-sub">Set Operations</span>
+        </span>
+      </a>
+      <div class="topbar-actions">
+        <a class="back-button" href="../../portal.html" aria-label="返回主页">
+          <span class="back-icon" aria-hidden="true">←</span>
+          <span class="back-label">返回主页</span>
+        </a>
+        <span class="version-chip">V6.0</span>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换到亮色主题">
+          <span id="theme-icon" class="theme-icon" aria-hidden="true">☀</span>
+          <span id="theme-label">亮色</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <h1 class="visually-hidden">数学工具箱 · 有限集合运算 · 解析、二元运算、关系、幂集、笛卡尔积与 Venn 图</h1>
+
+    <div class="notice">
+      <span class="notice-dot" aria-hidden="true"></span>
+      <div>
+        用空格分隔元素；可写 <code>{1 2 3}</code> 或 <code>1 2 3</code>。
+        A 中按 Enter 跳到 B，B 中按 Enter 直接解析；空输入表示空集 ∅。
+      </div>
+    </div>
+
+    <section class="set-workspace" aria-label="有限集合解析工作区">
+      <article class="panel set-input-panel">
+        <div class="panel-head">
+          <div>
+            <h2>输入集合 A 与 B</h2>
+            <p>元素用空格分隔，数字与字母都可以。</p>
+          </div>
+          <span class="badge muted">空格分隔</span>
+        </div>
+
+        <div class="set-form">
+          <div class="set-field">
+            <label for="set-a">集合 A</label>
+            <input id="set-a" class="set-input" type="text"
+              autocomplete="off" spellcheck="false"
+              placeholder="1 2 3 a">
+          </div>
+          <div class="set-field">
+            <label for="set-b">集合 B</label>
+            <input id="set-b" class="set-input" type="text"
+              autocomplete="off" spellcheck="false"
+              placeholder="{1 2 3 a b}">
+          </div>
+        </div>
+
+        <p class="field-note">
+          用空格分隔元素；大括号可省略，必须成对。重复元素只保留第一次出现。
+          A 中按 Enter 跳到 B，B 中按 Enter 解析。
+        </p>
+
+        <div class="panel-actions">
+          <button id="parse-set-button" class="btn primary" type="button">解析</button>
+          <button id="clear-set-button" class="btn ghost" type="button">清空</button>
+          <button id="example-set-button" class="btn ghost" type="button">填入示例</button>
+          <span id="set-status" class="input-status" aria-live="polite"></span>
+        </div>
+
+        <p id="set-error" class="error" hidden></p>
+
+        <details class="help">
+          <summary>输入规则</summary>
+          <ul>
+            <li>用空格分隔元素，例如 <code>1 2 3 a</code>。</li>
+            <li>大括号可写可不写，但必须成对，例如 <code>{1 2 3}</code>。</li>
+            <li>元素首尾空格会被去掉，重复元素只保留一次。</li>
+            <li>空输入表示空集 <code>∅</code>；使用逗号会提示改用空格。</li>
+            <li>A 输入框按 Enter 跳到 B；B 输入框按 Enter 直接解析。</li>
+            <li>解析后自动计算二元运算、关系、幂集与笛卡尔积。</li>
+            <li>幂集在 <code>|A| ≤ 6</code> 时展示；超过 6 个元素只提示，不生成全部子集。</li>
+            <li>点击二元运算卡片可在 Venn 图中高亮对应区域。</li>
+            <li>所有结果默认折叠，点击结果标题展开。</li>
+          </ul>
+        </details>
+      </article>
+    </section>
+
+    <section class="set-results" id="set-results" hidden aria-label="集合运算结果">
+      <div class="set-results-bar">
+        <div class="set-results-status">
+          <span class="badge success">已解析</span>
+          <span id="set-result-summary" class="result-summary">结果已生成。</span>
+        </div>
+        <span class="demo-note">结果默认折叠，点击标题展开。</span>
+      </div>
+
+      <details class="panel set-section set-disclosure" id="set-parsed-details">
+        <summary class="set-disclosure-summary">
+          <span class="set-disclosure-title">解析结果</span>
+          <span class="set-disclosure-meta">
+            <span id="set-cardinality-a" class="badge muted">|A| = 0</span>
+            <span id="set-cardinality-b" class="badge muted">|B| = 0</span>
+          </span>
+          <span class="disclosure-chevron" aria-hidden="true">▾</span>
+        </summary>
+        <div class="set-disclosure-body">
+          <div class="set-result-grid">
+            <article class="set-result-card">
+              <div class="set-result-head">
+                <span class="set-result-title">集合 A</span>
+              </div>
+              <div id="set-value-a" class="set-value">∅</div>
+            </article>
+
+            <article class="set-result-card">
+              <div class="set-result-head">
+                <span class="set-result-title">集合 B</span>
+              </div>
+              <div id="set-value-b" class="set-value">∅</div>
+            </article>
+          </div>
+
+          <p class="demo-note">展示顺序为元素首次出现的顺序；重复元素已去掉；空集显示为 ∅。</p>
+
+          <p class="set-next-note">
+            <strong>V6.0 · 第四步</strong>：
+            四步功能已完成：解析、二元运算、关系判定、幂集、笛卡尔积与 Venn 图高亮。
+            所有结果默认折叠。
+          </p>
+        </div>
+      </details>
+
+      <details class="panel set-section set-disclosure" id="set-operations-details">
+        <summary class="set-disclosure-summary">
+          <span class="set-disclosure-title">二元运算与 Venn 图</span>
+          <span class="set-disclosure-meta">
+            <span class="badge muted">4 个结果</span>
+          </span>
+          <span class="disclosure-chevron" aria-hidden="true">▾</span>
+        </summary>
+        <div class="set-disclosure-body">
+          <p class="field-note">
+            点击运算卡片可在下方 Venn 图高亮对应区域；再次点击同一卡片取消高亮。
+          </p>
+
+          <div class="set-op-grid">
+            <button class="set-op-card" type="button" data-operation="intersection" aria-pressed="false">
+              <span class="set-op-head">
+                <span class="set-op-title">A ∩ B</span>
+                <span id="op-intersection-count" class="badge muted">0 个元素</span>
+              </span>
+              <span id="op-intersection-value" class="set-value">∅</span>
+            </button>
+
+            <button class="set-op-card" type="button" data-operation="union" aria-pressed="false">
+              <span class="set-op-head">
+                <span class="set-op-title">A ∪ B</span>
+                <span id="op-union-count" class="badge muted">0 个元素</span>
+              </span>
+              <span id="op-union-value" class="set-value">∅</span>
+            </button>
+
+            <button class="set-op-card" type="button" data-operation="difference" aria-pressed="false">
+              <span class="set-op-head">
+                <span class="set-op-title">A − B</span>
+                <span id="op-difference-count" class="badge muted">0 个元素</span>
+              </span>
+              <span id="op-difference-value" class="set-value">∅</span>
+            </button>
+
+            <button class="set-op-card" type="button" data-operation="symmetric" aria-pressed="false">
+              <span class="set-op-head">
+                <span class="set-op-title">A △ B</span>
+                <span id="op-symmetric-count" class="badge muted">0 个元素</span>
+              </span>
+              <span id="op-symmetric-value" class="set-value">∅</span>
+            </button>
+          </div>
+
+          <div class="venn-block" id="set-venn-section">
+            <div class="venn-block-head">
+              <span class="venn-block-title">Venn 图</span>
+              <button id="venn-clear" class="btn ghost small" type="button" disabled>
+                清除高亮
+              </button>
+            </div>
+
+            <div class="venn-layout">
+              <svg class="venn-figure" viewBox="0 0 420 320" role="img"
+                aria-label="集合 A 与 B 的两个相交圆 Venn 图">
+                <defs>
+                  <clipPath id="venn-clip-b">
+                    <circle cx="260" cy="160" r="100"></circle>
+                  </clipPath>
+                  <mask id="venn-mask-not-b" maskUnits="userSpaceOnUse"
+                    x="0" y="0" width="420" height="320">
+                    <rect width="420" height="320" fill="#ffffff"></rect>
+                    <circle cx="260" cy="160" r="100" fill="#000000"></circle>
+                  </mask>
+                  <mask id="venn-mask-not-a" maskUnits="userSpaceOnUse"
+                    x="0" y="0" width="420" height="320">
+                    <rect width="420" height="320" fill="#ffffff"></rect>
+                    <circle cx="160" cy="160" r="100" fill="#000000"></circle>
+                  </mask>
+                </defs>
+
+                <circle class="venn-base" cx="160" cy="160" r="100"></circle>
+                <circle class="venn-base" cx="260" cy="160" r="100"></circle>
+
+                <g id="venn-region-union" class="venn-region">
+                  <circle cx="160" cy="160" r="100"></circle>
+                  <circle cx="260" cy="160" r="100"></circle>
+                </g>
+                <g id="venn-region-a-only" class="venn-region" mask="url(#venn-mask-not-b)">
+                  <circle cx="160" cy="160" r="100"></circle>
+                </g>
+                <g id="venn-region-b-only" class="venn-region" mask="url(#venn-mask-not-a)">
+                  <circle cx="260" cy="160" r="100"></circle>
+                </g>
+                <g id="venn-region-intersection" class="venn-region" clip-path="url(#venn-clip-b)">
+                  <circle cx="160" cy="160" r="100"></circle>
+                </g>
+
+                <circle class="venn-outline" cx="160" cy="160" r="100"></circle>
+                <circle class="venn-outline" cx="260" cy="160" r="100"></circle>
+                <text class="venn-label" x="92" y="166">A</text>
+                <text class="venn-label" x="328" y="166">B</text>
+              </svg>
+
+              <div class="venn-side">
+                <p id="venn-caption" class="venn-caption" aria-live="polite">
+                  尚未选择运算。点击“二元运算”卡片查看高亮。
+                </p>
+                <ul class="venn-key">
+                  <li>左圆：集合 A</li>
+                  <li>右圆：集合 B</li>
+                  <li>交叠：A ∩ B</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details class="panel set-section set-disclosure" id="set-relations-details">
+        <summary class="set-disclosure-summary">
+          <span class="set-disclosure-title">关系判定</span>
+          <span class="set-disclosure-meta">
+            <span class="badge muted">4 个结果</span>
+          </span>
+          <span class="disclosure-chevron" aria-hidden="true">▾</span>
+        </summary>
+        <div class="set-disclosure-body">
+          <div class="set-relation-grid">
+            <article class="relation-card" id="relation-a-subset-b">
+              <div class="relation-head">
+                <h3>A ⊆ B</h3>
+                <span class="relation-status">—</span>
+              </div>
+              <p class="relation-detail">解析后显示判定。</p>
+            </article>
+
+            <article class="relation-card" id="relation-b-subset-a">
+              <div class="relation-head">
+                <h3>B ⊆ A</h3>
+                <span class="relation-status">—</span>
+              </div>
+              <p class="relation-detail">解析后显示判定。</p>
+            </article>
+
+            <article class="relation-card" id="relation-equal">
+              <div class="relation-head">
+                <h3>A = B</h3>
+                <span class="relation-status">—</span>
+              </div>
+              <p class="relation-detail">解析后显示判定。</p>
+            </article>
+
+            <article class="relation-card" id="relation-disjoint">
+              <div class="relation-head">
+                <h3>A ∩ B = ∅</h3>
+                <span class="relation-status">—</span>
+              </div>
+              <p class="relation-detail">解析后显示判定。</p>
+            </article>
+          </div>
+        </div>
+      </details>
+
+      <details class="panel set-section set-disclosure" id="set-powerset-details">
+        <summary class="set-disclosure-summary">
+          <span class="set-disclosure-title">A 的幂集</span>
+          <span class="set-disclosure-meta">
+            <span id="powerset-count" class="badge muted">0 个子集</span>
+          </span>
+          <span class="disclosure-chevron" aria-hidden="true">▾</span>
+        </summary>
+        <div class="set-disclosure-body">
+          <p class="field-note">集合 A 的所有子集；|A| &gt; 6 时不展示。</p>
+          <div id="powerset-list" class="set-chip-list"></div>
+          <p id="powerset-warning" class="set-warning" hidden>
+            元素过多，不支持展示幂集。
+          </p>
+        </div>
+      </details>
+
+      <details class="panel set-section set-disclosure" id="set-cartesian-details">
+        <summary class="set-disclosure-summary">
+          <span class="set-disclosure-title">A × B 笛卡尔积</span>
+          <span class="set-disclosure-meta">
+            <span id="cartesian-count" class="badge muted">0 个有序对</span>
+          </span>
+          <span class="disclosure-chevron" aria-hidden="true">▾</span>
+        </summary>
+        <div class="set-disclosure-body">
+          <p class="field-note">按 A 中元素顺序，再按 B 中元素顺序展示有序对。</p>
+          <div id="cartesian-list" class="set-chip-list"></div>
+          <p id="cartesian-empty" class="set-empty-note" hidden>
+            A 或 B 为空集，没有有序对。
+          </p>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p>V6.0 · 数学分析 · 有限集合运算 · 第四步</p>
+      <p>
+        <a href="../../portal.html">返回主页</a>
+        <span aria-hidden="true">·</span>
+        <a href="../../tests/tests.html">自动化测试</a>
+        <span aria-hidden="true">·</span>
+        <a href="../../README.md">使用说明</a>
+      </p>
+    </div>
+  </footer>
+
+  <script defer src="../../js/ui/theme.js"></script>
+  <script defer src="../../js/ui/dom.js"></script>
+  <script defer src="set-core.js"></script>
+  <script defer src="set-page.js"></script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+﻿_check/
+node_modules/
+_backups/
+*.log

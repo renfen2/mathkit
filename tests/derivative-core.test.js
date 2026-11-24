@@ -1,0 +1,143 @@
+(function () {
+  'use strict';
+
+  const {
+    derive,
+    parse,
+    evaluate,
+    parsePoint,
+    tangent,
+    DerivativeError,
+  } = window.HA.Analysis.Derivative;
+  const { test, assert, assertEqual, assertThrows } = window.Test;
+
+  test('导数：多项式', () => {
+    const result = derive('x^2 - 2*x');
+    assertEqual(result.inputText, 'x^2 - 2*x');
+    assertEqual(result.derivativeText, '2*x - 2');
+  });
+
+  test('导数：支持 2x 隐式乘法', () => {
+    const result = derive('x^2 - 2x + 1');
+    assertEqual(result.inputText, 'x^2 - 2*x + 1');
+    assertEqual(result.derivativeText, '2*x - 2');
+  });
+
+  test('导数：幂与常数', () => {
+    assertEqual(derive('x^3').derivativeText, '3*x^2');
+    assertEqual(derive('5').derivativeText, '0');
+    assertEqual(derive('x').derivativeText, '1');
+  });
+
+  test('导数：sin 与 cos', () => {
+    assertEqual(derive('sin(x)').derivativeText, 'cos(x)');
+    assertEqual(derive('cos(x)').derivativeText, '-sin(x)');
+  });
+
+  test('导数：e^x 与 ln(x)', () => {
+    assertEqual(derive('e^x').derivativeText, 'e^x');
+    assertEqual(derive('ln(x)').derivativeText, '1/x');
+  });
+
+  test('导数：乘积法则', () => {
+    assertEqual(derive('x*sin(x)').derivativeText, 'sin(x) + x*cos(x)');
+  });
+
+  test('导数：链式法则', () => {
+    assertEqual(derive('sin(x^2)').derivativeText, 'cos(x^2)*2*x');
+  });
+
+  test('导数：商法则', () => {
+    assertEqual(derive('1/x').derivativeText, '-1/x^2');
+  });
+
+  test('导数：不支持的高级函数', () => {
+    assertThrows(() => derive('tan(x)'), 'tan');
+    assertThrows(() => derive('sqrt(x)'), 'sqrt');
+    const error = assertThrows(() => derive('x^x'));
+    assert(error instanceof DerivativeError);
+  });
+
+  test('导数：语法错误', () => {
+    assertThrows(() => derive(''));
+    assertThrows(() => derive('x^'));
+    assertThrows(() => derive('(x+1'));
+    assertThrows(() => derive('sin x'));
+  });
+
+  test('导数：支持常数 e 与 pi', () => {
+    assertEqual(derive('e').derivativeText, '0');
+    assertEqual(derive('pi').derivativeText, '0');
+    assertEqual(derive('e^x').derivativeText, 'e^x');
+  });
+
+  test('切线：数值求值与切点解析', () => {
+    assertEqual(evaluate(parse('x^2'), 2), 4);
+    assertEqual(parsePoint('1/2'), 0.5);
+    assertEqual(parsePoint('x = 1'), 1);
+    assertEqual(parsePoint('-2'), -2);
+    assertThrows(() => parsePoint('abc'));
+    assertThrows(() => parsePoint('1/0'));
+  });
+
+  test('切线：x^2 在 x=1 的方程', () => {
+    const result = derive('x^2');
+    const t = tangent(result.ast, result.derivative, 1);
+    assertEqual(t.pointText, '(1, 1)');
+    assertEqual(t.slopeText, '2');
+    assertEqual(t.equation, 'y = 2x - 1');
+
+    const negative = tangent(result.ast, result.derivative, -1);
+    assertEqual(negative.pointText, '(-1, 1)');
+    assertEqual(negative.slopeText, '-2');
+    assertEqual(negative.equation, 'y = -2x - 1');
+  });
+
+  test('切线：零斜率与定义域错误', () => {
+    const flat = derive('x^2 - 2x + 1');
+    const t = tangent(flat.ast, flat.derivative, 1);
+    assertEqual(t.pointText, '(1, 0)');
+    assertEqual(t.slopeText, '0');
+    assertEqual(t.equation, 'y = 0');
+
+    const log = derive('ln(x)');
+    const logTangent = tangent(log.ast, log.derivative, 1);
+    assertEqual(logTangent.equation, 'y = x - 1');
+    assertThrows(() => tangent(log.ast, log.derivative, 0));
+    assertThrows(() => tangent(log.ast, log.derivative, -1));
+  });
+
+  test('切线：小数最多 3 位与极端斜率科学计数', () => {
+    const square = derive('x^2');
+    const decimal = tangent(square.ast, square.derivative, 1 / 3);
+    assertEqual(decimal.pointText, '(0.333, 0.111)');
+    assertEqual(decimal.slopeText, '0.667');
+    assertEqual(decimal.equation, 'y = 0.667x - 0.111');
+
+    const high = derive('x^10');
+    const large = tangent(high.ast, high.derivative, 5);
+    assert(large.slopeText.includes('e+'));
+    assert(large.equation.includes('e+'));
+  });
+
+  test('输入：上标、乘除符号与科学计算器写法', () => {
+    const unicode = derive('x² + 2×x');
+    assertEqual(unicode.inputText, 'x^2 + 2*x');
+    assertEqual(unicode.derivativeText, '2*x + 2');
+    assertEqual(derive('eˣ').derivativeText, 'e^x');
+    assertEqual(derive('x²³').derivativeText, '23*x^22');
+  });
+
+  test('切线：斜率为 0 时不显示 x', () => {
+    const constant = derive('5');
+    const flat = tangent(constant.ast, constant.derivative, 1);
+    assertEqual(flat.slopeText, '0');
+    assertEqual(flat.equation, 'y = 5');
+    assert(!flat.equation.includes('x'));
+
+    const square = derive('x^2');
+    const vertex = tangent(square.ast, square.derivative, 0);
+    assertEqual(vertex.equation, 'y = 0');
+    assert(!vertex.equation.includes('x'));
+  });
+})();

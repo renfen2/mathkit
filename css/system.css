@@ -1,0 +1,68 @@
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+.input-panel,
+.result-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.result-panel .empty-state {
+  flex: 1;
+}
+
+.steps-panel,
+.about-panel {
+  margin-top: 16px;
+}
+
+.about-panel {
+  padding: 14px 16px;
+}
+
+@media (max-width: 960px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .result-panel .empty-state {
+    min-height: 220px;
+  }
+}
+
+@media (max-width: 640px) {
+  .panel {
+    padding: 13px;
+  }
+
+  .coeff-input {
+    width: 50px;
+    height: 34px;
+  }
+
+  .panel-actions {
+    align-items: stretch;
+  }
+
+  .input-status {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .step-matrices {
+    padding-left: 0;
+  }
+
+  .step-explanation {
+    margin-left: 0;
+  }
+
+  .stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

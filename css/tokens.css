@@ -1,0 +1,82 @@
+/* 设计令牌：深色为默认主题，亮色通过 data-theme="light" 切换 */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #090d12;
+  --bg-glow: radial-gradient(1100px 520px at 18% -8%, rgba(59, 130, 246, 0.1), transparent 60%);
+  --surface: #101720;
+  --surface-2: #0b1118;
+  --surface-3: #151f2b;
+  --surface-hover: #182331;
+
+  --border: #213043;
+  --border-soft: #192534;
+
+  --text: #e6edf5;
+  --text-dim: #9aa8ba;
+  --text-faint: #64748b;
+
+  --accent: #3b82f6;
+  --accent-hover: #60a5fa;
+  --accent-soft: rgba(59, 130, 246, 0.14);
+  --accent-border: rgba(59, 130, 246, 0.45);
+
+  --success: #34d399;
+  --success-soft: rgba(52, 211, 153, 0.1);
+  --warning: #fbbf24;
+  --warning-soft: rgba(251, 191, 36, 0.08);
+  --danger: #f87171;
+  --danger-soft: rgba(248, 113, 113, 0.09);
+
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+
+  --anim-target-start: rgba(59, 130, 246, 0.26);
+  --anim-target-end: rgba(59, 130, 246, 0.13);
+  --anim-source: rgba(59, 130, 246, 0.06);
+  --anim-pivot: rgba(59, 130, 246, 0.09);
+
+  --radius: 12px;
+  --radius-sm: 8px;
+
+  --font-ui: "Inter", "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, "SFMono-Regular", monospace;
+  --font-math: "Cambria Math", "Times New Roman", "Songti SC", serif;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  --bg: #f3f6fb;
+  --bg-glow: radial-gradient(1000px 480px at 18% -10%, rgba(37, 99, 235, 0.08), transparent 60%);
+  --surface: #ffffff;
+  --surface-2: #f7f9fc;
+  --surface-3: #eef3f9;
+  --surface-hover: #e8eff8;
+
+  --border: #d8e1ec;
+  --border-soft: #e7edf5;
+
+  --text: #0f172a;
+  --text-dim: #526174;
+  --text-faint: #8b98a8;
+
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-soft: rgba(37, 99, 235, 0.08);
+  --accent-border: rgba(37, 99, 235, 0.35);
+
+  --success: #059669;
+  --success-soft: rgba(5, 150, 105, 0.08);
+  --warning: #b45309;
+  --warning-soft: rgba(180, 83, 9, 0.07);
+  --danger: #dc2626;
+  --danger-soft: #fef2f2;
+
+  --shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+
+  --anim-target-start: rgba(37, 99, 235, 0.16);
+  --anim-target-end: rgba(37, 99, 235, 0.07);
+  --anim-source: rgba(37, 99, 235, 0.04);
+  --anim-pivot: rgba(37, 99, 235, 0.06);
+}

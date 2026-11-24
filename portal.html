@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="数学工具箱门户：线性方程组、矩阵计算与二次型、集合运算、导数与切线。">
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+  <meta name="theme-color" content="#090d12">
+  <title>Mathkit</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ha-theme');
+        document.documentElement.dataset.theme = saved === 'light' ? 'light' : 'dark';
+      } catch (error) {
+        document.documentElement.dataset.theme = 'dark';
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/portal.css">
+</head>
+<body class="portal-page">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="portal.html" aria-label="数学工具箱门户">
+        <span class="brand-mark">
+          <img src="assets/icon.svg" alt="" width="30" height="30">
+        </span>
+        <span class="brand-text">
+          <span class="brand-title">数学工具箱</span>
+          <span class="brand-sub">Mathkit</span>
+        </span>
+      </a>
+      <div class="topbar-actions">
+        <span class="version-chip">V6.0</span>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换到亮色主题">
+          <span id="theme-icon" class="theme-icon" aria-hidden="true">☀</span>
+          <span id="theme-label">亮色</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="portal-hero" aria-labelledby="portal-title">
+      <div class="hero-copy">
+        <p class="hero-eyebrow">MATHKIT · V6.0</p>
+        <h1 id="portal-title">数学工具箱</h1>
+        <p class="hero-subtitle">
+          把线性方程组、矩阵计算与数学分析工具集中到一个入口。
+          精确计算，步骤可查，界面保持统一。
+        </p>
+        <div class="hero-meta">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>4 个模块 · 4 个可用</span>
+        </div>
+      </div>
+
+      <div class="hero-watermark" aria-hidden="true">
+        <span class="watermark-label">A</span>
+        <div class="watermark-matrix">
+          <span>2</span><span>1</span><span>−1</span>
+          <span>−3</span><span>−1</span><span>2</span>
+          <span>−2</span><span>1</span><span>2</span>
+        </div>
+        <span class="watermark-caption">A · x = b</span>
+      </div>
+    </section>
+
+    <section class="module-section" aria-labelledby="algebra-title">
+      <div class="section-heading">
+        <div>
+          <p class="section-kicker">LINEAR ALGEBRA</p>
+          <h2 id="algebra-title">高等代数</h2>
+        </div>
+        <span class="section-count">2 个模块</span>
+      </div>
+
+      <div class="module-grid">
+        <a class="module-card module-card--internal" href="linear/equation.html">
+          <div class="card-top">
+            <span class="card-icon" aria-hidden="true">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+                <path d="M5 4h13M5 12h8M5 20h13"></path>
+                <path d="M18 8v8"></path>
+              </svg>
+            </span>
+            <span class="card-tag card-tag--internal">站内工具</span>
+          </div>
+          <h3>线性方程组</h3>
+          <p>输入系数表格，精确求解方程组，查看行最简形、参数化通解与矩阵变换动画。</p>
+          <div class="card-foot">
+            <span class="card-action">
+              打开工具
+              <span aria-hidden="true">→</span>
+            </span>
+          </div>
+        </a>
+
+        <a class="module-card module-card--internal" href="matrix/app.html">
+          <div class="card-top">
+            <span class="card-icon" aria-hidden="true">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+                <rect x="4" y="4" width="5" height="5" rx="1"></rect>
+                <rect x="10" y="4" width="5" height="5" rx="1"></rect>
+                <rect x="16" y="4" width="5" height="5" rx="1"></rect>
+                <rect x="4" y="10" width="5" height="5" rx="1"></rect>
+                <rect x="10" y="10" width="5" height="5" rx="1"></rect>
+                <rect x="16" y="10" width="5" height="5" rx="1"></rect>
+              </svg>
+            </span>
+            <span class="card-tag card-tag--internal">站内工具</span>
+          </div>
+          <h3>矩阵计算与二次型</h3>
+          <p>矩阵运算、行列式、逆、秩与二次型化简。矩阵运算、行列式、逆、秩与二次型化简，含动画演示。</p>
+          <div class="card-foot">
+            <span class="card-action">
+              打开工具
+              <span aria-hidden="true">→</span>
+            </span>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <section class="module-section" aria-labelledby="analysis-title">
+      <div class="section-heading">
+        <div>
+          <p class="section-kicker">MATHEMATICAL ANALYSIS</p>
+          <h2 id="analysis-title">数学分析</h2>
+        </div>
+        <span class="section-count">2 个模块</span>
+      </div>
+
+      <div class="module-grid">
+        <a class="module-card module-card--internal" href="analysis/set/index.html">
+          <div class="card-top">
+            <span class="card-icon" aria-hidden="true">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="1.7">
+                <circle cx="9" cy="12" r="5.2"></circle>
+                <circle cx="15" cy="12" r="5.2"></circle>
+              </svg>
+            </span>
+            <span class="card-tag card-tag--internal">站内工具</span>
+          </div>
+          <h3>有限集合运算</h3>
+          <p>空格分隔输入，自动去重，计算交并差、关系、幂集、笛卡尔积与 Venn 高亮；结果默认折叠。</p>
+          <div class="card-foot">
+            <span class="card-action">
+              打开工具
+              <span aria-hidden="true">→</span>
+            </span>
+          </div>
+        </a>
+
+        <a class="module-card module-card--internal" href="analysis/derivative/index.html">
+          <div class="card-top">
+            <span class="card-icon" aria-hidden="true">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+                <path d="M4 18c4-1 5-10 9-10 3 0 3 5 7 5"></path>
+                <path d="M4 15h16"></path>
+                <circle cx="13" cy="11" r="1.2" fill="currentColor" stroke="none"></circle>
+              </svg>
+            </span>
+            <span class="card-tag card-tag--internal">第四步</span>
+          </div>
+          <h3>导数与切线</h3>
+          <p>快捷键输入指数与函数，求导、切线、1:1 图像；滑块或数字框调整 x0。</p>
+          <div class="card-foot">
+            <span class="card-action">
+              打开工具
+              <span aria-hidden="true">→</span>
+            </span>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <section class="portal-note">
+      <span class="notice-dot" aria-hidden="true"></span>
+      <p>
+        有限集合运算四步已完成；导数与切线四步已完成：求导、切线、图像与动态滑块。
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p>V6.0 · 门户 · 纯前端 · 无构建工具</p>
+      <p>
+        <a href="linear/equation.html">线性方程组</a>
+        <span aria-hidden="true">·</span>
+        <a href="tests/tests.html">自动化测试</a>
+        <span aria-hidden="true">·</span>
+        <a href="README.md">使用说明</a>
+      </p>
+    </div>
+  </footer>
+
+  <script defer src="js/ui/theme.js"></script>
+  <script defer src="js/portal.js"></script>
+</body>
+</html>

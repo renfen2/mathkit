@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>示例插件</title>
+<style>
+  :root { --bg: #11151f; --text: #e6eaf2; --muted: #8b93a6; --accent: #4f8cff; }
+  html[data-theme="light"] { --bg: #ffffff; --text: #18202f; --muted: #66718a; --accent: #2f6bd6; }
+  body { margin: 0; padding: 18px 20px; background: var(--bg); color: var(--text);
+         font-family: "Microsoft YaHei", system-ui, sans-serif; font-size: 14px; line-height: 1.8; }
+  h3 { margin: 0 0 8px; font-size: 15px; color: var(--accent); }
+  code { background: rgba(127, 127, 127, .18); padding: 1px 6px; border-radius: 4px; }
+  .muted { color: var(--muted); font-size: 12.5px; }
+</style>
+</head>
+<body>
+  <h3>示例插件</h3>
+  <p>这是一个插件模板：它可以显示界面、接收主题，并通过 <code>postMessage</code> 与主程序通信。</p>
+  <p class="muted">
+    要接入自己的功能，把这里换成你的内容；数据通过下方约定的消息格式传输。
+  </p>
+  <p class="muted">当前主题：<b id="theme">dark</b></p>
+
+<script>
+  'use strict';
+
+  /* 1) 接收主程序发来的主题 */
+  window.addEventListener('message', function (e) {
+    var data = e.data || {};
+    if (data.type === 'matrix-calc:theme') {
+      document.documentElement.setAttribute('data-theme', data.theme === 'light' ? 'light' : 'dark');
+      document.getElementById('theme').textContent = data.theme;
+    }
+    if (data.type === 'matrix-calc:init') {
+      /* 收到初始化数据：{ theme, locale, apiVersion } */
+      console.log('插件收到初始化数据', data);
+    }
+  });
+
+  /* 2) 告诉主程序“我加载好了” */
+  window.parent.postMessage({
+    type: 'matrix-calc:ready',
+    id: 'demo',
+    name: '示例插件',
+    version: '1.0.0'
+  }, '*');
+</script>
+</body>
+</html>

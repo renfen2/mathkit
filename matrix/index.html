@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>矩阵计算器 · 简版</title>
+<meta name="theme-color" content="#4f8cff">
+<meta name="description" content="矩阵加减乘、转置、求逆、行列式；支持 sin/cos 等表达式输入。可安装到手机和电脑。">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="矩阵">
+<link rel="stylesheet" href="css/home.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <img src="icons/icon-192.png" alt="">
+    <span>矩阵计算器</span>
+    <span class="ver">简版</span>
+  </div>
+  <div class="tools">
+    <a class="btn ghost" href="app.html">完整版</a>
+    <button class="btn primary" id="installBtn">安装</button>
+    <button class="icon-btn" id="themeBtn" title="切换深色 / 浅色">🌙</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <p class="hint">
+    这里是<b>简版</b>：两个矩阵、加减乘、转置、逆、行列式，数据存在本机。
+    需要历史矩阵、幂、秩、教学动画？用 <b>完整版</b>。
+  </p>
+
+  <section class="simple-slots">
+    <article class="slot-card" data-slot="A">
+      <div class="slot-head">
+        <span class="slot-title">A</span>
+        <div class="dims">
+          <label>行 <select class="sel-rows" data-slot="A"></select></label>
+          <label>列 <select class="sel-cols" data-slot="A"></select></label>
+        </div>
+        <div class="slot-actions">
+          <button class="btn" data-act="clear" data-slot="A">清空</button>
+        </div>
+      </div>
+      <div class="mini-grid" data-grid="A"></div>
+    </article>
+
+    <article class="slot-card" data-slot="B">
+      <div class="slot-head">
+        <span class="slot-title">B</span>
+        <div class="dims">
+          <label>行 <select class="sel-rows" data-slot="B"></select></label>
+          <label>列 <select class="sel-cols" data-slot="B"></select></label>
+        </div>
+        <div class="slot-actions">
+          <button class="btn" data-act="clear" data-slot="B">清空</button>
+        </div>
+      </div>
+      <div class="mini-grid" data-grid="B"></div>
+    </article>
+  </section>
+
+  <section class="card ops-row">
+    <button class="btn" data-op="add">A + B</button>
+    <button class="btn" data-op="sub">A − B</button>
+    <button class="btn" data-op="mul">A × B</button>
+    <button class="btn" data-op="transA">Aᵀ</button>
+    <button class="btn" data-op="invA">A⁻¹</button>
+    <button class="btn" data-op="detA">det A</button>
+    <button class="btn" data-op="detB">det B</button>
+  </section>
+
+  <section class="card">
+    <div class="result-box" id="resultBox">
+      <div class="placeholder">选一个运算，结果显示在这里</div>
+    </div>
+    <div class="error" id="errorBox" hidden></div>
+  </section>
+
+  <section class="card download">
+    <h3>装到手机 / 电脑上</h3>
+    <p>
+      手机：用浏览器打开本页 → 「添加到主屏幕」，之后像 app 一样使用，断网也能用。<br>
+      电脑：完整版提供 Windows 安装包（后续发布）。
+    </p>
+    <div class="dl-actions">
+      <button class="btn primary" id="installBtn2">安装到桌面</button>
+      <a class="btn" href="install.html">安装说明（扫码 / 分步图文）</a>
+      <a class="btn ghost" href="app.html">打开完整版</a>
+    </div>
+    <div class="dl-note">提示：安装功能需要先部署到网址（http/https）；直接双击本地文件时无法安装。</div>
+  </section>
+
+</main>
+
+<script src="core/parser.js"></script>
+<script src="core/matrix.js"></script>
+<script src="core/storage.js"></script>
+<script src="js/data.js"></script>
+<script src="js/home.js"></script>
+</body>
+</html>

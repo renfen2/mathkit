@@ -1,0 +1,73 @@
+.test-summary {
+  margin: 0 0 14px;
+  color: var(--text-dim);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.test-summary.pass {
+  color: var(--success);
+}
+
+.test-summary.fail {
+  color: var(--danger);
+}
+
+.test-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.test-list li {
+  padding: 8px 10px;
+  border: 1px solid var(--border-soft);
+  border-left-width: 3px;
+  border-radius: 7px;
+  background: var(--surface-2);
+  color: var(--text-dim);
+  font-size: 12px;
+}
+
+.test-list li.pass {
+  border-left-color: var(--success);
+}
+
+.test-list li.fail {
+  border-left-color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.test-list .mark {
+  margin-right: 0.55em;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.test-list li.pass .mark {
+  color: var(--success);
+}
+
+.test-list li.fail .mark {
+  color: var(--danger);
+}
+
+.test-list pre {
+  margin: 0.5em 0 0;
+  color: var(--danger);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.test-page .panel {
+  max-width: 900px;
+}
+
+.test-page .panel-head {
+  margin-bottom: 10px;
+}

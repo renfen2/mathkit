@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>矩阵计算器 · 完整版</title>
+<meta name="theme-color" content="#4f8cff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">▦</span>
+    <span>矩阵计算器</span>
+    <span class="ver" id="appVer">v0.9.0</span>
+  </div>
+  <div class="tools">
+    <button class="btn" id="updateBtn" hidden></button>
+    <label class="tool"><input type="checkbox" id="animToggle" checked> 动画</label>
+    <label class="tool">精度
+      <select id="precision">
+        <option value="2">2 位</option>
+        <option value="4" selected>4 位</option>
+        <option value="6">6 位</option>
+      </select>
+    </label>
+    <button class="icon-btn" id="syncBtn" title="云同步">☁</button>
+    <button class="icon-btn" id="fbBtn" title="反馈">✉</button>
+    <button class="icon-btn" id="settingsBtn" title="设置">⚙</button>
+    <button class="icon-btn" id="themeBtn" title="切换深色 / 浅色">🌙</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <p class="hint">
+    格子里可以写：数字、<code>1/2</code>、<code>10^9</code>、<code>sin(30°)</code>、<code>cos(pi/6)</code>、<code>sqrt(2)</code>、<code>(1+2)*3</code>。
+    三角函数默认用<b>弧度</b>，要写角度请加 <code>°</code>（如 <code>sin(30°)</code>）。
+  </p>
+
+  <!-- ===== 两个矩阵槽 ===== -->
+  <section class="slots">
+    <article class="slot" data-slot="A">
+      <div class="slot-head">
+        <input class="slot-name" data-name="A" maxlength="12" spellcheck="false" title="点这里可以改名字" value="A">
+        <div class="dims">
+          <label>行 <select class="sel-rows" data-slot="A"></select></label>
+          <label>列 <select class="sel-cols" data-slot="A"></select></label>
+        </div>
+        <div class="slot-actions">
+          <button class="btn mini" data-transform="transpose" data-slot="A" title="本次运算用 A 的转置">ᵀ</button>
+          <button class="btn mini" data-transform="inverse" data-slot="A" title="本次运算用 A 的逆">⁻¹</button>
+          <button class="btn mini" data-act="save" data-slot="A" title="把当前矩阵存进历史（不用先运算）">存</button>
+          <button class="btn" data-act="insert" data-slot="A">插入 ▾</button>
+          <button class="btn" data-act="paste" data-slot="A" title="从 Excel / 剪贴板粘贴一片数字">粘贴</button>
+          <button class="btn" data-act="clear" data-slot="A">清空</button>
+        </div>
+      </div>
+      <div class="grid-wrap"><div class="grid" data-grid="A"></div></div>
+      <div class="slot-foot">
+        <span class="dim-text" data-dim="A">3 × 3</span>
+        <span class="badge" data-badge="A" hidden></span>
+        <input class="oneline" data-oneline="A" placeholder="一行输入：从左到右、从上到下，空格分隔，回车填入" spellcheck="false">
+      </div>
+    </article>
+
+    <article class="slot" data-slot="B">
+      <div class="slot-head">
+        <input class="slot-name" data-name="B" maxlength="12" spellcheck="false" title="点这里可以改名字" value="B">
+        <div class="dims">
+          <label>行 <select class="sel-rows" data-slot="B"></select></label>
+          <label>列 <select class="sel-cols" data-slot="B"></select></label>
+        </div>
+        <div class="slot-actions">
+          <button class="btn mini" data-transform="transpose" data-slot="B" title="本次运算用 B 的转置">ᵀ</button>
+          <button class="btn mini" data-transform="inverse" data-slot="B" title="本次运算用 B 的逆">⁻¹</button>
+          <button class="btn mini" data-act="save" data-slot="B" title="把当前矩阵存进历史（不用先运算）">存</button>
+          <button class="btn" data-act="insert" data-slot="B">插入 ▾</button>
+          <button class="btn" data-act="paste" data-slot="B">粘贴</button>
+          <button class="btn" data-act="clear" data-slot="B">清空</button>
+        </div>
+      </div>
+      <div class="grid-wrap"><div class="grid" data-grid="B"></div></div>
+      <div class="slot-foot">
+        <span class="dim-text" data-dim="B">3 × 3</span>
+        <span class="badge" data-badge="B" hidden></span>
+        <input class="oneline" data-oneline="B" placeholder="一行输入：从左到右、从上到下，空格分隔，回车填入" spellcheck="false">
+      </div>
+    </article>
+  </section>
+
+  <!-- ===== 运算 ===== -->
+  <section class="card ops-card">
+    <div class="op-row">
+      <span class="op-label">乘法顺序</span>
+      <label class="radio"><input type="radio" name="mulOrder" value="AB" checked> <span data-mul-label="AB">A × B</span></label>
+      <label class="radio"><input type="radio" name="mulOrder" value="BA"> <span data-mul-label="BA">B × A</span></label>
+      <span class="dim-hint" id="dimHint"></span>
+    </div>
+    <div class="op-btns">
+      <button class="op-btn" data-op="add">A + B</button>
+      <button class="op-btn" data-op="sub">A − B</button>
+      <button class="op-btn" data-op="mul" id="opMulBtn">A × B</button>
+      <button class="op-btn" data-op="pow">Aⁿ</button>
+      <span class="divider"></span>
+      <button class="op-btn" data-op="detA">det A</button>
+      <button class="op-btn" data-op="detB">det B</button>
+      <button class="op-btn" data-op="rankA">秩 A</button>
+      <button class="op-btn" data-op="rankB">秩 B</button>
+      <button class="op-btn" data-op="transA">Aᵀ</button>
+      <button class="op-btn" data-op="invA">A⁻¹</button>
+    </div>
+  </section>
+
+  <!-- ===== 二次型 ===== -->
+  <section class="card qf-card">
+    <div class="qf-head">
+      <strong class="qf-title">二次型简化</strong>
+      <span class="muted small">用当前 A 矩阵（必须对称）</span>
+      <div class="qf-actions">
+        <button class="btn" data-qf="lagrange">拉格朗日配方法</button>
+        <button class="btn" data-qf="congruence">行列变换法 [A|E]</button>
+      </div>
+    </div>
+    <div class="qf-body" id="qfBody">
+      <div class="placeholder">选一种方法：输出变换矩阵 C、标准型 D、惯性指数，并可验算 CᵀAC</div>
+    </div>
+  </section>
+
+  <!-- ===== 结果 ===== -->
+  <section class="card result-card">
+    <div class="result-head">
+      <span class="result-label" id="resultLabel">结果</span>
+      <div class="result-actions">
+        <button class="btn" id="copyBtn" disabled>复制</button>
+        <button class="btn" id="saveBtn" disabled>存为历史</button>
+      </div>
+    </div>
+    <div class="result-body" id="resultBody">
+      <div class="placeholder">选一个运算，结果会显示在这里</div>
+    </div>
+    <div class="error" id="errorBox" hidden></div>
+  </section>
+
+  <!-- ===== 历史 ===== -->
+  <section class="card history-card">
+    <div class="history-head">
+      <span>历史矩阵 <span class="muted" id="historyCount">0/10</span></span>
+      <span class="muted small">最近使用的矩阵会自动保存在这里，点击「→A / →B」载入</span>
+    </div>
+    <div class="history-list" id="historyList"></div>
+  </section>
+
+</main>
+
+<!-- 插入常用矩阵菜单 -->
+<div class="menu" id="insertMenu" hidden>
+  <button data-insert="identity">单位矩阵 I</button>
+  <button data-insert="zeros">零矩阵</button>
+  <button data-insert="ones">全 1 矩阵</button>
+  <button data-insert="diag">对角矩阵</button>
+  <button data-insert="random">随机矩阵</button>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<!-- 使用提醒 -->
+<div class="fb-overlay" id="ethicsOverlay" hidden>
+  <div class="fb-panel" style="width:min(480px,100%)">
+    <div class="fb-head">
+      <b>小提醒</b>
+      <button class="icon-btn" id="ethicsClose" title="关闭">✕</button>
+    </div>
+    <div class="fb-body">
+      <div class="ethics-text">本网站助力理解概念和验算，<b>请不要拿来写作业</b>。</div>
+      <div class="fb-note" id="ethicsFeature"></div>
+      <div class="fb-note">建议先自己算一遍，再用这里对答案、看动画理解每一步。</div>
+    </div>
+    <div class="fb-foot">
+      <button class="btn" id="ethicsMute">这个功能不再提示</button>
+      <button class="btn primary" id="ethicsOk">知道了</button>
+    </div>
+  </div>
+</div>
+
+<!-- 设置弹窗 -->
+<div class="fb-overlay" id="settingsOverlay" hidden>
+  <div class="fb-panel">
+    <div class="fb-head">
+      <b>设置</b>
+      <button class="icon-btn" id="settingsClose" title="关闭">✕</button>
+    </div>
+    <div class="fb-body">
+      <div class="fb-row">
+        <span>主题</span>
+        <div class="settings-choice">
+          <label class="radio"><input type="radio" name="setTheme" value="dark"> 深色</label>
+          <label class="radio"><input type="radio" name="setTheme" value="light"> 浅色</label>
+        </div>
+      </div>
+
+      <div class="fb-row">
+        <span>默认矩阵输入方式</span>
+        <div class="settings-choice">
+          <label class="radio"><input type="radio" name="setInput" value="grid"> 逐格输入</label>
+          <label class="radio"><input type="radio" name="setInput" value="oneline"> 一行全部数</label>
+        </div>
+        <div class="fb-note">
+          逐格：每个格子单独填。<br>
+          一行：在矩阵下方一行里按从左到右、从上到下的顺序填数字（空格分隔，回车生效）。
+        </div>
+      </div>
+
+      <div class="fb-note">设置会自动保存在本机，下次打开仍然生效。</div>
+      <div class="settings-install">
+        <button class="btn" data-pwa-install data-label="安装到桌面 / 主屏">安装到桌面 / 主屏</button>
+      </div>
+      <div class="settings-install">
+        <button class="btn" id="checkUpdateBtn">检查更新</button>
+        <span class="update-hint" id="updateHint"></span>
+      </div>
+      <div class="fb-note" id="buildInfo"></div>
+    </div>
+    <div class="fb-foot">
+      <button class="btn primary" id="settingsDone">完成</button>
+    </div>
+  </div>
+</div>
+
+<!-- 云同步弹窗 -->
+<div class="fb-overlay" id="syncOverlay" hidden>
+  <div class="fb-panel">
+    <div class="fb-head">
+      <b>云同步</b>
+      <button class="icon-btn" id="syncClose" title="关闭">✕</button>
+    </div>
+    <div class="fb-body">
+      <div class="sync-status" id="syncStatus">未开启云同步</div>
+      <div class="fb-note" id="syncCfgWarn" hidden>
+        还没配置云同步：请先在 <code>core/sync-config.js</code> 里填入 Supabase 地址和 key（步骤见 云同步说明.md）。
+      </div>
+
+      <div id="syncPairBox">
+        <label class="fb-row">
+          <span>配对码（两台设备输同一个码）</span>
+          <div class="sync-row">
+            <input id="syncCodeInput" type="text" maxlength="12" placeholder="例如 AB3K9M" autocomplete="off">
+            <button class="btn" id="syncGenBtn">随机生成</button>
+          </div>
+        </label>
+        <button class="btn primary" id="syncBindBtn">绑定并同步</button>
+      </div>
+
+      <div id="syncActiveBox" hidden>
+        <div class="fb-row"><span>当前配对码</span><b id="syncCodeShown"></b></div>
+        <div class="sync-row">
+          <button class="btn primary" id="syncNowBtn">立即同步</button>
+          <button class="btn" id="syncUnbindBtn">解绑</button>
+        </div>
+      </div>
+
+      <div class="fb-note">
+        数据只存在你自己的 Supabase 项目里；配对码相当于“房间号”，两台设备输同一个码即可互通，请不要公开。
+      </div>
+    </div>
+    <div class="fb-foot">
+      <button class="btn" id="syncCancel">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 反馈弹窗 -->
+<div class="fb-overlay" id="fbOverlay" hidden>
+  <div class="fb-panel">
+    <div class="fb-head">
+      <b>反馈</b>
+      <button class="icon-btn" id="fbClose" title="关闭">✕</button>
+    </div>
+    <div class="fb-body">
+      <label class="fb-row">
+        <span>类型</span>
+        <select id="fbType">
+          <option value="bug">问题反馈</option>
+          <option value="idea">功能建议</option>
+          <option value="other">其他</option>
+        </select>
+      </label>
+      <label class="fb-row">
+        <span>内容 <em>*</em></span>
+        <textarea id="fbText" rows="5" placeholder="遇到了什么问题，或者想要什么功能"></textarea>
+      </label>
+      <label class="fb-row">
+        <span>联系方式（选填）</span>
+        <input id="fbContact" type="text" placeholder="邮箱 / QQ / 微信，方便我回复你">
+      </label>
+      <label class="fb-check">
+        <input type="checkbox" id="fbAttach"> 附带当前 A、B 矩阵数据（方便复现问题）
+      </label>
+      <div class="fb-note">内容会直接发送到开发者邮箱，不会上传到公开网页。附带矩阵数据前请确认不含隐私。</div>
+      <div class="fb-msg" id="fbMsg"></div>
+    </div>
+    <div class="fb-foot">
+      <button class="btn" id="fbCancel">取消</button>
+      <button class="btn primary" id="fbSubmit">发送</button>
+    </div>
+  </div>
+</div>
+
+<!-- 运算动画浮层 -->
+<div class="anim-overlay" id="animOverlay" hidden>
+  <div class="anim-panel">
+    <div class="anim-head">
+      <span id="animTitle">运算动画</span>
+      <div class="anim-head-actions">
+        <button class="btn" id="animSwitchMode" hidden>切换幻影版</button>
+        <button class="icon-btn" id="animClose" title="关闭动画">✕</button>
+      </div>
+    </div>
+    <div class="anim-stage" id="animStage"></div>
+    <div class="anim-controls">
+      <button class="btn" id="animPlay">▶ 播放</button>
+      <button class="btn" id="animPause">⏸ 暂停</button>
+      <button class="btn" id="animPrev">上一步</button>
+      <button class="btn" id="animNext">下一步</button>
+      <button class="btn" id="animSkip">跳到结果</button>
+      <button class="btn" id="animReplay">重播</button>
+      <label class="tool">速度
+        <input id="animSpeed" type="number" min="0.1" max="5" step="0.1" value="1">×
+      </label>
+      <label class="tool">节奏
+        <select id="animMode">
+          <option value="auto" selected>自动连播</option>
+          <option value="step">单步（每格停）</option>
+        </select>
+      </label>
+      <span class="anim-status" id="animStatus"></span>
+    </div>
+  </div>
+</div>
+
+<script src="core/parser.js"></script>
+<script src="core/matrix.js"></script>
+<script src="core/storage.js"></script>
+<script src="core/history-rules.js"></script>
+<script src="js/data.js"></script>
+<script src="core/feedback-config.js"></script>
+<script src="core/sync-config.js"></script>
+<script src="core/sync-merge.js"></script>
+<script src="core/quadform.js"></script>
+<script src="core/exact.js"></script>
+<script src="js/format-ui.js"></script>
+<script src="core/plugins-config.js"></script>
+<script src="core/update-config.js"></script>
+<script src="core/update-check.js"></script>
+<script src="js/feedback.js"></script>
+<script src="js/ethics.js"></script>
+<script src="js/ui-layer.js"></script>
+<script src="js/pwa-install.js"></script>
+<script src="js/sync.js"></script>
+<script src="js/plugins.js"></script>
+<script src="js/update-ui.js"></script>
+<script src="js/ui-history.js"></script>
+<script src="js/ui-quadform.js"></script>
+<script src="js/anim-core.js"></script>
+<script src="js/anim-draw.js"></script>
+<script src="js/anim-mul.js"></script>
+<script src="js/anim-transpose.js"></script>
+<script src="js/anim-rank.js"></script>
+<script src="js/anim-det.js"></script>
+<script src="js/anim-inverse.js"></script>
+<script src="js/anim-congruence.js"></script>
+<script src="js/anim-lagrange.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

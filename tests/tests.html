@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mathkit · 自动化测试</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/icon.svg">
+  <meta name="theme-color" content="#090d12">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ha-theme');
+        document.documentElement.dataset.theme = saved === 'light' ? 'light' : 'dark';
+      } catch (error) {
+        document.documentElement.dataset.theme = 'dark';
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/tests.css">
+</head>
+<body class="test-page">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../portal.html" aria-label="返回门户">
+        <span class="brand-mark">
+          <img src="../assets/icon.svg" alt="" width="30" height="30">
+        </span>
+        <span class="brand-text">
+          <span class="brand-title">数学工具箱</span>
+          <span class="brand-sub">Tests</span>
+        </span>
+      </a>
+      <div class="topbar-actions">
+        <span class="version-chip">V6.0 · TESTS</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="page test-page">
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>自动化测试</h2>
+          <p>打开页面即运行；结果同时输出到浏览器控制台。</p>
+        </div>
+        <a class="btn ghost small" href="../linear/equation.html">返回工具</a>
+      </div>
+      <p id="test-summary" class="test-summary">等待运行…</p>
+      <ul id="test-results" class="test-list"></ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p>V6.0 · 无测试框架依赖</p>
+      <p>
+        <a href="../portal.html">返回门户</a>
+        <span aria-hidden="true">·</span>
+        <a href="../README.md">使用说明</a>
+      </p>
+    </div>
+  </footer>
+
+  <script defer src="../js/core/fraction.js"></script>
+  <script defer src="../js/core/matrix.js"></script>
+  <script defer src="../js/core/steps.js"></script>
+  <script defer src="../js/core/matrix-ops-adapter.js"></script>
+  <script defer src="../js/core/validate.js"></script>
+  <script defer src="../js/domain/system-solver.js"></script>
+  <script defer src="../analysis/set/set-core.js"></script>
+  <script defer src="../analysis/derivative/derivative-core.js"></script>
+  <script defer src="run.js"></script>
+  <script defer src="fraction.test.js"></script>
+  <script defer src="matrix.test.js"></script>
+  <script defer src="adapter.test.js"></script>
+  <script defer src="validate.test.js"></script>
+  <script defer src="system-solver.test.js"></script>
+  <script defer src="set-core.test.js"></script>
+  <script defer src="derivative-core.test.js"></script>
+</body>
+</html>

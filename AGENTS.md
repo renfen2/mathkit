@@ -1,0 +1,114 @@
+# AGENTS.md —— 数学工具箱（合并版）交接说明
+
+> 写给下一个接手这个项目的 AI。
+> 原则来自《走进软件》第 3–4 课时：先有检查再动结构；小步、常跑、能退。
+
+---
+
+## 1. 项目是什么
+
+**数学工具箱 Mathkit**：纯静态、无构建、无后端的数学工具集合，一个门户 + 4 个模块。
+
+- 线上：`https://mathkit.pages.dev/portal.html`
+- 本地：双击 `portal.html` 即可（无需服务器）
+- 代码：`C:\Users\Lenovo\Documents\deepseek-harness\default-workspace\mathkit`
+
+| 模块 | 路径 | 说明 |
+|---|---|---|
+| 门户 | `portal.html` | 入口，四张卡片 |
+| 线性方程组 | `linear/equation.html` | 精确分数 + RREF + 步骤动画 |
+| 矩阵计算与二次型 | `matrix/app.html` | 原「矩阵计算器」，合并为站内子目录 |
+| 有限集合运算 | `analysis/set/index.html` | 交并差、关系、幂集、笛卡尔积、Venn |
+| 导数与切线 | `analysis/derivative/index.html` | AST 求导、切线、1:1 图像 |
+
+---
+
+## 2. 结构（三层）
+
+```
+mathkit/
+  portal.html / index.html        入口
+  linear/ equation.html           线性方程组页面
+  analysis/set|derivative/        两个分析模块（page / core / plot / css）
+  matrix/                         矩阵计算器（独立子应用）
+    app.html install.html index.html
+    js/  core/  css/  icons/  plugins/
+  js/
+    core/       fraction.js matrix.js steps.js matrix-ops-adapter.js validate.js render.js
+    domain/     system-solver.js
+    ui/         theme.js dom.js system-page.js system/*
+    app.js portal.js
+  css/          tokens.css base.css components.css portal.css system.css tests.css
+  tests/        tests.html run.js run-node.mjs *.test.js
+  assets/       icon.svg
+```
+
+硬规则（和矩阵应用一致）：
+
+- `js/core/*`、`analysis/*-core.js` 是**纯逻辑**，不许出现 `document`、`localStorage`、`fetch`
+- 界面层只通过 `MatrixOps`（适配点）和 `HA.SystemSolver` 调逻辑
+- 全项目主题变量在 `css/tokens.css`，主题键 `ha-theme`
+- 矩阵子应用内部同样分层：`matrix/core/*` 纯逻辑、`matrix/js/data.js` 唯一碰 localStorage
+
+---
+
+## 3. 测试（先有检查）
+
+| 套件 | 命令 | 数量 |
+|---|---|---|
+| 工具箱（Node CLI） | `node tests/run-node.mjs` | 77 |
+| 工具箱（浏览器） | 打开 `tests/tests.html` | 77（同一批） |
+| 矩阵逻辑层 | `node matrix/tests/<x>.test.mjs` | 96 |
+
+矩阵 96 项 = matrix 19 + parser 13 + update-check 24 + sync-merge 13 + quadform 14 + exact 5 + history-rules 4 + exact-precision 4。
+
+改动前先跑这两套；改完再跑一遍，全绿才提交。
+
+---
+
+## 4. 合并时的“择优”决定（重要）
+
+| 重复部分 | 保留 | 理由 |
+|---|---|---|
+| 精确显示 | **BigInt 精确十进制**（来自工具箱 Fraction 思路） | 0.1 显示 `1/10` 而不是连分数近似；矩阵 `core/exact.js` 已改用 `exactDecimal`，猜不到再退回连分数 |
+| 矩阵运算引擎 | 保留矩阵应用自己的浮点引擎 | 要支持无理数（√2 等）和 10×10，全换 Fraction 会把 √2 变成巨大分数 |
+| 消元 / 步骤记录 | 工具箱 `matrix-ops-adapter`（Fraction） | 线性方程组需要精确步骤；矩阵动画仍是自己的步骤模型 |
+| 测试运行器 | **Node CLI 为主**（`run-node.mjs`）+ 浏览器页保留 | 命令行才能进自动化；浏览器页方便人看 |
+| 主题 / 令牌 | 工具箱 `css/tokens.css` | 变量体系更完整，门户与四模块共用 |
+| 入口 | 门户一个（矩阵从外链改站内） | 学生一个链接/一个二维码 |
+
+边界结论：**有理数用 Fraction（工具箱），工程计算用浮点（矩阵）**；不要为了“统一”把 √2 变成 10 位小数分数。
+
+---
+
+## 5. 部署
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File `
+  "C:\Users\Lenovo\Documents\deepseek-harness\default-workspace\.deploy-tools\deploy-mathkit.ps1"
+```
+
+脚本会：复制 `mathkit` → 排除 `_check`/`.git` → 用矩阵的 BUILD 生成 `matrix/version.json` → 部署到 Pages 项目 `mathkit`。
+
+矩阵子应用也可以单独部署（旧地址仍在线）：`matrix-calc-app.pages.dev` 与 `matrix-calc.pages.dev`。
+
+---
+
+## 6. 已知问题 / 待办
+
+| 优先级 | 事项 |
+|---|---|
+| 高 | 矩阵子目录的 PWA `manifest.start_url`/`scope` 是相对路径，已可用；若要做「安装到桌面」需单独验证 scope |
+| 中 | 矩阵的 APK（在线 TWA / 离线包）仍指向旧域名，尚未改为合并站 |
+| 中 | `README.md` 仍是合并前版本，需补 `matrix/` 与合并说明 |
+| 低 | 工具箱测试页与 Node 运行器是两份加载清单，改源码顺序时要同步 |
+| 低 | 门户版本号 `V5.6` 硬编码在多处，可集中到 `js/version.js` |
+
+---
+
+## 7. 禁止事项
+
+- 不要删 `matrix/` 下的 `core/`、`js/data.js` 分层规则
+- 不要重新启用矩阵应用的 Service Worker（历史上引发过 `KILLED_BAD_MESSAGE`）
+- 不要把 `_check`、`.git`、`node_modules` 打包进部署目录
+- 不要在没有测试基线的情况下改动 `js/core/fraction.js` 或 `matrix/core/exact.js`

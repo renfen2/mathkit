@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="导数与切线：解析函数、计算切线，并通过滑块动态查看切点、斜率、方程与函数图像。">
+  <link rel="icon" type="image/svg+xml" href="../../assets/icon.svg">
+  <meta name="theme-color" content="#090d12">
+  <title>Mathkit · 导数与切线</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ha-theme');
+        document.documentElement.dataset.theme = saved === 'light' ? 'light' : 'dark';
+      } catch (error) {
+        document.documentElement.dataset.theme = 'dark';
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/base.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="derivative.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../../portal.html" aria-label="返回数学工具箱门户">
+        <span class="brand-mark">
+          <img src="../../assets/icon.svg" alt="" width="30" height="30">
+        </span>
+        <span class="brand-text">
+          <span class="brand-title">数学工具箱</span>
+          <span class="brand-sub">Derivative</span>
+        </span>
+      </a>
+      <div class="topbar-actions">
+        <a class="back-button" href="../../portal.html" aria-label="返回主页">
+          <span class="back-icon" aria-hidden="true">←</span>
+          <span class="back-label">返回主页</span>
+        </a>
+        <span class="version-chip">V6.0</span>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换到亮色主题">
+          <span id="theme-icon" class="theme-icon" aria-hidden="true">☀</span>
+          <span id="theme-label">亮色</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <h1 class="visually-hidden">数学工具箱 · 导数与切线 · 函数解析与求导</h1>
+
+    <div class="notice">
+      <span class="notice-dot" aria-hidden="true"></span>
+      <div>
+        支持多项式、<code>sin</code>、<code>cos</code>、<code>ln</code>、<code>e^x</code>
+        及四则运算；乘法写 <code>*</code>（也支持 <code>2x</code>），幂写 <code>^</code>。
+        输入函数后可查看固定 1:1 比例的坐标图像；拖动滑块控制切点 x0，初始为 0。
+      </div>
+    </div>
+
+    <section class="derivative-workspace" aria-label="函数求导工作区">
+      <article class="panel derivative-input-panel">
+        <div class="panel-head">
+          <div>
+            <h2>输入函数 f(x)</h2>
+            <p>解析表达式并计算导函数。</p>
+          </div>
+          <span class="badge muted">第四步 · 滑块</span>
+        </div>
+
+        <div class="derivative-field">
+          <label for="function-input">f(x)</label>
+          <input id="function-input" class="derivative-input" type="text"
+            autocomplete="off" spellcheck="false"
+            placeholder="x^2 - 2*x">
+        </div>
+
+        <div class="function-keypad" aria-label="快捷输入">
+          <span class="keypad-label">快捷输入</span>
+          <button class="keypad-button" type="button" data-exponent="2">x²</button>
+          <button class="keypad-button" type="button" data-exponent="3">x³</button>
+          <button class="keypad-button" type="button" data-exponent="">xⁿ</button>
+          <button class="keypad-button" type="button" data-base="e">eˣ</button>
+          <button class="keypad-button" type="button" data-fn="sin">sin</button>
+          <button class="keypad-button" type="button" data-fn="cos">cos</button>
+          <button class="keypad-button" type="button" data-fn="ln">ln</button>
+          <button class="keypad-button" type="button" data-parens>( )</button>
+        </div>
+
+        <p class="field-note">
+          乘法用 <code>*</code>（也支持 <code>2x</code>），幂用 <code>^</code>。
+          可点击上方按钮插入 x²、eˣ 等，或直接粘贴 x²、eˣ、×、÷。
+          x0 可通过图像下方的滑块或数字框调整，初始为 0。
+        </p>
+
+        <div class="panel-actions">
+          <button id="derive-button" class="btn primary" type="button">求导并展示</button>
+          <button id="clear-derivative-button" class="btn ghost" type="button">清空</button>
+          <button id="example-derivative-button" class="btn ghost" type="button">填入示例</button>
+          <span id="derivative-status" class="input-status" aria-live="polite"></span>
+        </div>
+
+        <p id="derivative-error" class="error" hidden></p>
+
+        <section class="help help-static">
+          <h3>支持的表达式</h3>
+          <ul>
+            <li>数字、<code>x</code>、<code>e</code>、<code>pi</code>。</li>
+            <li>四则运算 <code>+ - * /</code>、幂 <code>^</code>、括号。</li>
+            <li>函数：<code>sin(x)</code>、<code>cos(x)</code>、<code>ln(x)</code>、<code>e^x</code>、<code>exp(x)</code>。</li>
+            <li>乘法可写 <code>*</code> 或省略为 <code>2x</code>；函数必须带括号，例如 <code>sin(x)</code>。</li>
+            <li>第四步：拖动滑块或在数字框输入 x0，初始值为 0；两者双向同步。</li>
+            <li>点击快捷按钮插入 x²、x³、xⁿ、eˣ、sin、cos、ln 和括号；指数会插在光标处。</li>
+            <li>也支持粘贴 x²、eˣ、×、÷ 等科学计算器常见符号。</li>
+            <li>暂不支持 <code>tan(x)</code>、<code>sqrt(x)</code>、<code>x^x</code> 等。</li>
+            <li>函数图像使用固定 1:1 视口，超出坐标范围的部分直接裁切。</li>
+          </ul>
+        </section>
+      </article>
+
+      <article class="panel derivative-result-panel" id="derivative-result-panel" aria-live="polite">
+        <div id="derivative-empty" class="empty-state">
+          <p class="empty-title">等待求导</p>
+          <p>输入函数后点击“求导并展示”。</p>
+          <p class="demo-note">随后拖动图像下方滑块查看动态切线。</p>
+        </div>
+
+        <div id="derivative-content" hidden>
+          <div class="result-head">
+            <h2>求导结果</h2>
+            <span class="badge success">已解析</span>
+          </div>
+          <p class="result-summary">已按变量 x 求导并计算切线。</p>
+
+          <div class="derivative-result-grid">
+            <article class="derivative-result-card">
+              <div class="derivative-result-label">f(x) =</div>
+              <div id="function-display" class="derivative-expression"></div>
+            </article>
+            <article class="derivative-result-card">
+              <div class="derivative-result-label">f'(x) =</div>
+              <div id="derivative-display" class="derivative-expression is-derivative"></div>
+            </article>
+          </div>
+
+          <div class="derivative-tangent">
+            <div class="derivative-subhead">
+              <span>某点切线</span>
+              <span class="badge muted">第四步 · 动态</span>
+            </div>
+            <div class="derivative-tangent-grid">
+              <article class="derivative-tangent-card">
+                <div class="derivative-result-label">切点 (x0, y0)</div>
+                <div id="point-display" class="derivative-tangent-value"></div>
+              </article>
+              <article class="derivative-tangent-card">
+                <div class="derivative-result-label">斜率 k = f'(x0)</div>
+                <div id="slope-display" class="derivative-tangent-value"></div>
+              </article>
+              <article class="derivative-tangent-card derivative-tangent-equation">
+                <div class="derivative-result-label">切线方程</div>
+                <div id="tangent-display" class="derivative-tangent-value is-equation"></div>
+              </article>
+            </div>
+          </div>
+
+          <p class="derivative-note">
+            <strong>V6.0 第四步</strong>：
+            拖动滑块即可实时更新切点、斜率、切线方程与图像。
+          </p>
+        </div>
+      </article>
+    </section>
+
+    <section class="panel derivative-plot-panel" id="derivative-plot-panel" hidden>
+      <div class="panel-head">
+        <div>
+          <h2>函数图像</h2>
+          <p>固定 1:1 视口；超出坐标范围的部分直接裁切。虚线为 x0 处的切线。</p>
+        </div>
+        <span class="badge muted">第四步</span>
+      </div>
+
+      <div class="plot-wrap">
+        <svg id="function-plot" class="function-plot" viewBox="0 0 640 640"
+          role="img" aria-label="函数 f(x) 的图像与 x0 处切线"></svg>
+        <div id="plot-tangent-note" class="plot-tangent-note" hidden>
+          <span class="plot-tangent-note-label">切线</span>
+          <span id="plot-tangent-note-equation" class="plot-tangent-note-equation"></span>
+        </div>
+      </div>
+
+      <div class="plot-slider">
+        <label for="x0-slider">切点 x0</label>
+        <span class="slider-bound">-10</span>
+        <input id="x0-slider" class="x0-slider" type="range"
+          min="-10" max="10" step="0.001" value="0" disabled>
+        <span class="slider-bound">10</span>
+        <input id="x0-input" class="x0-input" type="text"
+          inputmode="decimal" autocomplete="off" spellcheck="false"
+          value="0" aria-label="切点 x0 数值" disabled>
+      </div>
+
+      <div class="plot-legend">
+        <span class="legend-item"><span class="legend-line"></span>f(x)</span>
+        <span class="legend-item"><span class="legend-tangent"></span>切线</span>
+        <span class="legend-item"><span class="legend-point"></span>切点</span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p>V6.0 · 数学分析 · 导数与切线 · 第四步</p>
+      <p>
+        <a href="../../portal.html">返回主页</a>
+        <span aria-hidden="true">·</span>
+        <a href="../../tests/tests.html">自动化测试</a>
+        <span aria-hidden="true">·</span>
+        <a href="../../README.md">使用说明</a>
+      </p>
+    </div>
+  </footer>
+
+  <script defer src="../../js/ui/theme.js"></script>
+  <script defer src="../../js/ui/dom.js"></script>
+  <script defer src="derivative-core.js"></script>
+  <script defer src="derivative-plot.js"></script>
+  <script defer src="derivative-page.js"></script>
+</body>
+</html>

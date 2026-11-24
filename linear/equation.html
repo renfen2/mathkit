@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="数学工具箱：精确分数求解线性方程组，展示行最简形、参数化通解与矩阵变换动画。">
+  <link rel="icon" type="image/svg+xml" href="../assets/icon.svg">
+  <meta name="theme-color" content="#090d12">
+  <title>Mathkit · 线性方程组</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ha-theme');
+        document.documentElement.dataset.theme = saved === 'light' ? 'light' : 'dark';
+      } catch (error) {
+        document.documentElement.dataset.theme = 'dark';
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/system.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../portal.html" aria-label="返回数学工具箱门户">
+        <span class="brand-mark">
+          <img src="../assets/icon.svg" alt="" width="30" height="30">
+        </span>
+        <span class="brand-text">
+          <span class="brand-title">数学工具箱</span>
+          <span class="brand-sub">Linear Systems</span>
+        </span>
+      </a>
+      <div class="topbar-actions">
+        <a class="back-button" href="../portal.html" aria-label="返回门户">
+          <span class="back-icon" aria-hidden="true">←</span>
+          <span class="back-label">返回门户</span>
+        </a>
+        <span class="version-chip">V6.0</span>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换到亮色主题">
+          <span id="theme-icon" class="theme-icon" aria-hidden="true">☀</span>
+          <span id="theme-label">亮色</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <h1 class="visually-hidden">数学工具箱 · 线性方程组</h1>
+
+    <div class="notice">
+      <span class="notice-dot" aria-hidden="true"></span>
+      <div>
+        留空按 <strong>0</strong> 计算；分数写作 <code>1/2</code>；
+        <kbd>Enter</kbd> 跳到下一格，<kbd>Ctrl</kbd> + <kbd>Enter</kbd> 求解。
+      </div>
+    </div>
+
+    <section class="workspace" aria-label="线性方程组工作区">
+      <article class="panel input-panel">
+        <div class="panel-head">
+          <div>
+            <h2>输入方程系数</h2>
+            <p>行是方程，列是未知量；最后一列是等号右侧的常数项。</p>
+          </div>
+          <span class="badge muted">精确分数</span>
+        </div>
+
+        <div class="dimension-toolbar" aria-label="方程组尺寸">
+          <div class="stepper">
+            <span class="stepper-label">未知量</span>
+            <button id="remove-variable" class="stepper-btn" type="button"
+              aria-label="减少未知量" title="减少未知量">−</button>
+            <span id="variable-count" class="stepper-value">3</span>
+            <button id="add-variable" class="stepper-btn" type="button"
+              aria-label="增加未知量" title="增加未知量">+</button>
+          </div>
+          <div class="stepper">
+            <span class="stepper-label">方程</span>
+            <button id="remove-equation" class="stepper-btn" type="button"
+              aria-label="减少方程" title="减少方程">−</button>
+            <span id="equation-count" class="stepper-value">3</span>
+            <button id="add-equation" class="stepper-btn" type="button"
+              aria-label="增加方程" title="增加方程">+</button>
+          </div>
+        </div>
+
+        <p id="grid-summary" class="grid-summary" aria-live="polite">
+          未知量个数：3（x1–x3），方程个数：3。
+        </p>
+
+        <div class="coefficient-scroll">
+          <table id="coefficient-table" class="coefficient-table" aria-label="方程组系数表">
+            <caption class="visually-hidden">方程组系数表，每一行是一个方程</caption>
+            <thead id="coefficient-head"></thead>
+            <tbody id="coefficient-body"></tbody>
+          </table>
+        </div>
+        <p class="field-note">空格子按 0 参与计算；分数写作 1/2、-3/4，不支持小数。</p>
+
+        <div class="panel-actions">
+          <button id="solve-button" class="btn primary" type="button">求解</button>
+          <button id="clear-button" class="btn ghost" type="button">清空</button>
+          <span id="input-status" class="input-status" aria-live="polite"></span>
+        </div>
+
+        <p id="input-error" class="error" hidden></p>
+
+        <div class="examples" aria-label="示例">
+          <span class="examples-label">示例</span>
+          <button class="chip" type="button" data-example="unique">唯一解</button>
+          <button class="chip" type="button" data-example="none">无解</button>
+          <button class="chip" type="button" data-example="infinite">无穷多解</button>
+          <button class="chip" type="button" data-example="fractions">分数系数</button>
+        </div>
+
+        <details class="help">
+          <summary>输入与尺寸说明</summary>
+          <ul>
+            <li>表格每行是一个方程，x1、x2… 是未知量，最后一列是常数项。</li>
+            <li>空格子默认按 0 计算；分数写作 <code>1/2</code>，不支持小数。</li>
+            <li>“未知量 +/−”调整列数；“方程 +/−”调整行数，最少为 1。</li>
+            <li><code>Enter</code> 跳到下一个输入框；最后一格之后回到第一个。</li>
+            <li><code>Ctrl</code> + <code>Enter</code> 求解。</li>
+          </ul>
+        </details>
+      </article>
+
+      <article class="panel result-panel" id="result-panel" aria-live="polite">
+        <div id="result-empty" class="empty-state">
+          <p class="empty-title">等待求解</p>
+          <p>填写系数表格，或点击一个示例，然后点击“求解”。</p>
+          <p class="demo-note">结果会给出解的分类、参数化通解与代回验证。</p>
+        </div>
+
+        <div id="result-content" hidden>
+          <div class="result-head">
+            <h2>求解结果</h2>
+            <span id="result-badge" class="badge">待求解</span>
+          </div>
+          <p id="result-summary" class="result-summary"></p>
+          <div id="result-stats" class="stat-grid"></div>
+
+          <div id="animation-section" class="result-animation" hidden aria-live="off">
+            <div class="result-animation-head">
+              <span class="math-heading">矩阵变换动画</span>
+              <span id="animation-progress" class="badge muted">0 / 0</span>
+              <button id="animation-toggle" class="btn ghost small" type="button">暂停</button>
+              <button id="animation-restart" class="btn ghost small" type="button">从头播放</button>
+            </div>
+            <div class="animation-info">
+              <span id="animation-step-index" class="step-index">第 1 步</span>
+              <strong id="animation-step-title">—</strong>
+            </div>
+            <div id="animation-matrix" class="animation-matrix"></div>
+            <p id="animation-explanation" class="animation-explanation"></p>
+            <div class="animation-progress-track" aria-hidden="true">
+              <span id="animation-progress-bar"></span>
+            </div>
+          </div>
+
+          <div id="solution-block" class="math-block"></div>
+          <div id="rref-block" class="math-block"></div>
+          <div id="verification-block"></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="panel steps-panel" id="steps-section" hidden aria-labelledby="steps-title">
+      <div class="panel-head">
+        <div>
+          <h2 id="steps-title">计算步骤</h2>
+          <p>步骤由消元过程实时记录，默认展开。</p>
+        </div>
+        <div class="panel-tools">
+          <span id="step-count" class="badge muted"></span>
+          <button id="toggle-steps" class="btn ghost small" type="button">全部收起</button>
+        </div>
+      </div>
+      <ol id="step-list" class="step-list"></ol>
+    </section>
+
+    <section class="panel about-panel" aria-labelledby="about-title">
+      <h2 id="about-title">判定与验证说明</h2>
+      <p>
+        对增广矩阵 <code>[A | b]</code> 做高斯-约当消元得到行最简形：
+        若增广矩阵的秩大于系数矩阵的秩，则无解；若两者相等且等于变量数，则唯一解；
+        若秩小于变量数，则有无穷多解，自由变量数等于变量数减秩。
+      </p>
+      <p>
+        唯一解会把解代回原方程检查 <code>A·x = b</code>；无穷多解会检查
+        <code>A·x0 = b</code> 以及每个零空间基向量是否满足 <code>A·n = 0</code>。
+        所有检查都使用精确分数。
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p>V6.0 · 线性方程组 · 纯前端 · 无构建工具 · 无外部依赖</p>
+      <p>
+        <a href="../portal.html">返回门户</a>
+        <span aria-hidden="true">·</span>
+        <a href="../tests/tests.html">运行自动化测试</a>
+        <span aria-hidden="true">·</span>
+        <a href="../README.md">使用说明</a>
+      </p>
+    </div>
+  </footer>
+
+  <script defer src="../js/core/fraction.js"></script>
+  <script defer src="../js/core/matrix.js"></script>
+  <script defer src="../js/core/steps.js"></script>
+  <script defer src="../js/core/matrix-ops-adapter.js"></script>
+  <script defer src="../js/core/render.js"></script>
+  <script defer src="../js/core/validate.js"></script>
+  <script defer src="../js/domain/system-solver.js"></script>
+  <script defer src="../js/ui/theme.js"></script>
+  <script defer src="../js/ui/dom.js"></script>
+  <script defer src="../js/ui/system/coefficient-grid.js"></script>
+  <script defer src="../js/ui/system/result-view.js"></script>
+  <script defer src="../js/ui/system/animation-player.js"></script>
+  <script defer src="../js/ui/system/steps-view.js"></script>
+  <script defer src="../js/ui/system-page.js"></script>
+  <script defer src="../js/app.js"></script>
+</body>
+</html>
