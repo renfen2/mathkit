@@ -137,7 +137,16 @@
     }
   }
 
+  /* 在打包好的 APK 里打开时（WebView 本地资源），不需要再「安装到桌面」 */
+  function markInApp() {
+    if (location.host === 'appassets.androidplatform.net') {
+      document.documentElement.dataset.app = 'installed';
+      document.querySelectorAll('[data-pwa-install]').forEach(function (el) { el.hidden = true; });
+    }
+  }
+
   function init() {
+    markInApp();
     initSettings();
     initFeedbackAndSync();
     registerSW();

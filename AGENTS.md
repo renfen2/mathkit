@@ -192,6 +192,14 @@ powershell -NoProfile -ExecutionPolicy Bypass -File `
 - 加载顺序：`sync-ui.js` 必须在 `sync.js` 之前（app.html 与 portal.html 都要保持）。
 - 改动同步功能前后跑一键回归，确认弹窗仍能打开、状态文字正常。
 
+## 6.7 安卓安装包（整套工具箱）
+
+- 工程：`.deploy-tools/android-mathkit`（WebView 加载 `assets/www`，包名 `pages.mathkit.app`）
+- 重新打包：同步 `mathkit` 站点到 `assets/www` → 改 versionName → `gradlew assembleRelease`
+- 部署时 `deploy-mathkit.ps1` 会把 APK 复制到站点 `/download/mathkit.apk`
+- APK 内 `portal-tools.js` 会自动隐藏「安装到桌面」按钮（host 为 `appassets.androidplatform.net`）
+- 签名用 `.deploy-tools/android-offline.keystore`（与矩阵离线版同一套）
+
 ## 7. 禁止事项
 
 - 不要删 `matrix/` 下的 `core/`、`js/data.js` 分层规则
