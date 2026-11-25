@@ -39,7 +39,7 @@
           <span class="back-icon" aria-hidden="true">←</span>
           <span class="back-label">返回主页</span>
         </a>
-        <span class="version-chip">V6.1</span>
+        <span class="version-chip">V6.2</span>
         <button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换到亮色主题">
           <span id="theme-icon" class="theme-icon" aria-hidden="true">☀</span>
           <span id="theme-label">亮色</span>
@@ -172,7 +172,7 @@
           </div>
 
           <p class="derivative-note">
-            <strong>V6.1 第四步</strong>：
+            <strong>V6.2 第四步</strong>：
             拖动滑块即可实时更新切点、斜率、切线方程与图像。
           </p>
         </div>
@@ -198,6 +198,15 @@
       </div>
 
       <div class="plot-controls">
+        <div class="control-row">
+          <button id="plot-zoom-out" class="btn ghost small" type="button" title="缩小视图">－ 缩小</button>
+          <button id="plot-zoom-in" class="btn ghost small" type="button" title="放大视图">＋ 放大</button>
+          <button id="plot-reset" class="btn ghost small" type="button" title="回到 -10 ~ 10 的默认视图">重置视图</button>
+          <label class="control-label" for="plot-zoom">缩放</label>
+          <input id="plot-zoom" class="control-range" type="range" min="-2" max="2" step="0.01" value="0" aria-label="图像缩放比例">
+          <span id="plot-zoom-label" class="control-value">1.0×</span>
+          <span class="control-value">拖动画布平移，滚轮缩放</span>
+        </div>
         <div class="control-row">
           <button id="play-button" class="btn ghost small" type="button" disabled>▶ 自动播放切点</button>
           <label class="control-label" for="play-speed">速度</label>
@@ -241,7 +250,7 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <p>V6.1 · 数学分析 · 导数与切线 · 第四步</p>
+      <p>V6.2 · 数学分析 · 导数与切线 · 第四步</p>
       <p>
         <a href="../../portal.html">返回主页</a>
         <span aria-hidden="true">·</span>

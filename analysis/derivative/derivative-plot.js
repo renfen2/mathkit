@@ -1,9 +1,9 @@
 /**
- * 函数图像：固定 1:1 坐标系、裁切视口与滑块跟随。
+ * 函数图像：可平移 / 可缩放的 1:1 视口。
  *
- * 绘图区为正方形，x/y 单位长度相同。
- * x 视口默认 [-10, 10]；y 视口按绘图区宽高比计算，同样保持 1:1。
- * 超出视口的部分由 SVG clipPath 裁切，不压缩 Y 轴。
+ * 视口由 { cx, cy, span } 描述：中心点 + 横轴跨度（y 跨度自动等于横轴跨度，保持 1:1）。
+ * 默认视口：中心 (0,0)，跨度 20（即 x、y 都在 [-10, 10]）。
+ * 超出视口的部分由 SVG clipPath 裁切，不压缩坐标轴。
  */
 (function (HA) {
   'use strict';
@@ -16,13 +16,20 @@
   const PLOT_WIDTH = WIDTH - MARGIN.left - MARGIN.right;
   const PLOT_HEIGHT = HEIGHT - MARGIN.top - MARGIN.bottom;
 
-  const X_MIN = -10;
-  const X_MAX = 10;
-  const X_SPAN = X_MAX - X_MIN;
-  const SCALE = PLOT_WIDTH / X_SPAN;
-  const Y_SPAN = PLOT_HEIGHT / SCALE;
+  const DEFAULT_SPAN = 20;
+  const MIN_SPAN = 0.05;
+  const MAX_SPAN = 200000;
 
   const SAMPLES = 700;
+
+  function clampSpan(span) {
+    if (!Number.isFinite(span) || span <= 0) return DEFAULT_SPAN;
+    return Math.min(MAX_SPAN, Math.max(MIN_SPAN, span));
+  }
+
+  function defaultView() {
+    return { cx: 0, cy: 0, span: DEFAULT_SPAN };
+  }
 
   function niceStep(range, target = 4) {
     if (!(range > 0)) return 1;
@@ -54,24 +61,18 @@
     return formatDisplay(value);
   }
 
-  function panRange(min, max, value, span, margin = 1.5) {
-    if (!Number.isFinite(value)) return [min, max];
-    if (value > max) return [value + margin - span, value + margin];
-    if (value < min) return [value - margin, value - margin + span];
-    return [min, max];
-  }
+  function render(svg, ast, tangent, viewInput) {
+    const view = viewInput || defaultView();
+    const span = clampSpan(view.span);
+    const cx = Number.isFinite(view.cx) ? view.cx : 0;
+    const cy = Number.isFinite(view.cy) ? view.cy : 0;
 
-  function render(svg, ast, tangent) {
-    let xMin = X_MIN;
-    let xMax = X_MAX;
-    let yMin = -Y_SPAN / 2;
-    let yMax = Y_SPAN / 2;
+    const xMin = cx - span / 2;
+    const xMax = cx + span / 2;
+    const yMin = cy - span / 2;
+    const yMax = cy + span / 2;
 
-    /* 视口保持原点附近不动。
-       旧逻辑会把 Y 视口平移到切点高度（例如 x^x 在 x=6 时 y≈61386），
-       整张图只剩两条竖线，看起来像切线画错。 */
-    const pointVisible = tangent && Number.isFinite(tangent.y0)
-      && tangent.y0 > yMin && tangent.y0 < yMax;
+    const scale = PLOT_WIDTH / span;
 
     const samples = [];
     const validXs = [];
@@ -95,16 +96,16 @@
       svg.innerHTML = `
         <text x="${WIDTH / 2}" y="${HEIGHT / 2}" text-anchor="middle"
           fill="currentColor" font-size="13">
-          当前视口内无法绘制函数。
+          当前视口内无法绘制函数，试试重置视图。
         </text>`;
       return false;
     }
 
-    const mapX = (x) => MARGIN.left + ((x - xMin) / (xMax - xMin)) * PLOT_WIDTH;
-    const mapY = (y) => MARGIN.top + ((yMax - y) / (yMax - yMin)) * PLOT_HEIGHT;
+    const mapX = (x) => MARGIN.left + ((x - xMin) / span) * PLOT_WIDTH;
+    const mapY = (y) => MARGIN.top + ((yMax - y) / span) * PLOT_HEIGHT;
 
-    const xStep = niceStep(xMax - xMin);
-    const yStep = niceStep(yMax - yMin);
+    const xStep = niceStep(span);
+    const yStep = niceStep(span);
     const xTicks = tickValues(xMin, xMax, xStep);
     const yTicks = tickValues(yMin, yMax, yStep);
     const hasXAxis = xMin < 0 && xMax > 0;
@@ -113,11 +114,13 @@
     let grid = '';
     xTicks.forEach((value) => {
       const x = mapX(value);
+      if (x < MARGIN.left - 0.5 || x > MARGIN.left + PLOT_WIDTH + 0.5) return;
       grid += `<line class="plot-grid-line" x1="${x}" y1="${MARGIN.top}" x2="${x}" y2="${MARGIN.top + PLOT_HEIGHT}"></line>`;
       grid += `<text class="plot-tick" x="${x}" y="${MARGIN.top + PLOT_HEIGHT + 17}" text-anchor="middle">${tickLabel(value)}</text>`;
     });
     yTicks.forEach((value) => {
       const y = mapY(value);
+      if (y < MARGIN.top - 0.5 || y > MARGIN.top + PLOT_HEIGHT + 0.5) return;
       grid += `<line class="plot-grid-line" x1="${MARGIN.left}" y1="${y}" x2="${MARGIN.left + PLOT_WIDTH}" y2="${y}"></line>`;
       grid += `<text class="plot-tick" x="${MARGIN.left - 7}" y="${y + 3.5}" text-anchor="end">${tickLabel(value)}</text>`;
     });
@@ -140,7 +143,6 @@
         return;
       }
       const px = mapX(point.x);
-      // 限制极端值的路径坐标长度；真正裁切由 clipPath 完成。
       const py = Math.max(
         MARGIN.top - PLOT_HEIGHT * 4,
         Math.min(MARGIN.top + PLOT_HEIGHT * 5, mapY(point.y)),
@@ -156,6 +158,9 @@
       const tangentEndY = tangent.y0 + tangent.slope * (xMax - x0);
       const pointX = mapX(x0);
       const pointY = mapY(tangent.y0);
+      const pointInside = pointY >= MARGIN.top && pointY <= MARGIN.top + PLOT_HEIGHT
+        && pointX >= MARGIN.left && pointX <= MARGIN.left + PLOT_WIDTH;
+
       const pointLabel = `(${formatDisplay(x0)}, ${formatDisplay(tangent.y0)})`;
       const labelX = Math.min(MARGIN.left + PLOT_WIDTH - 8, pointX + 9);
       const labelY = Math.max(MARGIN.top + 12, pointY - 9);
@@ -164,10 +169,10 @@
         <line class="plot-tangent"
           x1="${mapX(xMin)}" y1="${mapY(tangentStartY)}"
           x2="${mapX(xMax)}" y2="${mapY(tangentEndY)}"></line>
-        ${pointVisible
+        ${pointInside
           ? `<circle class="plot-point" cx="${pointX}" cy="${pointY}" r="4.5"></circle>
         <text class="plot-point-label" x="${labelX}" y="${labelY}">${pointLabel}</text>`
-          : `<text class="plot-tangent-hint" x="${MARGIN.left + 8}" y="${MARGIN.top + 16}">切点 y = ${formatDisplay(tangent.y0)} 超出视口，切线仍然可拖动查看</text>`}`;
+          : `<text class="plot-tangent-hint" x="${MARGIN.left + 8}" y="${MARGIN.top + 16}">切点 y = ${formatDisplay(tangent.y0)} 在视口外，可拖动画布或点「重置视图」</text>`}`;
     }
 
     svg.innerHTML = `
@@ -190,11 +195,15 @@
 
   HA.Analysis.DerivativePlot = Object.freeze({
     render,
+    defaultView,
+    clampSpan,
+    MARGIN,
     WIDTH,
     HEIGHT,
     PLOT_WIDTH,
     PLOT_HEIGHT,
-    X_SPAN,
-    Y_SPAN,
+    DEFAULT_SPAN,
+    MIN_SPAN,
+    MAX_SPAN,
   });
 })(window.HA = window.HA || {});

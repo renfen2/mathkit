@@ -52,10 +52,15 @@
         paramAuto: byId('param-auto'),
         paramMin: byId('param-min'),
         paramMax: byId('param-max'),
+        plotZoom: byId('plot-zoom'),
+        plotZoomLabel: byId('plot-zoom-label'),
       };
 
       this.play = { on: false, dir: 1, raf: 0, last: 0, acc: 0 };
       this.paramDir = 1;
+      this.view = { cx: 0, cy: 0, span: 20, manual: false };
+      this.lastTangent = null;
+      this.dragState = null;
 
       this.bind();
     }
@@ -122,6 +127,122 @@
       /* 手动拖切点就暂停播放 */
       this.elements.slider.addEventListener('mousedown', () => this.pausePlay());
       this.elements.slider.addEventListener('touchstart', () => this.pausePlay(), { passive: true });
+
+      /* ---------------- 画布平移 / 缩放 ---------------- */
+      this.bindPlotInteraction();
+      byId('plot-reset').addEventListener('click', () => this.resetView());
+      byId('plot-zoom-in').addEventListener('click', () => this.zoomBy(1.5));
+      byId('plot-zoom-out').addEventListener('click', () => this.zoomBy(1 / 1.5));
+
+      if (this.elements.plotZoom) this.elements.plotZoom.addEventListener('input', () => {
+        if (!this.result) return;
+        const Plot = HA.Analysis.DerivativePlot;
+        const logZoom = Number(this.elements.plotZoom.value);
+        this.view.manual = true;
+        this.view.span = Plot.clampSpan(Plot.DEFAULT_SPAN / Math.pow(10, logZoom));
+        this.renderPlot();
+      });
+    }
+
+    /* ---------------- 视图 ---------------- */
+
+    bindPlotInteraction() {
+      const svg = this.elements.plot;
+      if (!svg) return;
+
+      const toUnits = () => this.view.span / HA.Analysis.DerivativePlot.PLOT_WIDTH;
+
+      svg.addEventListener('pointerdown', (event) => {
+        if (!this.result) return;
+        this.pausePlay();
+        this.view.manual = true;
+        this.dragState = { x: event.clientX, y: event.clientY };
+        svg.setPointerCapture(event.pointerId);
+        svg.classList.add('dragging');
+      });
+
+      svg.addEventListener('pointermove', (event) => {
+        if (!this.dragState) return;
+        const unit = toUnits();
+        this.view.cx -= (event.clientX - this.dragState.x) * unit;
+        this.view.cy += (event.clientY - this.dragState.y) * unit;
+        this.dragState = { x: event.clientX, y: event.clientY };
+        this.renderPlot();
+      });
+
+      const endDrag = (event) => {
+        if (!this.dragState) return;
+        this.dragState = null;
+        svg.classList.remove('dragging');
+        try { svg.releasePointerCapture(event.pointerId); } catch (error) { /* 忽略 */ }
+      };
+      svg.addEventListener('pointerup', endDrag);
+      svg.addEventListener('pointercancel', endDrag);
+
+      svg.addEventListener('wheel', (event) => {
+        if (!this.result) return;
+        event.preventDefault();
+        this.pausePlay();
+        this.view.manual = true;
+
+        const Plot = HA.Analysis.DerivativePlot;
+        const rect = svg.getBoundingClientRect();
+        const px = (event.clientX - rect.left) * (Plot.WIDTH / rect.width);
+        const py = (event.clientY - rect.top) * (Plot.HEIGHT / rect.height);
+        const fx = (px - Plot.MARGIN.left) / Plot.PLOT_WIDTH;
+        const fy = (py - Plot.MARGIN.top) / Plot.PLOT_HEIGHT;
+
+        const xUnder = this.view.cx + (fx - 0.5) * this.view.span;
+        const yUnder = this.view.cy - (fy - 0.5) * this.view.span;
+
+        const factor = Math.exp(event.deltaY * 0.0012);
+        const nextSpan = Plot.clampSpan(this.view.span * factor);
+
+        this.view.span = nextSpan;
+        this.view.cx = xUnder - (fx - 0.5) * nextSpan;
+        this.view.cy = yUnder + (fy - 0.5) * nextSpan;
+        this.renderPlot();
+      }, { passive: false });
+    }
+
+    syncZoomUi() {
+      if (!this.elements.plotZoom) return;
+      const Plot = HA.Analysis.DerivativePlot;
+      const zoom = Plot.DEFAULT_SPAN / this.view.span;
+      const logZoom = Math.log10(Math.max(1e-6, zoom));
+      this.elements.plotZoom.value = String(Math.max(-2, Math.min(2, logZoom)));
+      const text = zoom >= 100 ? zoom.toFixed(0) : zoom >= 10 ? zoom.toFixed(1) : zoom.toFixed(2);
+      this.elements.plotZoomLabel.textContent = text + '×';
+    }
+
+    zoomBy(factor) {
+      const Plot = HA.Analysis.DerivativePlot;
+      this.view.manual = true;
+      this.view.span = Plot.clampSpan(this.view.span / factor);
+      this.renderPlot();
+    }
+
+    resetView() {
+      this.view = { cx: 0, cy: 0, span: HA.Analysis.DerivativePlot.DEFAULT_SPAN, manual: false };
+      if (this.result) this.updateTangent();
+      else this.renderPlot();
+      this.syncZoomUi();
+    }
+
+    renderPlot() {
+      if (!this.result) return;
+      try {
+        HA.Analysis.DerivativePlot.render(
+          this.elements.plot,
+          this.result.ast,
+          this.lastTangent,
+          this.view,
+        );
+        this.syncZoomUi();
+      } catch (error) {
+        this.elements.plot.innerHTML = '';
+        console.error(error);
+      }
     }
 
     /* ---------------- 参数 ---------------- */
@@ -315,6 +436,7 @@
         this.elements.x0Input.disabled = false;
         this.elements.x0Input.value = formatDisplay(Number(this.elements.slider.value));
         this.elements.playButton.disabled = false;
+        this.view = { cx: 0, cy: 0, span: 20, manual: false };
         this.elements.panel.dataset.status = 'parsed';
 
         this.elements.functionDisplay.textContent = this.result.inputText;
@@ -340,17 +462,21 @@
         this.elements.tangentNoteEquation.textContent = tangentResult.equation;
         this.elements.tangentNote.hidden = false;
         this.elements.status.textContent = `x0 = ${formatDisplay(x0)}；切线已更新`;
+        this.lastTangent = tangentResult;
 
-        try {
-          HA.Analysis.DerivativePlot.render(
-            this.elements.plot,
-            this.result.ast,
-            tangentResult,
-          );
-        } catch (error) {
-          this.elements.plot.innerHTML = '';
-          console.error(error);
+        /* 自动缩放：切点超出默认视口时放大跨度（不移动中心），
+           超过 5000 就不再自动缩，避免整张图变成一条竖线。 */
+        const Plot = HA.Analysis.DerivativePlot;
+        if (!this.view.manual) {
+          const y = Math.abs(tangentResult.y0);
+          this.view.cx = 0;
+          this.view.cy = 0;
+          this.view.span = y > Plot.DEFAULT_SPAN / 2 && y <= 5000
+            ? Math.min(5000, Math.max(Plot.DEFAULT_SPAN, y * 2.4))
+            : Plot.DEFAULT_SPAN;
         }
+
+        this.renderPlot();
       } catch (error) {
         this.elements.pointDisplay.textContent = '—';
         this.elements.slopeDisplay.textContent = '—';
@@ -360,16 +486,8 @@
         if (quiet) this.clearError();
         else this.showError(error);
 
-        try {
-          HA.Analysis.DerivativePlot.render(
-            this.elements.plot,
-            this.result.ast,
-            null,
-          );
-        } catch (plotError) {
-          this.elements.plot.innerHTML = '';
-          console.error(plotError);
-        }
+        this.lastTangent = null;
+        this.renderPlot();
       }
     }
 

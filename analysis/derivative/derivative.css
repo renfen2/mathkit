@@ -455,3 +455,8 @@
 .param-input--small { width: 62px; }
 
 .plot-tangent-hint { fill: var(--text-faint); font-size: 11.5px; }
+
+
+/* ---------- 可拖动画布 ---------- */
+.function-plot { cursor: grab; touch-action: none; }
+.function-plot.dragging { cursor: grabbing; }
