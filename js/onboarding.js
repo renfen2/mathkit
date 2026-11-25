@@ -22,6 +22,13 @@
   var currentKey = '';
   var currentStep = null;
   var raf = 0;
+  var lastTarget = null;
+
+  function boostTarget(element) {
+    if (lastTarget && lastTarget !== element) lastTarget.classList.remove('tour-target-boost');
+    lastTarget = element;
+    if (element) element.classList.add('tour-target-boost');
+  }
 
   function hasSeen(key) {
     try { return localStorage.getItem(PREFIX + key) === '1'; } catch (error) { return false; }
@@ -53,12 +60,24 @@
   }
 
   function destroy() {
+    if (lastTarget) {
+      lastTarget.classList.remove('tour-target-boost');
+      lastTarget = null;
+    }
     if (raf) { cancelAnimationFrame(raf); raf = 0; }
     if (root && root.parentNode) root.parentNode.removeChild(root);
     root = null;
     currentStep = null;
     window.removeEventListener('resize', schedulePosition);
     window.removeEventListener('scroll', schedulePosition, true);
+  }
+
+  var ALL_TOUR_KEYS = ['portal', 'portal-settings', 'linear', 'matrix', 'set', 'derivative'];
+
+  /** 跳过全部教程：把已知页面的“已看过”全部标记，之后不再出现 */
+  function skipAll() {
+    ALL_TOUR_KEYS.forEach(function (key) { markSeen(key); });
+    destroy();
   }
 
   function finish(skipped) {
@@ -82,6 +101,7 @@
       '<h4>' + step.title + '<span class="tour-progress">' + (index + 1) + ' / ' + steps.length + '</span></h4>' +
       '<p>' + step.body + '</p>' +
       '<div class="tour-actions">' +
+        '<button class="btn" data-tour-skip-all style="margin-right:auto">跳过全部</button>' +
         '<button class="btn" data-tour-skip>跳过</button>' +
         '<button class="btn primary" data-tour-next>' + (index === steps.length - 1 ? '开始使用' : '下一步') + '</button>' +
       '</div>';
@@ -94,6 +114,8 @@
     var block = document.createElement('div');
     block.className = 'tour-block';
     root.appendChild(block);
+
+    boostTarget(target);
 
     var rect = target.getBoundingClientRect();
     var pad = 6;
@@ -167,6 +189,9 @@
     var skip = container.querySelector('[data-tour-skip]');
     if (skip) skip.addEventListener('click', function () { finish(true); });
 
+    var skipAllBtn = container.querySelector('[data-tour-skip-all]');
+    if (skipAllBtn) skipAllBtn.addEventListener('click', function () { skipAll(); });
+
     var next = container.querySelector('[data-tour-next]');
     if (next) {
       next.addEventListener('click', function () {
@@ -180,7 +205,7 @@
   function showWelcome(step) {
     clearStepDom();
     var block = document.createElement('div');
-    block.className = 'tour-block';
+    block.className = 'tour-block tour-block--dim';
     root.appendChild(block);
 
     var card = document.createElement('div');
@@ -189,7 +214,8 @@
       '<h3>' + step.title + '</h3>' +
       '<p>' + step.body + '</p>' +
       '<div class="tour-actions">' +
-        '<button class="btn" data-tour-skip>跳过</button>' +
+        '<button class="btn" data-tour-skip>跳过本页</button>' +
+        '<button class="btn" data-tour-skip-all>跳过全部教程</button>' +
         '<button class="btn primary" data-tour-next>开始</button>' +
       '</div>';
     root.appendChild(card);
@@ -292,6 +318,7 @@
     markSeen: markSeen,
     resetAll: resetAll,
     isActive: function () { return !!root; },
+    skipAll: skipAll,
   };
 
   if (document.readyState === 'loading') {
