@@ -54,13 +54,16 @@
 - 线上地址：`https://mathkit.pages.dev/portal.html`；
 - 目录与约定见 `AGENTS.md`。
 
-## V6.5 变更（结构整理）
+## V6.5 变更（结构整理 + 安装修复）
 
 - 主题持久化收口到 `js/data/theme-storage.js`，界面层不再直接访问 localStorage；
 - 新增 `js/domain/settings-service.js`，门户不再直接调用数据层；
 - 门户工具逻辑从 `js/portal.js` 拆到 `js/ui/portal-tools.js`，`portal.js` 只做装配；
-- 新增 5 项测试（主题存储、设置服务），测试总数 83 → 88；
-- 功能与界面完全不变。
+- 云同步界面拆出 `matrix/js/sync-ui.js`，`sync.js` 不再操作 DOM；
+- 新增一键界面回归 `node _check/regression/run-all.mjs`（13 项：门户/矩阵/测试页/导数/安装引导/静态资源）；
+- 安装引导改为按当前页面推导地址（门户复制 portal.html，矩阵复制 app.html）；
+- 矩阵安装页 APK 链接改为旧域名绝对地址，并补「返回门户」；
+- 新增 5 项测试（主题存储、设置服务），测试总数 83 → 88。
 
 ## 文件结构补充（合并后）
 
