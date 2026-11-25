@@ -177,128 +177,7 @@
 <!-- 使用提醒 -->
 >
 
-<!-- 设置弹窗 -->
-<div class="fb-overlay" id="settingsOverlay" hidden>
-  <div class="fb-panel">
-    <div class="fb-head">
-      <b>设置</b>
-      <button class="icon-btn" id="settingsClose" title="关闭">✕</button>
-    </div>
-    <div class="fb-body">
-      <div class="fb-row">
-        <span>主题</span>
-        <div class="settings-choice">
-          <label class="radio"><input type="radio" name="setTheme" value="dark"> 深色</label>
-          <label class="radio"><input type="radio" name="setTheme" value="light"> 浅色</label>
-        </div>
-      </div>
-
-      <div class="fb-row">
-        <span>默认矩阵输入方式</span>
-        <div class="settings-choice">
-          <label class="radio"><input type="radio" name="setInput" value="grid"> 逐格输入</label>
-          <label class="radio"><input type="radio" name="setInput" value="oneline"> 一行全部数</label>
-        </div>
-        <div class="fb-note">
-          逐格：每个格子单独填。<br>
-          一行：在矩阵下方一行里按从左到右、从上到下的顺序填数字（空格分隔，回车生效）。
-        </div>
-      </div>
-
-      <div class="fb-note">设置会自动保存在本机，下次打开仍然生效。</div>
-      <div class="settings-install">
-        <button class="btn" data-pwa-install data-label="安装到桌面 / 主屏">安装到桌面 / 主屏</button>
-      </div>
-      <div class="settings-install">
-        <button class="btn" id="checkUpdateBtn">检查更新</button>
-        <span class="update-hint" id="updateHint"></span>
-      </div>
-      <div class="fb-note" id="buildInfo"></div>
-    </div>
-    <div class="fb-foot">
-      <button class="btn primary" id="settingsDone">完成</button>
-    </div>
-  </div>
-</div>
-
-<!-- 云同步弹窗 -->
-<div class="fb-overlay" id="syncOverlay" hidden>
-  <div class="fb-panel">
-    <div class="fb-head">
-      <b>云同步</b>
-      <button class="icon-btn" id="syncClose" title="关闭">✕</button>
-    </div>
-    <div class="fb-body">
-      <div class="sync-status" id="syncStatus">未开启云同步</div>
-      <div class="fb-note" id="syncCfgWarn" hidden>
-        还没配置云同步：请先在 <code>core/sync-config.js</code> 里填入 Supabase 地址和 key（步骤见 云同步说明.md）。
-      </div>
-
-      <div id="syncPairBox">
-        <label class="fb-row">
-          <span>配对码（两台设备输同一个码）</span>
-          <div class="sync-row">
-            <input id="syncCodeInput" type="text" maxlength="12" placeholder="例如 AB3K9M" autocomplete="off">
-            <button class="btn" id="syncGenBtn">随机生成</button>
-          </div>
-        </label>
-        <button class="btn primary" id="syncBindBtn">绑定并同步</button>
-      </div>
-
-      <div id="syncActiveBox" hidden>
-        <div class="fb-row"><span>当前配对码</span><b id="syncCodeShown"></b></div>
-        <div class="sync-row">
-          <button class="btn primary" id="syncNowBtn">立即同步</button>
-          <button class="btn" id="syncUnbindBtn">解绑</button>
-        </div>
-      </div>
-
-      <div class="fb-note">
-        数据只存在你自己的 Supabase 项目里；配对码相当于“房间号”，两台设备输同一个码即可互通，请不要公开。
-      </div>
-    </div>
-    <div class="fb-foot">
-      <button class="btn" id="syncCancel">关闭</button>
-    </div>
-  </div>
-</div>
-
-<!-- 反馈弹窗 -->
-<div class="fb-overlay" id="fbOverlay" hidden>
-  <div class="fb-panel">
-    <div class="fb-head">
-      <b>反馈</b>
-      <button class="icon-btn" id="fbClose" title="关闭">✕</button>
-    </div>
-    <div class="fb-body">
-      <label class="fb-row">
-        <span>类型</span>
-        <select id="fbType">
-          <option value="bug">问题反馈</option>
-          <option value="idea">功能建议</option>
-          <option value="other">其他</option>
-        </select>
-      </label>
-      <label class="fb-row">
-        <span>内容 <em>*</em></span>
-        <textarea id="fbText" rows="5" placeholder="遇到了什么问题，或者想要什么功能"></textarea>
-      </label>
-      <label class="fb-row">
-        <span>联系方式（选填）</span>
-        <input id="fbContact" type="text" placeholder="邮箱 / QQ / 微信，方便我回复你">
-      </label>
-      <label class="fb-check">
-        <input type="checkbox" id="fbAttach"> 附带当前 A、B 矩阵数据（方便复现问题）
-      </label>
-      <div class="fb-note">内容会直接发送到开发者邮箱，不会上传到公开网页。附带矩阵数据前请确认不含隐私。</div>
-      <div class="fb-msg" id="fbMsg"></div>
-    </div>
-    <div class="fb-foot">
-      <button class="btn" id="fbCancel">取消</button>
-      <button class="btn primary" id="fbSubmit">发送</button>
-    </div>
-  </div>
-</div>
+<div id="modals-root"></div>
 
 <!-- 运算动画浮层 -->
 <div class="anim-overlay" id="animOverlay" hidden>
@@ -349,6 +228,8 @@
 <script src="js/feedback.js"></script>
 <script src="js/ui-layer.js"></script>
 <script src="js/pwa-install.js"></script>
+<script src="js/modals.js"></script>
+<script src="js/sync-ui.js"></script>
 <script src="js/sync.js"></script>
 <script src="js/plugins.js"></script>
 <script src="js/update-ui.js"></script>
