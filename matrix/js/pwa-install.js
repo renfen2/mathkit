@@ -160,6 +160,9 @@
         '<div class="pwa-guide-body">' + steps + '</div>' +
         '<div class="pwa-guide-url">' + url + '</div>' +
         '<div class="pwa-guide-status"></div>' +
+        (location.pathname.indexOf('/matrix/') !== -1
+          ? '<div class="pwa-guide-url">要安装整套「数学工具箱」（含全部模块）？<br>请打开 https://mathkit.pages.dev/portal.html 后在设置里安装。</div>'
+          : '') +
         '<div class="pwa-guide-actions">' +
           '<a class="btn primary pwa-guide-apk" href="https://matrix-calc-app.pages.dev/download/matrix-calc.apk" download>下载安装包（推荐）</a>' +
           '<button class="btn pwa-guide-copy">复制网址</button>' +
