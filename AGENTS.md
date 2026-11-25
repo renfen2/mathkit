@@ -60,7 +60,7 @@ mathkit/
 | 工具箱（Node CLI） | `node tests/run-node.mjs` | 88 |
 | 工具箱（浏览器） | 打开 `tests/tests.html` | 88（同一批） |
 | 矩阵逻辑层 | `node matrix/tests/<x>.test.mjs` | 96 |
-| 界面回归（一键） | `node _check/regression/run-all.mjs` | 13 项（门户/矩阵/测试页/导数/安装引导/静态资源） |
+| 界面回归（一键） | `node _check/regression/run-all.mjs` | 15 项（门户/矩阵/测试页/导数/安装引导/更新检查/静态资源） |
 
 矩阵 96 项 = matrix 19 + parser 13 + update-check 24 + sync-merge 13 + quadform 14 + exact 5 + history-rules 4 + exact-precision 4。
 
@@ -117,8 +117,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File `
 |---|---|
 | 高 | 矩阵子目录的 PWA `manifest.start_url`/`scope` 是相对路径，已可用；若要做「安装到桌面」需单独验证 scope |
 | 中 | 矩阵的 APK（在线 TWA / 离线包）仍指向旧域名，尚未改为合并站 |
-| 中 | `README.md` 仍是合并前版本，需补 `matrix/` 与合并说明 |
-| 低 | 工具箱测试页与 Node 运行器是两份加载清单，改源码顺序时要同步 |
+| 低 | 门户弹窗已抽成 modals.js，改弹窗结构只需改这一处 |
+| 低 | 矩阵 `app.js` 仍 925 行，拆分需先补更新检查的回归（本轮尝试后已回滚） |
 | 低 | 门户版本号 `V5.6` 硬编码在多处，可集中到 `js/version.js` |
 
 ---
@@ -131,7 +131,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File `
 |---|---|---|
 | ☁ 云同步 | `matrix/js/sync.js` + `core/sync-merge.js` + `core/storage.js` | 自绑定 `#syncBtn/#syncOverlay` |
 | ✉ 反馈 | `matrix/js/feedback.js` + `core/feedback-config.js` | 自绑定 `#fbBtn/#fbOverlay` |
-| ⚙ 设置 | `js/portal.js` 的 `initSettings()` | 主题、默认矩阵输入方式、安装、检查更新、版本 |
+| ⚙ 设置 | `js/ui/portal-tools.js` | 主题、默认矩阵输入方式、安装、检查更新、版本 |
 
 - 弹窗 HTML 从 `matrix/app.html` 复制到 `portal.html`，样式在 `css/tools.css`（按门户令牌重写）。
 - 设置里的「默认矩阵输入方式」写入矩阵存储 `mc.settings.v1`，矩阵模块进场后生效。
@@ -151,7 +151,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File `
 - 参数 = 除 `x`、`e` 外的单个小写字母，上限 `MAX_PARAMS = 4`（`derivative-core.js`）。
 - 核心 `collectParams(ast)` 扫描 AST；页面 `buildParamRows()` 动态生成每行控件。
 - 求导时参数按常数处理，`derivativeText` 保留字母；`evaluate` 用当前参数值（缺省 1）。
-- 改参数功能时同步检查：`MAX_PARAMS`、保留字（x/e）、多参数测试（83 项）。
+- 改参数功能时同步检查：`MAX_PARAMS`、保留字（x/e）、多参数测试（88 项）。
 
 ## 6.45 导数页视图（可平移缩放）
 
