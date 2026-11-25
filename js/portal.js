@@ -11,10 +11,23 @@
 
   function $(id) { return document.getElementById(id); }
 
+  function registerSW() {
+    if (!('serviceWorker' in navigator)) return;
+    var secure = location.protocol === 'https:'
+      || location.hostname === 'localhost'
+      || location.hostname === '127.0.0.1';
+    if (!secure) return;
+
+    navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function () {
+      /* 注册失败不影响使用，安装按钮会退化为图文引导 */
+    });
+  }
+
   function boot() {
     HA.UI.theme.init();
     initSettings();
     initFeedbackAndSync();
+    registerSW();
   }
 
   /* ---------------- 设置 ---------------- */

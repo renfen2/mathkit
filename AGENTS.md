@@ -121,6 +121,14 @@ powershell -NoProfile -ExecutionPolicy Bypass -File `
 - 「检查更新」读取站点根 `version.json`（部署脚本生成：`{ web, matrix }`）。
 - 注意：改矩阵弹窗结构（id/class）时，门户副本要同步，否则绑定失效。
 
+## 6.45 门户可安装（PWA）
+
+- `manifest.webmanifest`：start_url `./portal.html`，图标在 `icons/portal-192.png`、`icons/portal-512.png`（由 `assets/icon.svg` 重绘）。
+- `sw.js` 在站点根：**只转发、不缓存任何请求**（历史教训：缓存 + Cloudflare 308 会触发 KILLED_BAD_MESSAGE）。
+- `js/portal.js` 的 `registerSW()` 只在 https / localhost 注册。
+- 矩阵 `matrix/js/app.js` 的 `registerServiceWorker()` 只注销 scope 含 `/matrix/` 的注册，**不要改成注销全部**，否则门户会失去安装能力。
+- 「安装到桌面」按钮由 `matrix/js/pwa-install.js` 处理：有 beforeinstallprompt 就直接弹系统框，否则退化为图文引导。
+
 ## 6.5 主题统一（ha-theme 是唯一真源）
 
 - 门户、四个模块、矩阵子应用共用 `localStorage['ha-theme']`（`light`/`dark`）。

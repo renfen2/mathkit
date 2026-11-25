@@ -1030,13 +1030,14 @@
      RESULT_CODE_KILLED_BAD_MESSAGE（浏览器错误页），
      这里主动注销旧 SW、清掉缓存，保证页面稳定打开。 */
   function registerServiceWorker() {
+    /* 只清理矩阵自己的 SW（scope 在 /matrix/ 下），保留门户根作用域的 SW，
+       否则从矩阵返回门户时，门户会失去“可安装”状态。 */
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then((regs) => {
-        regs.forEach((r) => r.unregister());
+        regs.forEach((reg) => {
+          if (reg.scope && reg.scope.indexOf('/matrix/') !== -1) reg.unregister();
+        });
       }).catch(() => {});
-    }
-    if (window.caches && caches.keys) {
-      caches.keys().then((keys) => keys.forEach((k) => caches.delete(k))).catch(() => {});
     }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
