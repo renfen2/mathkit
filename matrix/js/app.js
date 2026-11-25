@@ -10,7 +10,7 @@
   const Storage = window.MatrixStorage;
 
   const MAX_DIM = 10;
-  const BUILD = '2026-11-25.60';
+  const BUILD = '2026-11-25.61';
   const OFFLINE_HOST = 'appassets.androidplatform.net';
   const isOfflineApp = () => location.host === OFFLINE_HOST;
   const APP_VERSION = 'v0.9.0';
