@@ -47,17 +47,14 @@
         playButton: byId('play-button'),
         playSpeed: byId('play-speed'),
         playSpeedLabel: byId('play-speed-label'),
-        paramInput: byId('param-input'),
-        paramSlider: byId('param-slider'),
-        paramAuto: byId('param-auto'),
-        paramMin: byId('param-min'),
-        paramMax: byId('param-max'),
+        paramRows: byId('param-rows'),
         plotZoom: byId('plot-zoom'),
         plotZoomLabel: byId('plot-zoom-label'),
       };
 
       this.play = { on: false, dir: 1, raf: 0, last: 0, acc: 0 };
-      this.paramDir = 1;
+      this.paramRows = [];
+      this.paramValues = {};
       this.view = { cx: 0, cy: 0, span: 20, manual: false };
       this.lastTangent = null;
       this.dragState = null;
@@ -102,20 +99,41 @@
         button.addEventListener('click', () => this.insertKey(button));
       });
 
-      /* ---------------- 参数 a ---------------- */
-      this.elements.paramSlider.addEventListener('input', () => {
-        this.applyParam(Number(this.elements.paramSlider.value), { quiet: true });
-      });
-      this.elements.paramInput.addEventListener('change', () => {
-        this.commitParamInput();
-      });
-      this.elements.paramInput.addEventListener('keydown', (event) => {
-        if (event.key === 'Enter' && !event.isComposing) {
-          event.preventDefault();
-          this.commitParamInput();
+      /* ---------------- 参数（动态生成） ---------------- */
+      this.elements.paramRows.addEventListener('input', (event) => {
+        const row = event.target.closest('[data-param]');
+        if (!row) return;
+        const name = row.dataset.param;
+        const role = event.target.dataset.role;
+
+        if (role === 'slider') {
+          this.applyParam(name, event.target.value, { quiet: true });
+          this.updateTangent(true);
+        } else if (role === 'auto') {
+          this.syncLoop();
         }
       });
-      this.elements.paramAuto.addEventListener('change', () => this.syncLoop());
+
+      this.elements.paramRows.addEventListener('change', (event) => {
+        const row = event.target.closest('[data-param]');
+        if (!row) return;
+        const name = row.dataset.param;
+        const role = event.target.dataset.role;
+
+        if (role === 'value') {
+          this.applyParam(name, event.target.value);
+        } else if (role === 'auto') {
+          this.syncLoop();
+        }
+      });
+
+      this.elements.paramRows.addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter' || event.isComposing) return;
+        const row = event.target.closest('[data-param]');
+        if (!row || event.target.dataset.role !== 'value') return;
+        event.preventDefault();
+        this.applyParam(row.dataset.param, event.target.value);
+      });
 
       /* ---------------- 自动播放 ---------------- */
       this.elements.playButton.addEventListener('click', () => this.togglePlay());
@@ -245,42 +263,79 @@
       }
     }
 
-    /* ---------------- 参数 ---------------- */
+    /* ---------------- 参数（动态） ---------------- */
 
-    applyParam(value, options) {
+    buildParamRows(ast) {
+      const D = HA.Analysis.Derivative;
+      const names = D.collectParams(ast);
+      const container = this.elements.paramRows;
+      this.paramRows = [];
+
+      if (names.length === 0) {
+        container.innerHTML = '<p class="param-empty">这个函数没有参数；试试 <code>a*x^2 + b*x + k</code></p>';
+        return;
+      }
+
+      container.innerHTML = names.map((name) => {
+        const value = Number.isFinite(this.paramValues[name]) ? this.paramValues[name] : 1;
+        D.setParam(name, value);
+        return `<div class="param-row" data-param="${name}">
+            <label class="param-name" for="param-value-${name}">参数 ${name}</label>
+            <input id="param-value-${name}" class="param-input" type="text" inputmode="decimal"
+              autocomplete="off" spellcheck="false" value="${formatDisplay(value)}" data-role="value">
+            <input class="control-range" type="range" min="-10" max="10" step="0.01"
+              value="${Math.max(-10, Math.min(10, value))}" data-role="slider" aria-label="参数 ${name} 滑块">
+            <label class="control-check"><input type="checkbox" data-role="auto"> ${name} 自动变化</label>
+            <label class="control-label" for="param-min-${name}">范围</label>
+            <input id="param-min-${name}" class="param-input param-input--small" type="text"
+              inputmode="decimal" value="-5" data-role="min">
+            <span class="control-value">~</span>
+            <input id="param-max-${name}" class="param-input param-input--small" type="text"
+              inputmode="decimal" value="5" data-role="max">
+          </div>`;
+      }).join('');
+
+      this.paramRows = names.map((name) => {
+        const row = container.querySelector(`[data-param="${name}"]`);
+        return {
+          name,
+          row,
+          value: row.querySelector('[data-role="value"]'),
+          slider: row.querySelector('[data-role="slider"]'),
+          auto: row.querySelector('[data-role="auto"]'),
+          min: row.querySelector('[data-role="min"]'),
+          max: row.querySelector('[data-role="max"]'),
+          dir: 1,
+        };
+      });
+    }
+
+    applyParam(name, value, options) {
       const quiet = !!(options && options.quiet);
       const number = Number(value);
+      const row = this.paramRows.find((item) => item.name === name);
 
       if (!Number.isFinite(number)) {
-        if (!quiet) this.showError(new DerivativeError('参数 a 需要是数字。'));
+        if (!quiet) this.showError(new DerivativeError(`参数 ${name} 需要是数字。`));
         return false;
       }
 
       try {
-        setParam('a', number);
+        setParam(name, number);
       } catch (error) {
         this.showError(error);
         return false;
       }
 
-      if (document.activeElement !== this.elements.paramInput) {
-        this.elements.paramInput.value = formatDisplay(number);
+      this.paramValues[name] = number;
+
+      if (row) {
+        if (document.activeElement !== row.value) row.value.value = formatDisplay(number);
+        row.slider.value = String(Math.max(-10, Math.min(10, number)));
       }
-      const sliderValue = Math.max(-10, Math.min(10, number));
-      this.elements.paramSlider.value = String(sliderValue);
 
-      if (quiet) return true;
-
-      if (this.result) this.updateTangent();
+      if (!quiet && this.result) this.updateTangent();
       return true;
-    }
-
-    commitParamInput() {
-      const text = String(this.elements.paramInput.value || '').trim();
-      if (!text) return;
-      this.clearError();
-      const ok = this.applyParam(text);
-      if (ok) this.updateTangent();
     }
 
     /* ---------------- 自动播放 ---------------- */
@@ -309,7 +364,7 @@
     }
 
     syncLoop() {
-      const shouldRun = this.play.on || this.elements.paramAuto.checked;
+      const shouldRun = this.play.on || this.paramRows.some((item) => item.auto.checked);
       if (shouldRun && !this.play.raf) {
         this.play.raf = requestAnimationFrame((time) => this.tick(time));
       }
@@ -333,19 +388,22 @@
         this.elements.x0Input.value = formatDisplay(Number(x.toFixed(3)));
       }
 
-      /* 参数自动变化（min ~ max 往返） */
-      if (this.elements.paramAuto.checked) {
-        const min = Number(this.elements.paramMin.value);
-        const max = Number(this.elements.paramMax.value);
+      /* 参数自动变化（每个参数各自 min ~ max 往返） */
+      this.paramRows.forEach((item) => {
+        if (!item.auto.checked) return;
 
-        if (Number.isFinite(min) && Number.isFinite(max) && max > min) {
-          const current = Number(getParams().a);
-          let next = current + this.paramDir * speed * dt;
-          if (next >= max) { next = max; this.paramDir = -1; }
-          if (next <= min) { next = min; this.paramDir = 1; }
-          this.applyParam(next, { quiet: true });
-        }
-      }
+        const min = Number(item.min.value);
+        const max = Number(item.max.value);
+        if (!Number.isFinite(min) || !Number.isFinite(max) || max <= min) return;
+
+        const current = Number.isFinite(this.paramValues[item.name])
+          ? this.paramValues[item.name]
+          : 1;
+        let next = current + item.dir * speed * dt;
+        if (next >= max) { next = max; item.dir = -1; }
+        if (next <= min) { next = min; item.dir = 1; }
+        this.applyParam(item.name, next, { quiet: true });
+      });
 
       /* 绘制节流：约 25fps */
       this.play.acc += dt;
@@ -436,6 +494,7 @@
         this.elements.x0Input.disabled = false;
         this.elements.x0Input.value = formatDisplay(Number(this.elements.slider.value));
         this.elements.playButton.disabled = false;
+        this.buildParamRows(this.result.ast);
         this.view = { cx: 0, cy: 0, span: 20, manual: false };
         this.elements.panel.dataset.status = 'parsed';
 
@@ -493,6 +552,10 @@
 
     hideResults() {
       this.pausePlay();
+      this.paramRows = [];
+      if (this.elements.paramRows) {
+        this.elements.paramRows.innerHTML = '<p class="param-empty">这个函数没有参数；试试 <code>a*x^2 + b*x + k</code></p>';
+      }
       this.result = null;
       this.elements.empty.hidden = false;
       this.elements.content.hidden = true;

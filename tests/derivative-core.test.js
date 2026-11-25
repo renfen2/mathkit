@@ -90,7 +90,40 @@
     assertEqual(t.pointText, '(2, 12)');
     assertEqual(t.slopeText, '12');
     assertEqual(t.equation, 'y = 12x - 12');
-    assertThrows(() => D.setParam('z', 1));
+    assertThrows(() => D.setParam('x', 1));
+    assertThrows(() => D.setParam('e', 1));
+  });
+
+  test('导数：多参数 a、b、k', () => {
+    const D = window.HA.Analysis.Derivative;
+    const ast = D.parse('a*x^2 + b*x + k');
+    const names = D.collectParams(ast);
+    assertEqual(names.join(','), 'a,b,k');
+
+    const d = D.differentiate(ast);
+    assert(D.format(d).includes('a'));
+    assert(D.format(d).includes('b'));
+
+    D.setParam('a', 2);
+    D.setParam('b', 3);
+    D.setParam('k', 5);
+    assertEqual(D.evaluate(ast, 1), 10);
+    assertEqual(D.evaluate(d, 1), 7);
+
+    D.setParam('a', 1);
+    D.setParam('b', 1);
+    D.setParam('k', 1);
+    assertThrows(() => D.setParam('x', 1), 'x 不是参数');
+    assertThrows(() => D.setParam('e', 1), 'e 不是参数');
+    assertThrows(() => D.setParam('ab', 1), '多字母不是参数');
+  });
+
+  test('导数：参数上限 4 个', () => {
+    const D = window.HA.Analysis.Derivative;
+    assertEqual(D.MAX_PARAMS, 4);
+    const four = D.parse('a*x + b*x^2 + c*x^3 + d');
+    assertEqual(D.collectParams(four).length, 4);
+    assertThrows(() => D.parse('a + b + c + d + f'), '第 5 个参数应报错');
   });
 
   test('导数：仍不支持的高级函数', () => {

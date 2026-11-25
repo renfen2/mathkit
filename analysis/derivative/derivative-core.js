@@ -20,18 +20,44 @@
   const FUNCTIONS = new Set(['sin', 'cos', 'tan', 'ln', 'exp', 'sqrt']);
   const CONSTANTS = Object.freeze({ e: Math.E, pi: Math.PI });
 
-  /* 可调参数：解析成 param 节点，求导时视为常数，渲染时保留字母 a。 */
-  const PARAM_NAMES = new Set(['a']);
+  /* 可调参数：除 x（变量）和 e（自然常数）外的任意单个小写字母。
+     解析成 param 节点，求导时视为常数，渲染时保留字母本身。 */
+  const RESERVED_SINGLE = new Set(['x', 'e']);
+  const MAX_PARAMS = 4;
   const params = { a: 1 };
 
+  function isParamName(name) {
+    return typeof name === 'string'
+      && name.length === 1
+      && name >= 'a' && name <= 'z'
+      && !RESERVED_SINGLE.has(name);
+  }
+
   function setParam(name, value) {
-    if (!PARAM_NAMES.has(name)) throw new DerivativeError(`不支持的参数 ${name}。`);
+    if (!isParamName(name)) throw new DerivativeError(`不支持的参数 ${name}。`);
     const number = Number(value);
     if (!Number.isFinite(number)) throw new DerivativeError('参数必须是有限数字。');
     params[name] = number;
   }
 
   function getParams() { return Object.assign({}, params); }
+
+  /** 扫描 AST，返回用到的参数名（按出现顺序去重） */
+  function collectParams(node, found) {
+    const list = found || [];
+    if (!node || typeof node !== 'object') return list;
+
+    if (node.type === 'param' && !list.includes(node.name)) list.push(node.name);
+
+    collectParams(node.left, list);
+    collectParams(node.right, list);
+    collectParams(node.child, list);
+    collectParams(node.arg, list);
+    collectParams(node.base, list);
+    collectParams(node.exponent, list);
+
+    return list;
+  }
 
   function num(value) {
     return { type: 'num', value };
@@ -122,6 +148,7 @@
 
   function parse(input) {
     const tokens = tokenize(input);
+    const usedParams = new Set();
     let position = 0;
 
     function peek() {
@@ -232,7 +259,15 @@
           throw new DerivativeError(`函数 ${name} 需要括号，例如 ${name}(x)。`);
         }
         if (name === 'x') return variable();
-        if (PARAM_NAMES.has(name)) return { type: 'param', name };
+        if (isParamName(name)) {
+          if (!usedParams.has(name)) {
+            if (usedParams.size >= MAX_PARAMS) {
+              throw new DerivativeError(`最多支持 ${MAX_PARAMS} 个参数，${name} 是第 ${usedParams.size + 1} 个。`);
+            }
+            usedParams.add(name);
+          }
+          return { type: 'param', name };
+        }
         if (Object.prototype.hasOwnProperty.call(CONSTANTS, name)) {
           return { type: 'const', name, value: CONSTANTS[name] };
         }
@@ -485,10 +520,7 @@
         break;
 
       case 'param':
-        value = params[node.name];
-        if (!Number.isFinite(value)) {
-          throw new DerivativeError(`参数 ${node.name} 未设置。`);
-        }
+        value = Number.isFinite(params[node.name]) ? params[node.name] : 1;
         break;
 
       case 'var':
@@ -727,6 +759,9 @@
     DerivativeError,
     setParam,
     getParams,
+    isParamName,
+    collectParams,
+    MAX_PARAMS,
     parse,
     differentiate: (ast) => simplify(deriveRaw(ast)),
     format: (ast) => render(ast),

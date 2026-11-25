@@ -56,8 +56,8 @@ mathkit/
 
 | 套件 | 命令 | 数量 |
 |---|---|---|
-| 工具箱（Node CLI） | `node tests/run-node.mjs` | 80 |
-| 工具箱（浏览器） | 打开 `tests/tests.html` | 80（同一批） |
+| 工具箱（Node CLI） | `node tests/run-node.mjs` | 83 |
+| 工具箱（浏览器） | 打开 `tests/tests.html` | 83（同一批） |
 | 矩阵逻辑层 | `node matrix/tests/<x>.test.mjs` | 96 |
 
 矩阵 96 项 = matrix 19 + parser 13 + update-check 24 + sync-merge 13 + quadform 14 + exact 5 + history-rules 4 + exact-precision 4。
@@ -128,6 +128,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File `
 - `js/portal.js` 的 `registerSW()` 只在 https / localhost 注册。
 - 矩阵 `matrix/js/app.js` 的 `registerServiceWorker()` 只注销 scope 含 `/matrix/` 的注册，**不要改成注销全部**，否则门户会失去安装能力。
 - 「安装到桌面」按钮由 `matrix/js/pwa-install.js` 处理：有 beforeinstallprompt 就直接弹系统框，否则退化为图文引导。
+
+## 6.44 导数页参数
+
+- 参数 = 除 `x`、`e` 外的单个小写字母，上限 `MAX_PARAMS = 4`（`derivative-core.js`）。
+- 核心 `collectParams(ast)` 扫描 AST；页面 `buildParamRows()` 动态生成每行控件。
+- 求导时参数按常数处理，`derivativeText` 保留字母；`evaluate` 用当前参数值（缺省 1）。
+- 改参数功能时同步检查：`MAX_PARAMS`、保留字（x/e）、多参数测试（83 项）。
 
 ## 6.45 导数页视图（可平移缩放）
 

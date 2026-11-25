@@ -460,3 +460,19 @@
 /* ---------- 可拖动画布 ---------- */
 .function-plot { cursor: grab; touch-action: none; }
 .function-plot.dragging { cursor: grabbing; }
+
+
+/* ---------- 动态参数行 ---------- */
+.param-rows { display: flex; flex-direction: column; gap: 8px; }
+.param-empty { margin: 0; font-size: 12.5px; color: var(--text-faint); }
+.param-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.param-name { font-size: 12.5px; color: var(--text-dim); min-width: 52px; }
