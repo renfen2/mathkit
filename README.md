@@ -54,6 +54,14 @@
 - 线上地址：`https://mathkit.pages.dev/portal.html`；
 - 目录与约定见 `AGENTS.md`。
 
+## V6.5 变更（结构整理）
+
+- 主题持久化收口到 `js/data/theme-storage.js`，界面层不再直接访问 localStorage；
+- 新增 `js/domain/settings-service.js`，门户不再直接调用数据层；
+- 门户工具逻辑从 `js/portal.js` 拆到 `js/ui/portal-tools.js`，`portal.js` 只做装配；
+- 新增 5 项测试（主题存储、设置服务），测试总数 83 → 88；
+- 功能与界面完全不变。
+
 ## 文件结构补充（合并后）
 
 ```text
@@ -162,6 +170,9 @@ css/
   portal.css                      门户 Hero、分区、卡片网格
   tests.css                       测试页
 js/
+  data/theme-storage.js           主题持久化（数据层）
+  domain/settings-service.js      设置服务（领域层）
+  ui/portal-tools.js              门户工具（设置/同步/反馈）
   app.js                          线性方程组应用入口
   core/
     fraction.js

@@ -16,6 +16,8 @@ import vm from 'node:vm';
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname).replace(/^\/([A-Za-z]:)/, '$1'), '..');
 
 const SOURCES = [
+  'js/data/theme-storage.js',
+  'js/domain/settings-service.js',
   'js/core/fraction.js',
   'js/core/matrix.js',
   'js/core/steps.js',
@@ -33,10 +35,32 @@ const TEST_FILES = [
   'tests/validate.test.js',
   'tests/system-solver.test.js',
   'tests/set-core.test.js',
-  'tests/derivative-core.test.js'
+  'tests/derivative-core.test.js',
+  'tests/theme-storage.test.js',
+  'tests/settings-service.test.js'
 ];
 
 /* ---------- 极简浏览器环境 ---------- */
+/* 数据层测试需要 localStorage：Node 下用内存实现兜底 */
+if (!globalThis.localStorage) {
+  const store = new Map();
+  globalThis.localStorage = {
+    getItem(key) { return store.has(key) ? store.get(key) : null; },
+    setItem(key, value) { store.set(key, String(value)); },
+    removeItem(key) { store.delete(key); },
+    clear() { store.clear(); }
+  };
+}
+/* 数据层测试需要 localStorage：Node 下用内存实现兜底 */
+if (!globalThis.localStorage) {
+  const store = new Map();
+  globalThis.localStorage = {
+    getItem(key) { return store.has(key) ? store.get(key) : null; },
+    setItem(key, value) { store.set(key, String(value)); },
+    removeItem(key) { store.delete(key); },
+    clear() { store.clear(); }
+  };
+}
 const cases = [];
 
 globalThis.window = globalThis;

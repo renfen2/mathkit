@@ -1,12 +1,14 @@
 /**
- * 主题控制：深色为默认，亮色可切换并持久化。
- * 首屏主题由页面 <head> 中的内联脚本提前设置，避免闪烁。
+ * theme.js —— 主题控制（界面层）
+ *
+ * 深色为默认，亮色可切换并持久化。
+ * 首屏主题由各页面 <head> 中的内联脚本提前设置，避免闪烁。
+ * 持久化统一交给数据层 HA.Data.Theme，这里不再直接访问 localStorage。
  */
 (function (HA) {
   'use strict';
 
   const UI = HA.UI = HA.UI || {};
-  const STORAGE_KEY = 'ha-theme';
 
   let elements = null;
 
@@ -31,12 +33,8 @@
     const next = theme === 'light' ? 'light' : 'dark';
     document.documentElement.dataset.theme = next;
 
-    if (persist) {
-      try {
-        localStorage.setItem(STORAGE_KEY, next);
-      } catch (error) {
-        // 本地存储不可用时仅切换当前页面。
-      }
+    if (persist && HA.Data && HA.Data.Theme) {
+      HA.Data.Theme.write(next);
     }
 
     updateButton(next);

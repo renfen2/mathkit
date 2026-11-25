@@ -35,8 +35,9 @@ mathkit/
     js/  core/  css/  icons/  plugins/
   js/
     core/       fraction.js matrix.js steps.js matrix-ops-adapter.js validate.js render.js
-    domain/     system-solver.js
-    ui/         theme.js dom.js system-page.js system/*
+    data/       theme-storage.js        主题持久化（唯一碰 ha-theme 的地方）
+    domain/     system-solver.js settings-service.js
+    ui/         theme.js portal-tools.js dom.js system-page.js system/*
     app.js portal.js
   css/          tokens.css base.css components.css portal.css system.css tests.css
   tests/        tests.html run.js run-node.mjs *.test.js
@@ -56,8 +57,8 @@ mathkit/
 
 | 套件 | 命令 | 数量 |
 |---|---|---|
-| 工具箱（Node CLI） | `node tests/run-node.mjs` | 83 |
-| 工具箱（浏览器） | 打开 `tests/tests.html` | 83（同一批） |
+| 工具箱（Node CLI） | `node tests/run-node.mjs` | 88 |
+| 工具箱（浏览器） | 打开 `tests/tests.html` | 88（同一批） |
 | 矩阵逻辑层 | `node matrix/tests/<x>.test.mjs` | 96 |
 
 矩阵 96 项 = matrix 19 + parser 13 + update-check 24 + sync-merge 13 + quadform 14 + exact 5 + history-rules 4 + exact-precision 4。
@@ -65,6 +66,21 @@ mathkit/
 改动前先跑这两套；改完再跑一遍，全绿才提交。
 
 ---
+
+## 3.5 分层收口（本轮重构）
+
+本轮只调整结构、不改行为，新增/调整：
+
+| 文件 | 层 | 职责 |
+|---|---|---|
+| `js/data/theme-storage.js` | 数据 | 唯一读写 `localStorage['ha-theme']` |
+| `js/domain/settings-service.js` | 领域 | 设置读取/写入与默认值（界面不直接碰 Data） |
+| `js/ui/portal-tools.js` | 界面 | 门户设置弹窗、检查更新、同步/反馈初始化、SW 注册 |
+| `js/portal.js` | 装配 | 只调用 `HA.UI.theme.init()` 与 `HA.UI.PortalTools.init()` |
+| `js/ui/theme.js` | 界面 | 改用 `HA.Data.Theme`，不再直接访问 localStorage |
+
+依赖方向：界面 → 领域(`HA.Domain.Settings`) → 数据(`window.Data` / `HA.Data.Theme`)。
+新增测试：`tests/theme-storage.test.js`、`tests/settings-service.test.js`（共 5 项，总数 83 → 88）。
 
 ## 4. 合并时的“择优”决定（重要）
 
