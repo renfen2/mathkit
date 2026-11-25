@@ -228,6 +228,14 @@ powershell -NoProfile -ExecutionPolicy Bypass -File `
 - `onboarding.js` 识别 `?tour=1` 时强制重播；
 - 改演示内容改 `hero-demo.js` 的 SLIDES 数组。
 
+## 6.97 缓存与手机端
+
+- 站点根 `_headers`：全部 `Cache-Control: no-cache, must-revalidate`（Cloudflare Pages 生效）；
+- `portal-tools.js` 的 `checkVersionOnLoad()`：打开门户自动对比 `version.json`，不同则倒计时刷新；
+- APK 的 `assets/www` 必须包含 `version.json`（同步脚本已加入），否则 APK 内「检查更新」会失败；
+- APK 内 `startAutoRefresh` 直接返回并提示去网站下载，防止刷新循环；
+- 手机端验收尺寸：390×844（无横向溢出、弹窗与气泡在屏内）。
+
 ## 7. 禁止事项
 
 - 不要删 `matrix/` 下的 `core/`、`js/data.js` 分层规则

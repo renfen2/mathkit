@@ -10,7 +10,7 @@
 (function (HA) {
   'use strict';
 
-  const PORTAL_VERSION = '6.9';
+  const PORTAL_VERSION = '6.10';
 
   function $(id) { return document.getElementById(id); }
 
@@ -71,6 +71,12 @@
   function startAutoRefresh(latest) {
     if (updateTimer) return;
 
+    /* 离线 APK 内部不做页面刷新：内置页面不会变，刷新只会循环 */
+    if (location.host === 'appassets.androidplatform.net') {
+      setUpdateHint('当前是离线安装包 V' + PORTAL_VERSION + '，新版本请到 mathkit.pages.dev 下载');
+      return;
+    }
+
     refreshCountdown = 3;
     const tick = function () {
       if (refreshCountdown <= 0) {
@@ -122,6 +128,29 @@
       .then(function () {
         if (btn) btn.disabled = false;
       });
+  }
+
+  var autoVersionCheck = false;
+
+  /* 打开页面时静默检查一次：缓存里是旧页面就自动刷新 */
+  function checkVersionOnLoad() {
+    if (autoVersionCheck) return;
+    autoVersionCheck = true;
+
+    fetch('./version.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (res) { return res.ok ? res.json() : null; })
+      .then(function (data) {
+        var latest = data && data.web ? String(data.web) : '';
+        if (!latest || latest === PORTAL_VERSION) return;
+
+        /* 等页面和引导稳定后再提示，避免打断首次引导 */
+        setTimeout(function () {
+          if (window.Onboarding && window.Onboarding.isActive()) return;
+          setUpdateHint('发现新版本 V' + latest + '，准备刷新…');
+          startAutoRefresh(latest);
+        }, 1200);
+      })
+      .catch(function () { /* 离线时忽略 */ });
   }
 
   function initSettings() {
@@ -206,6 +235,7 @@
     initSettings();
     initFeedbackAndSync();
     registerSW();
+    checkVersionOnLoad();
   }
 
   HA.UI = HA.UI || {};
