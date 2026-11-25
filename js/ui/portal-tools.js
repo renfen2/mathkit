@@ -56,25 +56,68 @@
     renderBuildInfo();
   }
 
-  function checkUpdate() {
+  var updateTimer = null;
+  var refreshCountdown = 0;
+
+  function setUpdateHint(text) {
     const hint = $('updateHint');
+    if (hint) hint.textContent = text;
+  }
+
+  function toast(text) {
+    if (window.Layer && window.Layer.toast) window.Layer.toast(text);
+  }
+
+  function startAutoRefresh(latest) {
+    if (updateTimer) return;
+
+    refreshCountdown = 3;
+    const tick = function () {
+      if (refreshCountdown <= 0) {
+        clearInterval(updateTimer);
+        updateTimer = null;
+        /* 带时间戳刷新，避免网络缓存拿到旧页面 */
+        const clean = location.origin + location.pathname;
+        location.replace(clean + '?updated=' + Date.now());
+        return;
+      }
+      setUpdateHint('发现新版本 V' + latest + '，' + refreshCountdown + 's 后自动刷新更新…');
+      toast(refreshCountdown + 's 后自动刷新更新');
+      refreshCountdown -= 1;
+    };
+
+    tick();
+    updateTimer = setInterval(tick, 1000);
+  }
+
+  function checkUpdate() {
     const btn = $('checkUpdateBtn');
-    if (hint) hint.textContent = '正在检查…';
     if (btn) btn.disabled = true;
+    if (updateTimer) {
+      clearInterval(updateTimer);
+      updateTimer = null;
+    }
+    setUpdateHint('正在检查…');
 
     fetch('./version.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function (res) { return res.ok ? res.json() : null; })
       .then(function (data) {
         const latest = data && data.web ? String(data.web) : '';
         if (!latest) throw new Error('无版本信息');
-        if (hint) {
-          hint.textContent = latest === PORTAL_VERSION
-            ? '已是最新版本 V' + PORTAL_VERSION
-            : '发现新版本 V' + latest + '，刷新页面即可更新';
+
+        if (latest === PORTAL_VERSION) {
+          setUpdateHint('已是最新版本 V' + PORTAL_VERSION);
+          toast('已是最新版本');
+          return;
         }
+
+        /* 有新版本：3 秒倒计时后自动刷新 */
+        setUpdateHint('发现新版本 V' + latest + '，准备刷新…');
+        startAutoRefresh(latest);
+        return;
       })
       .catch(function () {
-        if (hint) hint.textContent = '检查失败，请稍后再试';
+        setUpdateHint('检查失败，请稍后再试');
       })
       .then(function () {
         if (btn) btn.disabled = false;
