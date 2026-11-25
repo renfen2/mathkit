@@ -106,6 +106,21 @@ powershell -NoProfile -ExecutionPolicy Bypass -File `
 
 ---
 
+## 6.4 门户工具（云同步 / 反馈 / 设置）
+
+门户顶栏右侧三个按钮，复用矩阵模块的实现：
+
+| 按钮 | 复用文件 | 说明 |
+|---|---|---|
+| ☁ 云同步 | `matrix/js/sync.js` + `core/sync-merge.js` + `core/storage.js` | 自绑定 `#syncBtn/#syncOverlay` |
+| ✉ 反馈 | `matrix/js/feedback.js` + `core/feedback-config.js` | 自绑定 `#fbBtn/#fbOverlay` |
+| ⚙ 设置 | `js/portal.js` 的 `initSettings()` | 主题、默认矩阵输入方式、安装、检查更新、版本 |
+
+- 弹窗 HTML 从 `matrix/app.html` 复制到 `portal.html`，样式在 `css/tools.css`（按门户令牌重写）。
+- 设置里的「默认矩阵输入方式」写入矩阵存储 `mc.settings.v1`，矩阵模块进场后生效。
+- 「检查更新」读取站点根 `version.json`（部署脚本生成：`{ web, matrix }`）。
+- 注意：改矩阵弹窗结构（id/class）时，门户副本要同步，否则绑定失效。
+
 ## 6.5 主题统一（ha-theme 是唯一真源）
 
 - 门户、四个模块、矩阵子应用共用 `localStorage['ha-theme']`（`light`/`dark`）。
