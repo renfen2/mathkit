@@ -222,6 +222,12 @@
     bindActions(card);
   }
 
+  function advance() {
+    if (index >= steps.length - 1) { finish(false); return; }
+    index += 1;
+    go();
+  }
+
   function go() {
     if (!root) return;
     var step = steps[index];
@@ -237,29 +243,45 @@
     }
 
     var target = resolve(step);
-    if (!target) {
-      // 目标不存在就跳过这一步
-      if (index >= steps.length - 1) { finish(false); return; }
-      index += 1;
-      go();
-      return;
-    }
+    if (!target) { advance(); return; }
 
     currentStep = step;
     try {
-      target.scrollIntoView({ block: 'center', inline: 'center', behavior: 'smooth' });
-      var smooth = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (!smooth) { /* 等滚动完成一点再定位 */ }
+      /* 用瞬时滚动，避免“边滚边定位”把气泡甩到左上角 */
+      target.scrollIntoView({ block: 'center', inline: 'center', behavior: 'auto' });
     } catch (error) { /* 忽略 */ }
+
+    var attempts = 0;
+    var secondPass = false;
 
     function draw() {
       if (!currentStep) return;
       var element = resolve(currentStep);
-      if (!element) return;
+      if (!element) { advance(); return; }
+
+      var rect = element.getBoundingClientRect();
+      if ((rect.width === 0 || rect.height === 0) && attempts < 4) {
+        attempts += 1;
+        setTimeout(draw, 260);
+        return;
+      }
+      /* 一直不可见（比如面板还没展开）：跳过这一步，避免气泡贴在左上角 */
+      if (rect.width === 0 || rect.height === 0) { advance(); return; }
+
       place(currentStep, element);
+
+      /* 再补一次定位，防止字体/图片加载后尺寸变化 */
+      if (!secondPass) {
+        secondPass = true;
+        setTimeout(function () {
+          if (!currentStep) return;
+          var again = resolve(currentStep);
+          if (again) place(currentStep, again);
+        }, 420);
+      }
     }
 
-    setTimeout(draw, 260);
+    setTimeout(draw, 140);
     if (!raf) {
       window.addEventListener('resize', schedulePosition);
       window.addEventListener('scroll', schedulePosition, true);

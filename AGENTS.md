@@ -213,6 +213,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File `
 - 门户引导 9 步（顶部四个按钮 + 四个模块卡片）；首次打开设置会追加 `portal-settings` 引导（4 步）。
 - 各模块页首次进入自动运行自己的引导（linear/matrix/set/derivative）。
 - 修改引导步骤只改 `js/tours.js`；改引擎行为改 `js/onboarding.js`。
+- 目标需要先操作才出现的步骤（结果区、函数图像等），在 step.before 里准备数据；目标不可见时引擎会自动跳过，避免气泡贴在左上角。
 
 ## 7. 禁止事项
 

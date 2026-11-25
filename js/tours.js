@@ -7,6 +7,38 @@
 (function () {
   'use strict';
 
+  /* 有些目标只有操作后才出现，引导到那一步前先自动准备数据 */
+  function clickIf(selector) {
+    var node = document.querySelector(selector);
+    if (node) node.click();
+  }
+
+  function prepareLinear() {
+    if (document.getElementById('result-panel').hidden) clickIf('[data-example="unique"]');
+  }
+
+  function prepareSet() {
+    var results = document.getElementById('set-results');
+    if (results && results.hidden) {
+      clickIf('#example-set-button');
+      clickIf('#parse-set-button');
+    }
+  }
+
+  function prepareDerivative() {
+    /* SVG 元素没有 offsetParent，用外层面板的 hidden 判断 */
+    var panel = document.getElementById('derivative-plot-panel');
+    if (panel && !panel.hidden) return;
+
+    var input = document.getElementById('function-input');
+    if (!input) return;
+    if (!input.value.trim()) {
+      clickIf('#example-derivative-button');
+    } else {
+      clickIf('#derive-button');
+    }
+  }
+
   window.TOURS = {
     portal: [
       {
@@ -35,7 +67,7 @@
       { welcome: true, title: '线性方程组', body: '输入增广矩阵的系数，就能精确求解，并查看每一步消元过程。' },
       { sel: '#coefficient-table', title: '输入系数', body: '按行填每个方程的系数，最后一列是常数项。支持分数，例如 1/2。', placement: 'bottom' },
       { sel: '#solve-button', title: '求解', body: '点这里计算。下方会给出判定结论、行最简形、通解和变换动画。', placement: 'bottom' },
-      { sel: '#result-panel', title: '结果面板', body: '唯一解 / 无解 / 无穷多解都会写清楚，并做代回验证。', placement: 'top' },
+      { sel: '#result-panel', title: '结果面板', body: '唯一解 / 无解 / 无穷多解都会写清楚，并做代回验证。', placement: 'top', before: prepareLinear },
       { sel: '#theme-toggle', title: '切换主题', body: '和门户共用同一套主题设置。', placement: 'bottom' },
     ],
 
@@ -54,7 +86,7 @@
       { sel: '#set-a', title: '集合 A', body: '元素用空格分隔，例如 1 2 3；也可以写 {1,2} 形式。', placement: 'bottom' },
       { sel: '#set-b', title: '集合 B', body: 'A 里按回车会自动跳到 B。', placement: 'bottom' },
       { sel: '#parse-set-button', title: '解析并计算', body: '点这里开始计算，结果会分组折叠显示。', placement: 'bottom' },
-      { sel: '#set-results', title: '结果区', body: '展开每个分组看详情：基数、关系、幂集、笛卡尔积、Venn 图。', placement: 'top' },
+      { sel: '#set-results', title: '结果区', body: '展开每个分组看详情：基数、关系、幂集、笛卡尔积、Venn 图。', placement: 'top', before: prepareSet },
     ],
 
     derivative: [
@@ -62,8 +94,8 @@
       { sel: '#function-input', title: '输入函数', body: '支持多项式、sin/cos/tan/ln/exp/sqrt，也可以带参数 a、b、k（最多 4 个）。', placement: 'bottom' },
       { sel: '.function-keypad', title: '快捷输入', body: 'x²、eˣ、sin、tan、√ 等一键插入，选中内容会被包裹。', placement: 'bottom' },
       { sel: '#derive-button', title: '求导', body: '点这里解析并求导，结果和切线一起出来。', placement: 'bottom' },
-      { sel: '#function-plot', title: '函数图像', body: '可拖动平移、滚轮或滑杆缩放；勾选「自动缩放到切点」后切点始终可见。', placement: 'top' },
-      { sel: '.plot-controls', title: '自动播放与参数', body: '播放切点沿曲线移动，速度可调；参数可各自设定变化范围。', placement: 'top' },
+      { sel: '#function-plot', title: '函数图像', body: '可拖动平移、滚轮或滑杆缩放；勾选「自动缩放到切点」后切点始终可见。', placement: 'top', before: prepareDerivative },
+      { sel: '.plot-controls', title: '自动播放与参数', body: '播放切点沿曲线移动，速度可调；参数可各自设定变化范围。', placement: 'top', before: prepareDerivative },
     ],
   };
 })();
