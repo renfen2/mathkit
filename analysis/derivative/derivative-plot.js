@@ -67,12 +67,11 @@
     let yMin = -Y_SPAN / 2;
     let yMax = Y_SPAN / 2;
 
-    if (tangent && Number.isFinite(tangent.x0)) {
-      [xMin, xMax] = panRange(xMin, xMax, tangent.x0, X_SPAN);
-    }
-    if (tangent && Number.isFinite(tangent.y0)) {
-      [yMin, yMax] = panRange(yMin, yMax, tangent.y0, Y_SPAN);
-    }
+    /* 视口保持原点附近不动。
+       旧逻辑会把 Y 视口平移到切点高度（例如 x^x 在 x=6 时 y≈61386），
+       整张图只剩两条竖线，看起来像切线画错。 */
+    const pointVisible = tangent && Number.isFinite(tangent.y0)
+      && tangent.y0 > yMin && tangent.y0 < yMax;
 
     const samples = [];
     const validXs = [];
@@ -165,8 +164,10 @@
         <line class="plot-tangent"
           x1="${mapX(xMin)}" y1="${mapY(tangentStartY)}"
           x2="${mapX(xMax)}" y2="${mapY(tangentEndY)}"></line>
-        <circle class="plot-point" cx="${pointX}" cy="${pointY}" r="4.5"></circle>
-        <text class="plot-point-label" x="${labelX}" y="${labelY}">${pointLabel}</text>`;
+        ${pointVisible
+          ? `<circle class="plot-point" cx="${pointX}" cy="${pointY}" r="4.5"></circle>
+        <text class="plot-point-label" x="${labelX}" y="${labelY}">${pointLabel}</text>`
+          : `<text class="plot-tangent-hint" x="${MARGIN.left + 8}" y="${MARGIN.top + 16}">切点 y = ${formatDisplay(tangent.y0)} 超出视口，切线仍然可拖动查看</text>`}`;
     }
 
     svg.innerHTML = `

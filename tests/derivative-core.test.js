@@ -79,6 +79,20 @@
     assertEqual(atOne.equation, 'y = x');
   });
 
+  test('导数：参数 a 按常数处理，式子里保留 a', () => {
+    const D = window.HA.Analysis.Derivative;
+    D.setParam('a', 1);
+    const result = derive('a*x^2');
+    assert(result.derivativeText.includes('a'), '导数式应包含 a');
+    D.setParam('a', 3);
+    assertEqual(evaluate(result.derivative, 2), 12);
+    const t = tangent(result.ast, result.derivative, 2);
+    assertEqual(t.pointText, '(2, 12)');
+    assertEqual(t.slopeText, '12');
+    assertEqual(t.equation, 'y = 12x - 12');
+    assertThrows(() => D.setParam('z', 1));
+  });
+
   test('导数：仍不支持的高级函数', () => {
     assertThrows(() => derive('arcsin(x)'), 'arcsin');
     assertThrows(() => derive('log(x)'), 'log');

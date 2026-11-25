@@ -10,6 +10,8 @@
     tangent,
     parsePoint,
     formatDisplay,
+    setParam,
+    getParams,
     DerivativeError,
   } = HA.Analysis.Derivative;
 
@@ -42,7 +44,18 @@
         keypadButtons: Array.from(
           document.querySelectorAll('.function-keypad .keypad-button'),
         ),
+        playButton: byId('play-button'),
+        playSpeed: byId('play-speed'),
+        playSpeedLabel: byId('play-speed-label'),
+        paramInput: byId('param-input'),
+        paramSlider: byId('param-slider'),
+        paramAuto: byId('param-auto'),
+        paramMin: byId('param-min'),
+        paramMax: byId('param-max'),
       };
+
+      this.play = { on: false, dir: 1, raf: 0, last: 0, acc: 0 };
+      this.paramDir = 1;
 
       this.bind();
     }
@@ -83,6 +96,144 @@
       this.elements.keypadButtons.forEach((button) => {
         button.addEventListener('click', () => this.insertKey(button));
       });
+
+      /* ---------------- 参数 a ---------------- */
+      this.elements.paramSlider.addEventListener('input', () => {
+        this.applyParam(Number(this.elements.paramSlider.value), { quiet: true });
+      });
+      this.elements.paramInput.addEventListener('change', () => {
+        this.commitParamInput();
+      });
+      this.elements.paramInput.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' && !event.isComposing) {
+          event.preventDefault();
+          this.commitParamInput();
+        }
+      });
+      this.elements.paramAuto.addEventListener('change', () => this.syncLoop());
+
+      /* ---------------- 自动播放 ---------------- */
+      this.elements.playButton.addEventListener('click', () => this.togglePlay());
+      this.elements.playSpeed.addEventListener('input', () => {
+        this.elements.playSpeedLabel.textContent =
+          Number(this.elements.playSpeed.value).toFixed(1) + '×';
+      });
+
+      /* 手动拖切点就暂停播放 */
+      this.elements.slider.addEventListener('mousedown', () => this.pausePlay());
+      this.elements.slider.addEventListener('touchstart', () => this.pausePlay(), { passive: true });
+    }
+
+    /* ---------------- 参数 ---------------- */
+
+    applyParam(value, options) {
+      const quiet = !!(options && options.quiet);
+      const number = Number(value);
+
+      if (!Number.isFinite(number)) {
+        if (!quiet) this.showError(new DerivativeError('参数 a 需要是数字。'));
+        return false;
+      }
+
+      try {
+        setParam('a', number);
+      } catch (error) {
+        this.showError(error);
+        return false;
+      }
+
+      if (document.activeElement !== this.elements.paramInput) {
+        this.elements.paramInput.value = formatDisplay(number);
+      }
+      const sliderValue = Math.max(-10, Math.min(10, number));
+      this.elements.paramSlider.value = String(sliderValue);
+
+      if (quiet) return true;
+
+      if (this.result) this.updateTangent();
+      return true;
+    }
+
+    commitParamInput() {
+      const text = String(this.elements.paramInput.value || '').trim();
+      if (!text) return;
+      this.clearError();
+      const ok = this.applyParam(text);
+      if (ok) this.updateTangent();
+    }
+
+    /* ---------------- 自动播放 ---------------- */
+
+    togglePlay() {
+      if (!this.result) return;
+      if (this.play.on) this.pausePlay();
+      else this.startPlay();
+    }
+
+    startPlay() {
+      if (!this.result) return;
+      this.play.on = true;
+      this.play.dir = 1;
+      this.play.last = 0;
+      this.elements.playButton.textContent = '⏸ 暂停';
+      this.elements.playButton.classList.add('active');
+      this.syncLoop();
+    }
+
+    pausePlay() {
+      this.play.on = false;
+      this.elements.playButton.textContent = '▶ 自动播放切点';
+      this.elements.playButton.classList.remove('active');
+      this.syncLoop();
+    }
+
+    syncLoop() {
+      const shouldRun = this.play.on || this.elements.paramAuto.checked;
+      if (shouldRun && !this.play.raf) {
+        this.play.raf = requestAnimationFrame((time) => this.tick(time));
+      }
+      if (!shouldRun) this.play.last = 0;
+    }
+
+    tick(time) {
+      this.play.raf = 0;
+
+      const dt = this.play.last ? Math.min(0.12, (time - this.play.last) / 1000) : 0;
+      this.play.last = time;
+
+      const speed = Number(this.elements.playSpeed.value) || 1;
+
+      /* 切点自动移动（-10 ~ 10 往返） */
+      if (this.play.on && this.result) {
+        let x = Number(this.elements.slider.value) + this.play.dir * speed * dt;
+        if (x >= 10) { x = 10; this.play.dir = -1; }
+        if (x <= -10) { x = -10; this.play.dir = 1; }
+        this.elements.slider.value = String(x);
+        this.elements.x0Input.value = formatDisplay(Number(x.toFixed(3)));
+      }
+
+      /* 参数自动变化（min ~ max 往返） */
+      if (this.elements.paramAuto.checked) {
+        const min = Number(this.elements.paramMin.value);
+        const max = Number(this.elements.paramMax.value);
+
+        if (Number.isFinite(min) && Number.isFinite(max) && max > min) {
+          const current = Number(getParams().a);
+          let next = current + this.paramDir * speed * dt;
+          if (next >= max) { next = max; this.paramDir = -1; }
+          if (next <= min) { next = min; this.paramDir = 1; }
+          this.applyParam(next, { quiet: true });
+        }
+      }
+
+      /* 绘制节流：约 25fps */
+      this.play.acc += dt;
+      if (this.play.acc >= 0.04) {
+        this.play.acc = 0;
+        if (this.result) this.updateTangent(true);
+      }
+
+      this.syncLoop();
     }
 
     commitX0() {
@@ -163,6 +314,7 @@
         this.elements.slider.disabled = false;
         this.elements.x0Input.disabled = false;
         this.elements.x0Input.value = formatDisplay(Number(this.elements.slider.value));
+        this.elements.playButton.disabled = false;
         this.elements.panel.dataset.status = 'parsed';
 
         this.elements.functionDisplay.textContent = this.result.inputText;
@@ -174,7 +326,7 @@
       }
     }
 
-    updateTangent() {
+    updateTangent(quiet) {
       if (!this.result) return;
 
       const x0 = Number(this.elements.slider.value);
@@ -205,7 +357,8 @@
         this.elements.tangentDisplay.textContent = '无定义';
         this.elements.tangentNote.hidden = true;
         this.elements.status.textContent = `x0 = ${formatDisplay(x0)} 处无定义`;
-        this.showError(error);
+        if (quiet) this.clearError();
+        else this.showError(error);
 
         try {
           HA.Analysis.DerivativePlot.render(
@@ -221,6 +374,7 @@
     }
 
     hideResults() {
+      this.pausePlay();
       this.result = null;
       this.elements.empty.hidden = false;
       this.elements.content.hidden = true;
@@ -232,6 +386,7 @@
       this.elements.x0Input.disabled = true;
       this.elements.x0Input.value = '0';
       this.elements.status.textContent = '';
+      this.elements.playButton.disabled = true;
       delete this.elements.panel.dataset.status;
     }
 

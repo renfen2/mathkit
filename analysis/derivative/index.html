@@ -54,8 +54,8 @@
     <div class="notice">
       <span class="notice-dot" aria-hidden="true"></span>
       <div>
-        支持多项式、<code>sin</code>、<code>cos</code>、<code>ln</code>、<code>e^x</code>
-        及四则运算；乘法写 <code>*</code>（也支持 <code>2x</code>），幂写 <code>^</code>。
+        支持多项式、<code>sin</code>、<code>cos</code>、<code>tan</code>、<code>ln</code>、<code>sqrt</code>、<code>e^x</code>
+        及四则运算，也可带参数 <code>a</code>（如 <code>a*x^2</code>）；乘法写 <code>*</code>（也支持 <code>2x</code>），幂写 <code>^</code>。
         输入函数后可查看固定 1:1 比例的坐标图像；拖动滑块控制切点 x0，初始为 0。
       </div>
     </div>
@@ -118,6 +118,8 @@
             <li>也支持粘贴 x²、eˣ、×、÷ 等科学计算器常见符号。</li>
             <li>支持 <code>tan(x)</code>、<code>sqrt(x)</code>，以及底数和指数都含 x 的幂，例如 <code>x^x</code>。</li>
             <li>定义域检查：<code>tan</code> 在 cos(x)=0 处、<code>sqrt</code> 在参数为负处、<code>ln</code> 在参数 ≤ 0 处会提示「无定义」。</li>
+            <li>函数里可以写参数 <code>a</code>（例如 <code>a*x^2</code>），导数式子会保留 <code>a</code>。</li>
+            <li>可自动播放切点、调整速度；也可让参数 a 在指定范围内自动变化。</li>
             <li>函数图像使用固定 1:1 视口，超出坐标范围的部分直接裁切。</li>
           </ul>
         </section>
@@ -192,6 +194,29 @@
         <div id="plot-tangent-note" class="plot-tangent-note" hidden>
           <span class="plot-tangent-note-label">切线</span>
           <span id="plot-tangent-note-equation" class="plot-tangent-note-equation"></span>
+        </div>
+      </div>
+
+      <div class="plot-controls">
+        <div class="control-row">
+          <button id="play-button" class="btn ghost small" type="button" disabled>▶ 自动播放切点</button>
+          <label class="control-label" for="play-speed">速度</label>
+          <input id="play-speed" class="control-range" type="range" min="0.2" max="5" step="0.1" value="1">
+          <span id="play-speed-label" class="control-value">1.0×</span>
+        </div>
+        <div class="control-row">
+          <label class="control-label" for="param-input">参数 a</label>
+          <input id="param-input" class="param-input" type="text" inputmode="decimal"
+            autocomplete="off" spellcheck="false" value="1" aria-label="参数 a 的取值">
+          <input id="param-slider" class="control-range" type="range" min="-10" max="10" step="0.01" value="1"
+            aria-label="参数 a 滑块">
+          <label class="control-check"><input id="param-auto" type="checkbox"> 参数自动变化</label>
+          <label class="control-label" for="param-min">范围</label>
+          <input id="param-min" class="param-input param-input--small" type="text" inputmode="decimal"
+            autocomplete="off" value="-5" aria-label="参数变化下限">
+          <span class="control-value">~</span>
+          <input id="param-max" class="param-input param-input--small" type="text" inputmode="decimal"
+            autocomplete="off" value="5" aria-label="参数变化上限">
         </div>
       </div>
 

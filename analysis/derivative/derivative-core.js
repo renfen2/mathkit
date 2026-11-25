@@ -20,6 +20,19 @@
   const FUNCTIONS = new Set(['sin', 'cos', 'tan', 'ln', 'exp', 'sqrt']);
   const CONSTANTS = Object.freeze({ e: Math.E, pi: Math.PI });
 
+  /* 可调参数：解析成 param 节点，求导时视为常数，渲染时保留字母 a。 */
+  const PARAM_NAMES = new Set(['a']);
+  const params = { a: 1 };
+
+  function setParam(name, value) {
+    if (!PARAM_NAMES.has(name)) throw new DerivativeError(`不支持的参数 ${name}。`);
+    const number = Number(value);
+    if (!Number.isFinite(number)) throw new DerivativeError('参数必须是有限数字。');
+    params[name] = number;
+  }
+
+  function getParams() { return Object.assign({}, params); }
+
   function num(value) {
     return { type: 'num', value };
   }
@@ -219,6 +232,7 @@
           throw new DerivativeError(`函数 ${name} 需要括号，例如 ${name}(x)。`);
         }
         if (name === 'x') return variable();
+        if (PARAM_NAMES.has(name)) return { type: 'param', name };
         if (Object.prototype.hasOwnProperty.call(CONSTANTS, name)) {
           return { type: 'const', name, value: CONSTANTS[name] };
         }
@@ -255,6 +269,7 @@
       case 'num':
       case 'const':
       case 'var':
+      case 'param':
         return node;
 
       case 'neg': {
@@ -333,6 +348,7 @@
     switch (node.type) {
       case 'num':
       case 'const':
+      case 'param':
         return num(0);
 
       case 'var':
@@ -466,6 +482,13 @@
       case 'num':
       case 'const':
         value = node.value;
+        break;
+
+      case 'param':
+        value = params[node.name];
+        if (!Number.isFinite(value)) {
+          throw new DerivativeError(`参数 ${node.name} 未设置。`);
+        }
         break;
 
       case 'var':
@@ -637,6 +660,11 @@
         precedence = 5;
         break;
 
+      case 'param':
+        text = node.name;
+        precedence = 5;
+        break;
+
       case 'var':
         text = 'x';
         precedence = 5;
@@ -697,6 +725,8 @@
 
   Analysis.Derivative = Object.freeze({
     DerivativeError,
+    setParam,
+    getParams,
     parse,
     differentiate: (ast) => simplify(deriveRaw(ast)),
     format: (ast) => render(ast),
