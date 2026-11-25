@@ -60,6 +60,7 @@ mathkit/
 | 工具箱（Node CLI） | `node tests/run-node.mjs` | 88 |
 | 工具箱（浏览器） | 打开 `tests/tests.html` | 88（同一批） |
 | 矩阵逻辑层 | `node matrix/tests/<x>.test.mjs` | 96 |
+| 界面回归（一键） | `node _check/regression/run-all.mjs` | 12 项（门户/矩阵/测试页/导数/静态资源） |
 
 矩阵 96 项 = matrix 19 + parser 13 + update-check 24 + sync-merge 13 + quadform 14 + exact 5 + history-rules 4 + exact-precision 4。
 
@@ -169,6 +170,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File `
   - `app.js / home.js` 初始化时读取共享值覆盖本地设置；
   - 切换主题时写回共享键。
 - 新增页面若也要跟随主题：引入 shared-theme.js，并 `SharedTheme.read()/write()`。
+
+## 6.6 云同步拆分（本轮）
+
+- `matrix/js/sync.js`：状态、配对、Supabase 请求、合并调度（无 DOM）。
+- `matrix/js/sync-ui.js`：弹窗绑定与状态渲染，只接收 `snapshot()`。
+- 加载顺序：`sync-ui.js` 必须在 `sync.js` 之前（app.html 与 portal.html 都要保持）。
+- 改动同步功能前后跑一键回归，确认弹窗仍能打开、状态文字正常。
 
 ## 7. 禁止事项
 

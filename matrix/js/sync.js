@@ -188,81 +188,32 @@
     render();
   }
 
-  /* ---------------- 界面 ---------------- */
+  /* ---------------- 界面（委托 sync-ui.js） ---------------- */
 
-  function statusText() {
-    switch (state.status) {
-      case 'syncing': return '同步中…';
-      case 'ok': return '已同步' + (state.lastSync ? '（' + new Date(state.lastSync).toLocaleTimeString('zh-CN') + '）' : '');
-      case 'error': return '同步失败：' + (state.error || '未知原因');
-      case 'offline': return '当前没有网络，联网后会自动重试';
-      case 'unconfigured': return '还没配置云同步：请在 core/sync-config.js 里填入 Supabase 信息';
-      default: return state.code ? '等待同步' : '未开启云同步';
-    }
+  function snapshot() {
+    return {
+      code: state.code,
+      busy: state.busy,
+      status: state.status,
+      lastSync: state.lastSync,
+      error: state.error,
+      configured: configured(),
+    };
   }
 
   function render() {
-    const statusEl = document.getElementById('syncStatus');
-    if (statusEl) statusEl.textContent = statusText();
-
-    const paired = !!state.code;
-    const pairBox = document.getElementById('syncPairBox');
-    const activeBox = document.getElementById('syncActiveBox');
-    if (pairBox) pairBox.hidden = paired;
-    if (activeBox) activeBox.hidden = !paired;
-
-    const codeEl = document.getElementById('syncCodeShown');
-    if (codeEl) codeEl.textContent = state.code;
-
-    const cfgWarn = document.getElementById('syncCfgWarn');
-    if (cfgWarn) cfgWarn.hidden = configured();
-
-    const btn = document.getElementById('syncNowBtn');
-    if (btn) { btn.disabled = state.busy; btn.textContent = state.busy ? '同步中…' : '立即同步'; }
+    if (window.SyncUI) window.SyncUI.render(snapshot());
   }
 
   function bindUI() {
-    const openBtn = document.getElementById('syncBtn');
-    const overlay = document.getElementById('syncOverlay');
-    const closeBtn = document.getElementById('syncClose');
-    const cancel = document.getElementById('syncCancel');
-    if (!overlay) return;
-
-    const open = () => { overlay.hidden = false; render(); };
-    const close = () => { overlay.hidden = true; };
-
-    if (openBtn) openBtn.addEventListener('click', open);
-    if (closeBtn) closeBtn.addEventListener('click', close);
-    if (cancel) cancel.addEventListener('click', close);
-    overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !overlay.hidden) close();
+    if (!window.SyncUI) return;
+    window.SyncUI.bind({
+      generatePairCode: () => Merge.generatePairCode(),
+      onPair: (code) => pair(code),
+      onUnpair: () => unpair(),
+      onSyncNow: () => { syncNow().catch(() => {}); },
+      onOpen: () => render(),
     });
-
-    const genBtn = document.getElementById('syncGenBtn');
-    const codeInput = document.getElementById('syncCodeInput');
-    if (genBtn && codeInput) {
-      genBtn.addEventListener('click', () => {
-        codeInput.value = Merge.generatePairCode();
-      });
-    }
-
-    const bindBtn = document.getElementById('syncBindBtn');
-    if (bindBtn && codeInput) {
-      bindBtn.addEventListener('click', () => {
-        const r = pair(codeInput.value);
-        if (!r.ok) {
-          const t = document.getElementById('syncStatus');
-          if (t) t.textContent = r.reason;
-        }
-      });
-    }
-
-    const unbind = document.getElementById('syncUnbindBtn');
-    if (unbind) unbind.addEventListener('click', unpair);
-
-    const nowBtn = document.getElementById('syncNowBtn');
-    if (nowBtn) nowBtn.addEventListener('click', () => { syncNow().catch(() => {}); });
   }
 
   function init(options) {
