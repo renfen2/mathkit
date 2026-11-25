@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="zh-CN" data-theme="dark">
 <head>
+<script src="js/shared-theme.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>安装到手机 / 电脑 · 矩阵计算器</title>
@@ -131,12 +132,15 @@
   /* 主题 */
   try {
     var settings = window.Data ? window.Data.settings.load() : { theme: 'dark' };
+    var sharedTheme = window.SharedTheme ? window.SharedTheme.read() : null;
+    if (sharedTheme) settings.theme = sharedTheme;
     document.documentElement.setAttribute('data-theme', settings.theme);
     var tb = document.getElementById('themeBtn');
     tb.textContent = settings.theme === 'dark' ? '🌙' : '☀️';
     tb.addEventListener('click', function () {
       var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
       document.documentElement.setAttribute('data-theme', next);
+      if (window.SharedTheme) window.SharedTheme.write(next);
       tb.textContent = next === 'dark' ? '🌙' : '☀️';
       if (window.MatrixStorage) {
         settings.theme = next;

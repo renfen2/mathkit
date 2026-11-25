@@ -10,7 +10,7 @@
   const Storage = window.MatrixStorage;
 
   const MAX_DIM = 10;
-  const BUILD = '2026-11-14.59';
+  const BUILD = '2026-11-25.60';
   const OFFLINE_HOST = 'appassets.androidplatform.net';
   const isOfflineApp = () => location.host === OFFLINE_HOST;
   const APP_VERSION = 'v0.9.0';
@@ -99,6 +99,7 @@
   /* ---------------- 主题 / 精度 ---------------- */
 
   function applyTheme(theme) {
+    if (window.SharedTheme) window.SharedTheme.write(theme);
     document.documentElement.setAttribute('data-theme', theme);
     $('#themeBtn').textContent = theme === 'dark' ? '🌙' : '☀️';
     $('#themeBtn').title = theme === 'dark' ? '切换为浅色' : '切换为深色';
@@ -943,6 +944,9 @@
     state.settings.animSpeed = Math.min(5, Math.max(0.1, Math.round(state.settings.animSpeed * 10) / 10));
     if (!state.settings.animMode) state.settings.animMode = 'auto';
     if (!state.settings.inputMode) state.settings.inputMode = 'oneline';
+
+    const sharedTheme = window.SharedTheme ? window.SharedTheme.read() : null;
+    if (sharedTheme) state.settings.theme = sharedTheme;
 
     applyTheme(state.settings.theme);
     applyInputMode();

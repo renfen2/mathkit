@@ -48,6 +48,7 @@
 
   /* ---------------- 主题 ---------------- */
   function applyTheme(theme) {
+    if (window.SharedTheme) window.SharedTheme.write(theme);
     document.documentElement.setAttribute('data-theme', theme);
     const b = $('#themeBtn');
     if (b) b.textContent = theme === 'dark' ? '🌙' : '☀️';
@@ -220,6 +221,9 @@
 
       /* ---------------- 启动 ---------------- */
   function init() {
+    const sharedTheme = window.SharedTheme ? window.SharedTheme.read() : null;
+    if (sharedTheme) state.settings.theme = sharedTheme;
+
     applyTheme(state.settings.theme);
     buildDimSelects();
     ['A', 'B'].forEach(renderGrid);

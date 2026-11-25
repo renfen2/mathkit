@@ -19,6 +19,7 @@
 - 新增统一 Node 测试入口 `node tests/run-node.mjs`（工具箱 77 项）；
 - 矩阵逻辑层 96 项测试并入本仓库 `matrix/tests/`；
 - 矩阵的精确显示改用 BigInt 精确十进制（0.1 显示 `1/10`），连分数只作兜底；
+- 主题统一：门户与矩阵子应用共用 `ha-theme`，在门户切亮色，进入矩阵计算器也是亮色；
 - 线上地址：`https://mathkit.pages.dev/portal.html`；
 - 目录与约定见 `AGENTS.md`。
 

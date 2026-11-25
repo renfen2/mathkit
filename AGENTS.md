@@ -106,6 +106,16 @@ powershell -NoProfile -ExecutionPolicy Bypass -File `
 
 ---
 
+## 6.5 主题统一（ha-theme 是唯一真源）
+
+- 门户、四个模块、矩阵子应用共用 `localStorage['ha-theme']`（`light`/`dark`）。
+- 工具箱页面在 <head> 内联脚本里提前读取，避免闪烁。
+- 矩阵子应用通过 `matrix/js/shared-theme.js` 桥接：
+  - 三个页面（app/index/install）的 <head> 里最早加载；
+  - `app.js / home.js` 初始化时读取共享值覆盖本地设置；
+  - 切换主题时写回共享键。
+- 新增页面若也要跟随主题：引入 shared-theme.js，并 `SharedTheme.read()/write()`。
+
 ## 7. 禁止事项
 
 - 不要删 `matrix/` 下的 `core/`、`js/data.js` 分层规则
