@@ -58,6 +58,12 @@
   }
 
   function boot() {
+    /* 已经在 APK 里打开时，不需要再显示「下载安装包」卡片 */
+    if (location.host === 'appassets.androidplatform.net') {
+      var apkCard = document.getElementById('card-apk');
+      if (apkCard) apkCard.remove();
+    }
+
     highlight();
 
     var urlInput = document.getElementById('site-url');

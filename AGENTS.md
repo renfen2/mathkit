@@ -199,6 +199,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File `
 - 部署时 `deploy-mathkit.ps1` 会把 APK 复制到站点 `/download/mathkit.apk`
 - APK 内 `portal-tools.js` 会自动隐藏「安装到桌面」按钮（host 为 `appassets.androidplatform.net`）
 - 签名用 `.deploy-tools/android-offline.keystore`（与矩阵离线版同一套）
+- **路径规则**：WebView 拦截 `/assets/www/x` 时，交给 `getAssets().open()` 的必须是 `www/x`
+  （assets 根目录就是 assets/；多写一层 assets/ 会全部 not found，v6.5.1 已修）
+- 失败兜底：找不到文件返回可点击错误页；主页加载失败自动打开 `https://mathkit.pages.dev/portal.html`
+- APK 内 `install-page.js` 会移除「下载安装包」卡片，`portal-tools.js` 隐藏「安装到桌面」
 
 ## 7. 禁止事项
 

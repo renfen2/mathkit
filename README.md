@@ -73,6 +73,7 @@
 
 - 下载：`https://mathkit.pages.dev/download/mathkit.apk`
 - 包名 `pages.mathkit.app`，内置全部模块，断网可用；
+- 版本：6.5.1（versionCode 2），修复本地资源路径并加入加载失败兜底；
 - 更新方式：重新下载新包覆盖安装。
 
 ## 文件结构补充（合并后）
