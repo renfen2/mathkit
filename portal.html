@@ -43,8 +43,8 @@
         </span>
       </a>
       <div class="topbar-actions">
-        <span id="appVer" hidden>V6.8</span>
-        <span class="version-chip">V6.8</span>
+        <span id="appVer" hidden>V6.9</span>
+        <span class="version-chip">V6.9</span>
         <button id="syncBtn" data-tour="sync" class="portal-tool" type="button" title="云同步" aria-label="云同步">☁</button>
         <button id="fbBtn" data-tour="feedback" class="portal-tool" type="button" title="反馈" aria-label="反馈">✉</button>
         <button id="settingsBtn" data-tour="settings" class="portal-tool" type="button" title="设置" aria-label="设置">⚙</button>
@@ -59,7 +59,7 @@
   <main class="page">
     <section class="portal-hero" aria-labelledby="portal-title">
       <div class="hero-copy">
-        <p class="hero-eyebrow">MATHKIT · V6.8</p>
+        <p class="hero-eyebrow">MATHKIT · V6.9</p>
         <h1 id="portal-title">数学工具箱</h1>
         <p class="hero-subtitle">
           把线性方程组、矩阵计算与数学分析工具集中到一个入口。
@@ -71,15 +71,7 @@
         </div>
       </div>
 
-      <div class="hero-watermark" aria-hidden="true">
-        <span class="watermark-label">A</span>
-        <div class="watermark-matrix">
-          <span>2</span><span>1</span><span>−1</span>
-          <span>−3</span><span>−1</span><span>2</span>
-          <span>−2</span><span>1</span><span>2</span>
-        </div>
-        <span class="watermark-caption">A · x = b</span>
-      </div>
+      <div class="hero-demo" id="heroDemo" aria-hidden="true"></div>
     </section>
 
     <section class="module-section" aria-labelledby="algebra-title">
@@ -205,7 +197,7 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <p>V6.8 · 门户 · 纯前端 · 无构建工具</p>
+      <p>V6.9 · 门户 · 纯前端 · 无构建工具</p>
       <p>
         <a href="linear/equation.html">线性方程组</a>
         <span aria-hidden="true">·</span>
@@ -242,6 +234,7 @@
   <script defer src="js/ui/portal-tools.js"></script>
   <script defer src="js/tours.js"></script>
   <script defer src="js/onboarding.js"></script>
+  <script defer src="js/hero-demo.js"></script>
   <script defer src="js/portal.js"></script>
 </body>
 </html>

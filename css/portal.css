@@ -372,3 +372,73 @@ a.module-card--external:hover .card-action {
     transform: none;
   }
 }
+
+
+/* ---------- 首屏模块演示轮播 ---------- */
+.hero-demo {
+  position: relative;
+  width: 100%;
+  max-width: 320px;
+  margin-left: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.demo-stage {
+  position: relative;
+  width: 100%;
+  min-height: 170px;
+  display: grid;
+  place-items: center;
+}
+.demo-slide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.45s ease, transform 0.45s ease;
+  pointer-events: none;
+}
+.demo-slide.is-active { opacity: 1; transform: none; pointer-events: auto; }
+.demo-label {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--text-faint);
+}
+.demo-matrix {
+  display: grid;
+  grid-template-columns: repeat(3, 2.1em);
+  gap: 0.3em 0.9em;
+  text-align: center;
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: 15px;
+}
+.demo-matrix--2 { grid-template-columns: repeat(2, 2.1em); }
+.demo-code {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  line-height: 1.9;
+  text-align: center;
+  color: var(--text-dim);
+}
+.demo-caption { font-size: 11.5px; color: var(--text-faint); text-align: center; }
+.demo-dots { display: flex; gap: 6px; }
+.demo-dot {
+  width: 6px;
+  height: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--border);
+  opacity: 0.75;
+  cursor: pointer;
+}
+.demo-dot.is-active { background: var(--accent); opacity: 1; }
+@media (max-width: 900px) { .hero-demo { display: none; } }

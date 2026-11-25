@@ -221,6 +221,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File `
 - 点击后调用 `Onboarding.start(TOURS[page], page, true)` 强制重播；
 - 四个模块页都要在 `onboarding.js` 之后引入该脚本（set/derivative 路径是 `../../js/`）。
 
+## 6.95 首屏轮播与教程入口
+
+- `js/hero-demo.js` + `css/portal.css` 的 `.hero-demo`：首屏 4 个模块小演示轮播（4 秒切换，悬停/后台暂停）；
+- 门户设置里的「新手教程」（`portal-tools.js` 的 `tourLinks`）链接到各页 `?tour=1`；
+- `onboarding.js` 识别 `?tour=1` 时强制重播；
+- 改演示内容改 `hero-demo.js` 的 SLIDES 数组。
+
 ## 7. 禁止事项
 
 - 不要删 `matrix/` 下的 `core/`、`js/data.js` 分层规则

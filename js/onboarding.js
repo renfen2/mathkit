@@ -330,6 +330,13 @@
     var page = document.body && document.body.dataset ? document.body.dataset.tourPage : '';
     var list = window.TOUR_STEPS || (window.TOURS && page ? window.TOURS[page] : null);
     if (!list || !list.length) return;
+
+    /* ?tour=1：强制重播（从设置里点某个模块教程时用） */
+    if (/[?&]tour=1/.test(location.search)) {
+      start(list, window.TOUR_KEY || page, true);
+      return;
+    }
+
     startOnce(list, window.TOUR_KEY || page);
   }
 

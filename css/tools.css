@@ -204,3 +204,8 @@
 
 /* 与矩阵模块按钮保持一致（8px 圆角） */
 .fb-panel .btn { border-radius: 8px; }
+
+
+/* ---------- 设置里的「新手教程」链接组 ---------- */
+.tour-links { display: flex; flex-wrap: wrap; gap: 6px; }
+.tour-links .btn { height: 28px; padding: 0 10px; font-size: 12px; }

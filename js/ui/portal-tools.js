@@ -10,7 +10,7 @@
 (function (HA) {
   'use strict';
 
-  const PORTAL_VERSION = '6.8';
+  const PORTAL_VERSION = '6.9';
 
   function $(id) { return document.getElementById(id); }
 
@@ -165,19 +165,22 @@
     const updateBtn = $('checkUpdateBtn');
     if (updateBtn) updateBtn.addEventListener('click', checkUpdate);
 
-    const foot = overlay.querySelector('.fb-foot');
-    if (foot && !$('replayTourBtn')) {
-      const replay = document.createElement('button');
-      replay.className = 'btn';
-      replay.id = 'replayTourBtn';
-      replay.type = 'button';
-      replay.textContent = '重看新手引导';
-      replay.style.marginRight = 'auto';
-      replay.addEventListener('click', function () {
-        if (window.Onboarding) window.Onboarding.resetAll();
-        location.reload();
-      });
-      foot.insertBefore(replay, foot.firstChild);
+    /* 新手教程：可以选择看哪个模块的 */
+    const body = overlay.querySelector('.fb-body');
+    if (body && !$('tourLinks')) {
+      const section = document.createElement('div');
+      section.className = 'fb-row';
+      section.id = 'tourLinks';
+      section.innerHTML =
+        '<span>新手教程</span>' +
+        '<div class="tour-links">' +
+          '<a class="btn" href="portal.html?tour=1">门户</a>' +
+          '<a class="btn" href="linear/equation.html?tour=1">线性方程组</a>' +
+          '<a class="btn" href="matrix/app.html?tour=1">矩阵计算</a>' +
+          '<a class="btn" href="analysis/set/index.html?tour=1">集合运算</a>' +
+          '<a class="btn" href="analysis/derivative/index.html?tour=1">导数与切线</a>' +
+        '</div>';
+      body.appendChild(section);
     }
   }
 
