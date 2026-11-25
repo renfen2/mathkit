@@ -50,6 +50,7 @@
         paramRows: byId('param-rows'),
         plotZoom: byId('plot-zoom'),
         plotZoomLabel: byId('plot-zoom-label'),
+        autoFit: byId('auto-fit'),
       };
 
       this.play = { on: false, dir: 1, raf: 0, last: 0, acc: 0 };
@@ -151,6 +152,14 @@
       byId('plot-reset').addEventListener('click', () => this.resetView());
       byId('plot-zoom-in').addEventListener('click', () => this.zoomBy(1.5));
       byId('plot-zoom-out').addEventListener('click', () => this.zoomBy(1 / 1.5));
+
+      if (this.elements.autoFit) {
+        this.elements.autoFit.addEventListener('change', () => {
+          if (!this.result) return;
+          if (this.elements.autoFit.checked) this.view.manual = false;
+          this.updateTangent();
+        });
+      }
 
       if (this.elements.plotZoom) this.elements.plotZoom.addEventListener('input', () => {
         if (!this.result) return;
@@ -523,16 +532,16 @@
         this.elements.status.textContent = `x0 = ${formatDisplay(x0)}；切线已更新`;
         this.lastTangent = tangentResult;
 
-        /* 自动缩放：切点超出默认视口时放大跨度（不移动中心），
-           超过 5000 就不再自动缩，避免整张图变成一条竖线。 */
+        /* 自动缩放：勾选「自动缩放到切点」时，保证切点在画布内。
+           不勾选时保留当前视图（默认或用户手动调整过的）。 */
         const Plot = HA.Analysis.DerivativePlot;
-        if (!this.view.manual) {
+        if (this.elements.autoFit && this.elements.autoFit.checked) {
           const y = Math.abs(tangentResult.y0);
+          const target = Math.max(Plot.DEFAULT_SPAN, Math.min(Plot.MAX_SPAN, y * 2.4));
           this.view.cx = 0;
           this.view.cy = 0;
-          this.view.span = y > Plot.DEFAULT_SPAN / 2 && y <= 5000
-            ? Math.min(5000, Math.max(Plot.DEFAULT_SPAN, y * 2.4))
-            : Plot.DEFAULT_SPAN;
+          this.view.span = target;
+          this.view.manual = false;
         }
 
         this.renderPlot();

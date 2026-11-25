@@ -140,7 +140,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File `
 
 - 视口是 `{ cx, cy, span }`，1:1 比例；`analysis/derivative/derivative-plot.js` 的 `render(svg, ast, tangent, view)` 接收它。
 - 页面 `derivative-page.js` 维护 `this.view`：拖拽平移、滚轮/按钮缩放、重置视图。
-- 切点超出视口且 |y0| ≤ 5000 时自动放大跨度（中心不变），超过就保持默认视口并提示。
+- 「自动缩放到切点」复选框（`#auto-fit`，默认勾选）：控制 `updateTangent` 是否按切点高度重设 span（上限 `MAX_SPAN`）。
+- 取消勾选后保留当前视图；切点超出时绘图只给提示，不自动改视口。
 - 改绘图时注意：不要恢复“把 Y 视口平移到切点高度”的旧逻辑。
 
 ## 6.5 主题统一（ha-theme 是唯一真源）
