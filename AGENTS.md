@@ -242,13 +242,6 @@ powershell -NoProfile -ExecutionPolicy Bypass -File `
 - 云同步弹窗提供「导出 / 导入同步文件」（`Sync.exportPackage()` / `Sync.importPackage()`），走本地文件，不依赖后端；
 - 恢复自动同步：新建 Supabase 项目 → 建 `matrix_history` 表 → 把 URL/anon key 填回 `sync-config.js`；
 - 现有 Cloudflare Token 只有 Pages 权限，无法创建 Worker/KV，所以不能自建后端。
-
-## 6.98 云同步（后端已失效）
-
-- 原 Supabase 项目 `itqxskydbhaztrefiwwi` 已于 2026-11-21 起失效（DNS 不解析），`sync-config.js` 已置空；
-- 云同步弹窗提供「导出 / 导入同步文件」（`Sync.exportPackage()` / `Sync.importPackage()`），走本地文件，不依赖后端；
-- 恢复自动同步：新建 Supabase 项目 → 建 `matrix_history` 表 → 把 URL/anon key 填回 `sync-config.js`；
-- 现有 Cloudflare Token 只有 Pages 权限，无法创建 Worker/KV，所以不能自建后端。
 ## 7. 禁止事项
 
 - 不要删 `matrix/` 下的 `core/`、`js/data.js` 分层规则
