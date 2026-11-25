@@ -60,7 +60,7 @@ mathkit/
 | 工具箱（Node CLI） | `node tests/run-node.mjs` | 88 |
 | 工具箱（浏览器） | 打开 `tests/tests.html` | 88（同一批） |
 | 矩阵逻辑层 | `node matrix/tests/<x>.test.mjs` | 96 |
-| 界面回归（一键） | `node _check/regression/run-all.mjs` | 12 项（门户/矩阵/测试页/导数/静态资源） |
+| 界面回归（一键） | `node _check/regression/run-all.mjs` | 13 项（门户/矩阵/测试页/导数/安装引导/静态资源） |
 
 矩阵 96 项 = matrix 19 + parser 13 + update-check 24 + sync-merge 13 + quadform 14 + exact 5 + history-rules 4 + exact-precision 4。
 

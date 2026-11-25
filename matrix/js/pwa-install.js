@@ -99,7 +99,10 @@
   }
 
   function appUrl() {
-    return new URL('app.html', location.href).href;
+    /* 合并站里有两个入口：门户用 portal.html，矩阵子应用用 app.html。
+       按当前路径判断，避免在门户复制到矩阵页地址。 */
+    var inMatrix = /\/matrix\//.test(location.pathname);
+    return new URL(inMatrix ? 'app.html' : 'portal.html', location.href).href;
   }
 
   function copyText(text) {
@@ -158,7 +161,7 @@
         '<div class="pwa-guide-url">' + url + '</div>' +
         '<div class="pwa-guide-status"></div>' +
         '<div class="pwa-guide-actions">' +
-          '<a class="btn primary pwa-guide-apk" href="download/matrix-calc.apk" download>下载安装包（推荐）</a>' +
+          '<a class="btn primary pwa-guide-apk" href="https://matrix-calc-app.pages.dev/download/matrix-calc.apk" download>下载安装包（推荐）</a>' +
           '<button class="btn pwa-guide-copy">复制网址</button>' +
           (isAndroid() && !isIOS() && !isWeChat()
             ? '<a class="btn pwa-guide-open" href="' + chromeIntent + '">用 Chrome 打开</a>'
