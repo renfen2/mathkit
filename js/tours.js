@@ -2,19 +2,19 @@
  * tours.js —— 各页面的新手引导步骤（纯数据）
  *
  * onboarding.js 会按 <body data-tour-page="..."> 自动取对应步骤。
- * 步骤格式见 onboarding.js 顶部注释。
+ * step.before：讲解前先准备页面状态（例如先点示例、先求导）。
  */
 (function () {
   'use strict';
 
-  /* 有些目标只有操作后才出现，引导到那一步前先自动准备数据 */
   function clickIf(selector) {
     var node = document.querySelector(selector);
     if (node) node.click();
   }
 
   function prepareLinear() {
-    if (document.getElementById('result-panel').hidden) clickIf('[data-example="unique"]');
+    var panel = document.getElementById('result-panel');
+    if (panel && panel.hidden) clickIf('[data-example="unique"]');
   }
 
   function prepareSet() {
@@ -25,27 +25,23 @@
     }
   }
 
+  function showVennIntersection() {
+    prepareSet();
+    clickIf('.set-op-card[data-operation="intersection"]');
+  }
+
   function prepareDerivative() {
-    /* SVG 元素没有 offsetParent，用外层面板的 hidden 判断 */
     var panel = document.getElementById('derivative-plot-panel');
     if (panel && !panel.hidden) return;
-
     var input = document.getElementById('function-input');
     if (!input) return;
-    if (!input.value.trim()) {
-      clickIf('#example-derivative-button');
-    } else {
-      clickIf('#derive-button');
-    }
+    if (!input.value.trim()) clickIf('#example-derivative-button');
+    else clickIf('#derive-button');
   }
 
   window.TOURS = {
     portal: [
-      {
-        welcome: true,
-        title: '欢迎来到数学工具箱',
-        body: '这里把线性方程组、矩阵计算、集合运算、导数与切线四个工具放在一个入口。花 30 秒带你熟悉一下。',
-      },
+      { welcome: true, title: '欢迎来到数学工具箱', body: '这里把线性方程组、矩阵计算、集合运算、导数与切线四个工具放在一个入口。花 30 秒带你熟悉一下。' },
       { sel: '[data-tour="sync"]', title: '云同步', body: '把历史矩阵在手机和电脑之间同步。两台设备输入同一个配对码即可，不用注册账号。', placement: 'bottom' },
       { sel: '[data-tour="feedback"]', title: '反馈', body: '遇到问题、或者想要新功能，点这里告诉我。可以留联系方式方便回复。', placement: 'bottom' },
       { sel: '[data-tour="settings"]', title: '设置', body: '主题、安装到桌面、检查更新和当前版本都在这里，点开后会再带你认一遍。', placement: 'bottom' },
@@ -59,7 +55,7 @@
     'portal-settings': [
       { sel: '#settingsOverlay .fb-row', title: '主题', body: '深色 / 浅色在这里切换，设置会自动保存在本机。', placement: 'bottom' },
       { sel: '#settingsOverlay [data-pwa-install]', title: '安装到桌面 / 主屏', body: '把工具箱装成 App：手机、电脑都支持，装完有独立图标。', placement: 'bottom' },
-      { sel: '#settingsOverlay #checkUpdateBtn', title: '检查更新', body: '看看当前是不是最新版本；有新版本会提示刷新。', placement: 'bottom' },
+      { sel: '#settingsOverlay #checkUpdateBtn', title: '检查更新', body: '看看当前是不是最新版本；有新版本会自动倒计时刷新。', placement: 'bottom' },
       { sel: '#settingsOverlay #buildInfo', title: '版本信息', body: '这里显示门户版本和矩阵模块的构建号，反馈问题时可以一并提供。', placement: 'top' },
     ],
 
@@ -72,12 +68,17 @@
     ],
 
     matrix: [
-      { welcome: true, title: '矩阵计算与二次型', body: '左边是完整的矩阵工作台：两台矩阵 A、B，运算按钮和结果区。' },
-      { sel: '.slots', title: '两个矩阵', body: 'A、B 分别设置行数和列数，格子或一行输入都可以。', placement: 'bottom' },
-      { sel: '[data-op="detA"]', title: '运算按钮', body: '加减乘、转置、行列式、逆、秩都在这一排；乘法顺序可以在上方切换。', placement: 'bottom' },
-      { sel: '#qfBody', title: '二次型化简', body: '用当前 A（需对称）做配方法或行列变换，输出变换矩阵、标准形和惯性指数。', placement: 'top' },
-      { sel: '#resultBody', title: '结果区', body: '每一步计算的结果在这里显示，可以复制或存进历史。', placement: 'top' },
-      { sel: '#historyList', title: '历史矩阵', body: '存过的矩阵会留在这里，方便下次直接调用。', placement: 'top' },
+      { welcome: true, title: '矩阵计算与二次型', body: '左边是完整的矩阵工作台：两台矩阵 A、B，一排运算按钮和结果区。下面逐个介绍。' },
+      { sel: '.slot[data-slot="A"] .slot-name', title: '矩阵名可以改', body: '点一下字母 <b>A</b> 就能改名（例如改成 X），最多 12 个字。运算按钮上的 A/B 会自动跟着变。', placement: 'bottom' },
+      { sel: '.slot[data-slot="A"] .dims', title: '行数与列数', body: '两个下拉框设置这个矩阵是几行几列，范围 1~10。改尺寸会保留已有的数字。', placement: 'bottom' },
+      { sel: '.slot[data-slot="A"] .slot-actions', title: '面板上的小按钮', body: '<b>ᵀ</b> 本次运算改用转置；<b>⁻¹</b> 改用逆矩阵；<b>存</b> 把当前矩阵存进历史；<b>插入</b> 插入对角矩阵或随机矩阵；<b>粘贴</b> 从 Excel 粘贴一片数字；<b>清空</b> 归零。', placement: 'bottom' },
+      { sel: '.slot[data-slot="A"] .slot-foot', title: '一行输入', body: '也可以在这里按从左到右、从上到下的顺序输入所有数字，空格分隔，回车生效。', placement: 'top' },
+      { sel: '.slot[data-slot="B"]', title: '矩阵 B', body: 'B 的面板和 A 完全一样，同样可以改名、改尺寸、转置、求逆、保存。', placement: 'bottom' },
+      { sel: '.ops', title: '基础运算', body: '<b>A + B</b> 加法、<b>A − B</b> 减法、<b>A × B</b> 乘法、<b>Aⁿ</b> 方阵幂；上方的「乘法顺序」可以切换 A×B 还是 B×A。', placement: 'bottom' },
+      { sel: '[data-op="rankA"]', title: '行列式、秩、转置、逆', body: '<b>det A</b> 行列式、<b>秩 A</b> 秩、<b>Aᵀ</b> 转置、<b>A⁻¹</b> 逆矩阵；这些只对当前 A 矩阵生效。', placement: 'bottom' },
+      { sel: '#qfBody', title: '二次型化简', body: '用当前 A（需对称）做配方法或行列变换，输出变换矩阵 C、标准形 D 和惯性指数，并可验算 CᵀAC。', placement: 'top' },
+      { sel: '#resultBody', title: '结果区', body: '每一步计算的结果都在这里，可以复制或存进历史。', placement: 'top' },
+      { sel: '#historyList', title: '历史矩阵', body: '存过的矩阵会留在这里，点「→ A / B」可以直接载入。', placement: 'top' },
       { sel: '#themeBtn', title: '切换主题', body: '和门户共用同一套主题设置。', placement: 'bottom' },
     ],
 
@@ -87,6 +88,9 @@
       { sel: '#set-b', title: '集合 B', body: 'A 里按回车会自动跳到 B。', placement: 'bottom' },
       { sel: '#parse-set-button', title: '解析并计算', body: '点这里开始计算，结果会分组折叠显示。', placement: 'bottom' },
       { sel: '#set-results', title: '结果区', body: '展开每个分组看详情：基数、关系、幂集、笛卡尔积、Venn 图。', placement: 'top', before: prepareSet },
+      { sel: '.set-op-card[data-operation="intersection"]', title: '四张运算卡片可以点', body: '<b>A∩B</b> 交集、<b>A∪B</b> 并集、<b>A−B</b> 差集、<b>A△B</b> 对称差。点任意一张卡片，下面的 Venn 图会高亮对应区域；再点一次取消高亮。', placement: 'top', before: prepareSet },
+      { sel: '#set-venn-section', title: 'Venn 图高亮', body: '高亮的是当前卡片对应的区域，旁边会显示说明文字。点「清除高亮」可以恢复。', placement: 'top', before: showVennIntersection },
+      { sel: '#theme-toggle', title: '切换主题', body: '和门户共用同一套主题设置。', placement: 'bottom' },
     ],
 
     derivative: [

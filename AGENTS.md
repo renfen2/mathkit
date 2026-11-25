@@ -215,6 +215,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File `
 - 修改引导步骤只改 `js/tours.js`；改引擎行为改 `js/onboarding.js`。
 - 目标需要先操作才出现的步骤（结果区、函数图像等），在 step.before 里准备数据；目标不可见时引擎会自动跳过，避免气泡贴在左上角。
 
+## 6.9 模块设置入口
+
+- `js/module-settings.js` 在每个模块顶栏注入「⚙ 设置」，面板目前只有「观看本页新手教程」；
+- 点击后调用 `Onboarding.start(TOURS[page], page, true)` 强制重播；
+- 四个模块页都要在 `onboarding.js` 之后引入该脚本（set/derivative 路径是 `../../js/`）。
+
 ## 7. 禁止事项
 
 - 不要删 `matrix/` 下的 `core/`、`js/data.js` 分层规则
