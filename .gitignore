@@ -1,4 +1,5 @@
-﻿_check/
+_check/
 node_modules/
 _backups/
 *.log
+_shots-*
