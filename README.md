@@ -59,6 +59,7 @@
 - 主题持久化收口到 `js/data/theme-storage.js`，界面层不再直接访问 localStorage；
 - 新增 `js/domain/settings-service.js`，门户不再直接调用数据层；
 - 门户工具逻辑从 `js/portal.js` 拆到 `js/ui/portal-tools.js`，`portal.js` 只做装配；
+- 三个弹窗抽成 `matrix/js/modals.js` 单一模板，门户与矩阵共用；
 - 云同步界面拆出 `matrix/js/sync-ui.js`，`sync.js` 不再操作 DOM；
 - 新增一键界面回归 `node _check/regression/run-all.mjs`（13 项：门户/矩阵/测试页/导数/安装引导/静态资源）；
 - 安装引导改为按当前页面推导地址（门户复制 portal.html，矩阵复制 app.html）；

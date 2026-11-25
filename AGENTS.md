@@ -171,6 +171,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File `
   - 切换主题时写回共享键。
 - 新增页面若也要跟随主题：引入 shared-theme.js，并 `SharedTheme.read()/write()`。
 
+## 6.55 共享弹窗模板
+
+- `matrix/js/modals.js` 是云同步 / 反馈 / 设置三个弹窗的唯一来源；
+- `portal.html` 与 `matrix/app.html` 只保留 `<div id="modals-root"></div>`，由 modals.js 注入；
+- 改弹窗结构只改 modals.js，两个入口自动同步；
+- 加载顺序：`modals.js` 必须在 `sync-ui.js` / `portal-tools.js` 之前。
+
 ## 6.6 云同步拆分（本轮）
 
 - `matrix/js/sync.js`：状态、配对、Supabase 请求、合并调度（无 DOM）。
