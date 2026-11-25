@@ -12,6 +12,8 @@
   var UA = navigator.userAgent || '';
   var isIOS = /iPhone|iPad|iPod/i.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var isAndroid = /Android/i.test(UA);
+  /* 纯血鸿蒙：UA 含 OpenHarmony / ArkWeb，且不带 Android */
+  var isHarmonyNext = /OpenHarmony|ArkWeb/i.test(UA) && !/Android/i.test(UA);
   var isWeChat = /MicroMessenger/i.test(UA);
   var isQQ = /\bQQ\/|QQBrowser/i.test(UA);  // QQ/微信内置、QQ 浏览器
   /* 国产浏览器 UA 里常带 Chrome 字样（小米/华为/夸克等），先单独识别 */
@@ -25,6 +27,7 @@
   }
 
   function highlight() {
+    if (isHarmonyNext) { mark('card-harmony'); return; }
     if (isWeChat || isQQ) { mark('card-wechat'); return; }
     if (isIOS) { mark('card-ios'); return; }
     if (isAndroid) {
