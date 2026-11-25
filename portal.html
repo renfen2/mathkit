@@ -28,8 +28,9 @@
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/portal.css">
   <link rel="stylesheet" href="css/tools.css">
+  <link rel="stylesheet" href="css/onboarding.css">
 </head>
-<body class="portal-page">
+<body class="portal-page" data-tour-page="portal">
   <header class="topbar">
     <div class="topbar-inner">
       <a class="brand" href="portal.html" aria-label="数学工具箱门户">
@@ -42,12 +43,12 @@
         </span>
       </a>
       <div class="topbar-actions">
-        <span id="appVer" hidden>V6.5</span>
-        <span class="version-chip">V6.5</span>
-        <button id="syncBtn" class="portal-tool" type="button" title="云同步" aria-label="云同步">☁</button>
-        <button id="fbBtn" class="portal-tool" type="button" title="反馈" aria-label="反馈">✉</button>
-        <button id="settingsBtn" class="portal-tool" type="button" title="设置" aria-label="设置">⚙</button>
-        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换到亮色主题">
+        <span id="appVer" hidden>V6.6</span>
+        <span class="version-chip">V6.6</span>
+        <button id="syncBtn" data-tour="sync" class="portal-tool" type="button" title="云同步" aria-label="云同步">☁</button>
+        <button id="fbBtn" data-tour="feedback" class="portal-tool" type="button" title="反馈" aria-label="反馈">✉</button>
+        <button id="settingsBtn" data-tour="settings" class="portal-tool" type="button" title="设置" aria-label="设置">⚙</button>
+        <button id="theme-toggle" data-tour="theme" class="theme-toggle" type="button" aria-label="切换到亮色主题">
           <span id="theme-icon" class="theme-icon" aria-hidden="true">☀</span>
           <span id="theme-label">亮色</span>
         </button>
@@ -58,7 +59,7 @@
   <main class="page">
     <section class="portal-hero" aria-labelledby="portal-title">
       <div class="hero-copy">
-        <p class="hero-eyebrow">MATHKIT · V6.5</p>
+        <p class="hero-eyebrow">MATHKIT · V6.6</p>
         <h1 id="portal-title">数学工具箱</h1>
         <p class="hero-subtitle">
           把线性方程组、矩阵计算与数学分析工具集中到一个入口。
@@ -91,7 +92,7 @@
       </div>
 
       <div class="module-grid">
-        <a class="module-card module-card--internal" href="linear/equation.html">
+        <a class="module-card module-card--internal" href="linear/equation.html" data-tour="card-linear">
           <div class="card-top">
             <span class="card-icon" aria-hidden="true">
               <svg width="21" height="21" viewBox="0 0 24 24" fill="none"
@@ -112,7 +113,7 @@
           </div>
         </a>
 
-        <a class="module-card module-card--internal" href="matrix/app.html">
+        <a class="module-card module-card--internal" href="matrix/app.html" data-tour="card-matrix">
           <div class="card-top">
             <span class="card-icon" aria-hidden="true">
               <svg width="21" height="21" viewBox="0 0 24 24" fill="none"
@@ -149,7 +150,7 @@
       </div>
 
       <div class="module-grid">
-        <a class="module-card module-card--internal" href="analysis/set/index.html">
+        <a class="module-card module-card--internal" href="analysis/set/index.html" data-tour="card-set">
           <div class="card-top">
             <span class="card-icon" aria-hidden="true">
               <svg width="21" height="21" viewBox="0 0 24 24" fill="none"
@@ -170,7 +171,7 @@
           </div>
         </a>
 
-        <a class="module-card module-card--internal" href="analysis/derivative/index.html">
+        <a class="module-card module-card--internal" href="analysis/derivative/index.html" data-tour="card-derivative">
           <div class="card-top">
             <span class="card-icon" aria-hidden="true">
               <svg width="21" height="21" viewBox="0 0 24 24" fill="none"
@@ -204,7 +205,7 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <p>V6.5 · 门户 · 纯前端 · 无构建工具</p>
+      <p>V6.6 · 门户 · 纯前端 · 无构建工具</p>
       <p>
         <a href="linear/equation.html">线性方程组</a>
         <span aria-hidden="true">·</span>
@@ -239,6 +240,8 @@
   <script defer src="js/domain/settings-service.js"></script>
   <script defer src="js/ui/theme.js"></script>
   <script defer src="js/ui/portal-tools.js"></script>
+  <script defer src="js/tours.js"></script>
+  <script defer src="js/onboarding.js"></script>
   <script defer src="js/portal.js"></script>
 </body>
 </html>

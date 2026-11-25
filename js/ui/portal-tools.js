@@ -10,7 +10,7 @@
 (function (HA) {
   'use strict';
 
-  const PORTAL_VERSION = '6.5';
+  const PORTAL_VERSION = '6.6';
 
   function $(id) { return document.getElementById(id); }
 
@@ -53,11 +53,6 @@
       radio.checked = radio.value === theme;
     });
 
-    const mode = HA.Domain.Settings.getInputMode();
-    document.querySelectorAll('input[name="setInput"]').forEach(function (radio) {
-      radio.checked = radio.value === mode;
-    });
-
     renderBuildInfo();
   }
 
@@ -93,6 +88,13 @@
     function open() {
       overlay.hidden = false;
       syncSettingsUI();
+
+      if (window.Onboarding && !window.Onboarding.hasSeen('portal-settings') && !window.Onboarding.isActive()) {
+        setTimeout(function () {
+          var steps = window.TOURS && window.TOURS['portal-settings'];
+          if (steps) window.Onboarding.startOnce(steps, 'portal-settings');
+        }, 240);
+      }
     }
     function close() { overlay.hidden = true; }
 
@@ -117,15 +119,23 @@
       });
     });
 
-    document.querySelectorAll('input[name="setInput"]').forEach(function (radio) {
-      radio.addEventListener('change', function () {
-        if (!radio.checked) return;
-        HA.Domain.Settings.setInputMode(radio.value);
-      });
-    });
-
     const updateBtn = $('checkUpdateBtn');
     if (updateBtn) updateBtn.addEventListener('click', checkUpdate);
+
+    const foot = overlay.querySelector('.fb-foot');
+    if (foot && !$('replayTourBtn')) {
+      const replay = document.createElement('button');
+      replay.className = 'btn';
+      replay.id = 'replayTourBtn';
+      replay.type = 'button';
+      replay.textContent = '重看新手引导';
+      replay.style.marginRight = 'auto';
+      replay.addEventListener('click', function () {
+        if (window.Onboarding) window.Onboarding.resetAll();
+        location.reload();
+      });
+      foot.insertBefore(replay, foot.firstChild);
+    }
   }
 
   function initFeedbackAndSync() {

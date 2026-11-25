@@ -888,7 +888,8 @@
     const settingsOverlay = $('#settingsOverlay');
     const openSettings = () => { settingsOverlay.hidden = false; };
     const closeSettings = () => { settingsOverlay.hidden = true; };
-    $('#settingsBtn').addEventListener('click', openSettings);
+    const settingsBtn = $('#settingsBtn');
+    if (settingsBtn) settingsBtn.addEventListener('click', openSettings);
     $('#settingsClose').addEventListener('click', closeSettings);
     $('#settingsDone').addEventListener('click', closeSettings);
     settingsOverlay.addEventListener('click', (e) => { if (e.target === settingsOverlay) closeSettings(); });

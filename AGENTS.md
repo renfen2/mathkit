@@ -204,6 +204,16 @@ powershell -NoProfile -ExecutionPolicy Bypass -File `
 - 失败兜底：找不到文件返回可点击错误页；主页加载失败自动打开 `https://mathkit.pages.dev/portal.html`
 - APK 内 `install-page.js` 会移除「下载安装包」卡片，`portal-tools.js` 隐藏「安装到桌面」
 
+## 6.8 新手引导（首次访问）
+
+- 引擎：`js/onboarding.js`（遮罩 + 高亮框 + 气泡 + 箭头，层级 3000+）；步骤数据在 `js/tours.js`。
+- 页面用 `<body data-tour-page="portal|linear|matrix|set|derivative">` 自动匹配；`?notour=1` 可跳过（测试用）。
+- 「第一次」判定：`localStorage['ha-tour:<页面>'] === '1'`，按**每台设备/每个浏览器**记；
+  清除站点数据或点设置里的「重看新手引导」会重置。
+- 门户引导 9 步（顶部四个按钮 + 四个模块卡片）；首次打开设置会追加 `portal-settings` 引导（4 步）。
+- 各模块页首次进入自动运行自己的引导（linear/matrix/set/derivative）。
+- 修改引导步骤只改 `js/tours.js`；改引擎行为改 `js/onboarding.js`。
+
 ## 7. 禁止事项
 
 - 不要删 `matrix/` 下的 `core/`、`js/data.js` 分层规则

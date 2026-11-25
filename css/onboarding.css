@@ -1,0 +1,106 @@
+/* =========================================================
+   onboarding.css —— 新手引导（遮罩高亮 + 气泡 + 箭头）
+   层级：3000 块 / 3001 高亮 / 3002 气泡，高于所有弹窗
+   ========================================================= */
+
+.tour-root {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+}
+
+.tour-block {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  background: rgba(4, 7, 12, 0.55);
+}
+
+.tour-spotlight {
+  position: fixed;
+  z-index: 3001;
+  border-radius: 10px;
+  pointer-events: none;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.85),
+              0 0 0 9999px rgba(4, 7, 12, 0.55);
+  transition: top 0.18s ease, left 0.18s ease, width 0.18s ease, height 0.18s ease;
+}
+
+.tour-tooltip {
+  position: fixed;
+  z-index: 3002;
+  width: min(320px, 86vw);
+  padding: 14px 16px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+
+.tour-tooltip h4 {
+  margin: 0 0 6px;
+  font-size: 14.5px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tour-progress {
+  flex: 0 0 auto;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--text-faint);
+  margin-left: auto;
+}
+
+.tour-tooltip p {
+  margin: 0 0 10px;
+  font-size: 12.5px;
+  line-height: 1.8;
+  color: var(--text-dim);
+}
+
+.tour-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.tour-actions .btn { height: 28px; font-size: 12px; }
+
+.tour-arrow {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  border-top: 1px solid var(--border);
+  transform: rotate(45deg);
+}
+
+.tour-center {
+  position: fixed;
+  z-index: 3002;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(360px, 88vw);
+  padding: 20px 20px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow);
+  text-align: left;
+}
+
+.tour-center h3 { margin: 0 0 8px; font-size: 18px; }
+.tour-center p { margin: 0 0 14px; font-size: 13px; line-height: 1.9; color: var(--text-dim); }
+.tour-center .tour-actions { justify-content: flex-end; }
+
+/* 移动端：气泡不贴边 */
+@media (max-width: 480px) {
+  .tour-tooltip { width: min(300px, 88vw); }
+}

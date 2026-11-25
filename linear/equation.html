@@ -18,11 +18,12 @@
     })();
   </script>
   <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/onboarding.css">
   <link rel="stylesheet" href="../css/base.css">
   <link rel="stylesheet" href="../css/components.css">
   <link rel="stylesheet" href="../css/system.css">
 </head>
-<body>
+<body data-tour-page="linear">
   <header class="topbar">
     <div class="topbar-inner">
       <a class="brand" href="../portal.html" aria-label="返回数学工具箱门户">
@@ -39,7 +40,7 @@
           <span class="back-icon" aria-hidden="true">←</span>
           <span class="back-label">返回门户</span>
         </a>
-        <span class="version-chip">V6.5</span>
+        <span class="version-chip">V6.6</span>
         <button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换到亮色主题">
           <span id="theme-icon" class="theme-icon" aria-hidden="true">☀</span>
           <span id="theme-label">亮色</span>
@@ -200,7 +201,7 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <p>V6.5 · 线性方程组 · 纯前端 · 无构建工具 · 无外部依赖</p>
+      <p>V6.6 · 线性方程组 · 纯前端 · 无构建工具 · 无外部依赖</p>
       <p>
         <a href="../portal.html">返回门户</a>
         <span aria-hidden="true">·</span>
@@ -226,5 +227,7 @@
   <script defer src="../js/ui/system/steps-view.js"></script>
   <script defer src="../js/ui/system-page.js"></script>
   <script defer src="../js/app.js"></script>
+  <script src="../js/tours.js"></script>
+  <script src="../js/onboarding.js"></script>
 </body>
 </html>
