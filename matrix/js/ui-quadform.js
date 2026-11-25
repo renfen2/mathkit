@@ -39,7 +39,6 @@
   function qfRun(method) {
     if (!window.QuadForm) return;
     dep.clearResult();
-    if (window.Ethics) window.Ethics.bump('二次型');
     let A;
     try { A = dep.readMatrix('A'); } catch (e) { dep.showError(e.message); return; }
 

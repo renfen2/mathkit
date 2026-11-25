@@ -10,7 +10,7 @@
   const Storage = window.MatrixStorage;
 
   const MAX_DIM = 10;
-  const BUILD = '2026-11-25.61';
+  const BUILD = '2026-11-25.62';
   const OFFLINE_HOST = 'appassets.androidplatform.net';
   const isOfflineApp = () => location.host === OFFLINE_HOST;
   const APP_VERSION = 'v0.9.0';
@@ -431,7 +431,6 @@
 
   function runOp(op) {
     clearQfPanel();
-    if (window.Ethics) window.Ethics.bump(OP_LABELS[op] || op);
     try {
       const payload = OPS[op]();
       if (!payload) return;
@@ -996,7 +995,6 @@
 
     registerServiceWorker();
     if (window.Feedback) window.Feedback.init();
-    if (window.Ethics) window.Ethics.init();
     if (window.Sync) {
       window.Sync.init({
         onHistory: (items) => {
