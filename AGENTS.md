@@ -56,8 +56,8 @@ mathkit/
 
 | 套件 | 命令 | 数量 |
 |---|---|---|
-| 工具箱（Node CLI） | `node tests/run-node.mjs` | 77 |
-| 工具箱（浏览器） | 打开 `tests/tests.html` | 77（同一批） |
+| 工具箱（Node CLI） | `node tests/run-node.mjs` | 80 |
+| 工具箱（浏览器） | 打开 `tests/tests.html` | 80（同一批） |
 | 矩阵逻辑层 | `node matrix/tests/<x>.test.mjs` | 96 |
 
 矩阵 96 项 = matrix 19 + parser 13 + update-check 24 + sync-merge 13 + quadform 14 + exact 5 + history-rules 4 + exact-precision 4。

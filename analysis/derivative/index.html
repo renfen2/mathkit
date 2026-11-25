@@ -39,7 +39,7 @@
           <span class="back-icon" aria-hidden="true">←</span>
           <span class="back-label">返回主页</span>
         </a>
-        <span class="version-chip">V6.0</span>
+        <span class="version-chip">V6.1</span>
         <button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换到亮色主题">
           <span id="theme-icon" class="theme-icon" aria-hidden="true">☀</span>
           <span id="theme-label">亮色</span>
@@ -86,6 +86,8 @@
           <button class="keypad-button" type="button" data-fn="sin">sin</button>
           <button class="keypad-button" type="button" data-fn="cos">cos</button>
           <button class="keypad-button" type="button" data-fn="ln">ln</button>
+          <button class="keypad-button" type="button" data-fn="tan">tan</button>
+          <button class="keypad-button" type="button" data-fn="sqrt">√</button>
           <button class="keypad-button" type="button" data-parens>( )</button>
         </div>
 
@@ -109,12 +111,13 @@
           <ul>
             <li>数字、<code>x</code>、<code>e</code>、<code>pi</code>。</li>
             <li>四则运算 <code>+ - * /</code>、幂 <code>^</code>、括号。</li>
-            <li>函数：<code>sin(x)</code>、<code>cos(x)</code>、<code>ln(x)</code>、<code>e^x</code>、<code>exp(x)</code>。</li>
+            <li>函数：<code>sin(x)</code>、<code>cos(x)</code>、<code>tan(x)</code>、<code>ln(x)</code>、<code>exp(x)</code>、<code>sqrt(x)</code>、<code>e^x</code>。</li>
             <li>乘法可写 <code>*</code> 或省略为 <code>2x</code>；函数必须带括号，例如 <code>sin(x)</code>。</li>
             <li>第四步：拖动滑块或在数字框输入 x0，初始值为 0；两者双向同步。</li>
-            <li>点击快捷按钮插入 x²、x³、xⁿ、eˣ、sin、cos、ln 和括号；指数会插在光标处。</li>
+            <li>点击快捷按钮插入 x²、x³、xⁿ、eˣ、sin、cos、tan、ln、√ 和括号；指数会插在光标处。</li>
             <li>也支持粘贴 x²、eˣ、×、÷ 等科学计算器常见符号。</li>
-            <li>暂不支持 <code>tan(x)</code>、<code>sqrt(x)</code>、<code>x^x</code> 等。</li>
+            <li>支持 <code>tan(x)</code>、<code>sqrt(x)</code>，以及底数和指数都含 x 的幂，例如 <code>x^x</code>。</li>
+            <li>定义域检查：<code>tan</code> 在 cos(x)=0 处、<code>sqrt</code> 在参数为负处、<code>ln</code> 在参数 ≤ 0 处会提示「无定义」。</li>
             <li>函数图像使用固定 1:1 视口，超出坐标范围的部分直接裁切。</li>
           </ul>
         </section>
@@ -167,7 +170,7 @@
           </div>
 
           <p class="derivative-note">
-            <strong>V6.0 第四步</strong>：
+            <strong>V6.1 第四步</strong>：
             拖动滑块即可实时更新切点、斜率、切线方程与图像。
           </p>
         </div>
@@ -213,7 +216,7 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <p>V6.0 · 数学分析 · 导数与切线 · 第四步</p>
+      <p>V6.1 · 数学分析 · 导数与切线 · 第四步</p>
       <p>
         <a href="../../portal.html">返回主页</a>
         <span aria-hidden="true">·</span>

@@ -51,11 +51,37 @@
     assertEqual(derive('1/x').derivativeText, '-1/x^2');
   });
 
-  test('导数：不支持的高级函数', () => {
-    assertThrows(() => derive('tan(x)'), 'tan');
-    assertThrows(() => derive('sqrt(x)'), 'sqrt');
-    const error = assertThrows(() => derive('x^x'));
-    assert(error instanceof DerivativeError);
+  test('导数：tan 与链式法则', () => {
+    const result = derive('tan(x)');
+    assertEqual(result.derivativeText, '1/cos(x)^2');
+    const atZero = tangent(result.ast, result.derivative, 0);
+    assertEqual(atZero.slopeText, '1');
+    assertEqual(atZero.equation, 'y = x');
+    /* tan 在 π/2 无定义 */
+    assertThrows(() => tangent(result.ast, result.derivative, Math.PI / 2));
+  });
+
+  test('导数：sqrt 与定义域', () => {
+    const result = derive('sqrt(x)');
+    assertEqual(result.derivativeText, '1/(2*sqrt(x))');
+    const atFour = tangent(result.ast, result.derivative, 4);
+    assertEqual(atFour.pointText, '(4, 2)');
+    assertEqual(atFour.slopeText, '0.25');
+    assertThrows(() => tangent(result.ast, result.derivative, 0), 'sqrt 在 0 处无定义');
+    assertThrows(() => tangent(result.ast, result.derivative, -1));
+  });
+
+  test('导数：x^x（底数与指数都含 x）', () => {
+    const result = derive('x^x');
+    const atOne = tangent(result.ast, result.derivative, 1);
+    assertEqual(atOne.pointText, '(1, 1)');
+    assertEqual(atOne.slopeText, '1');
+    assertEqual(atOne.equation, 'y = x');
+  });
+
+  test('导数：仍不支持的高级函数', () => {
+    assertThrows(() => derive('arcsin(x)'), 'arcsin');
+    assertThrows(() => derive('log(x)'), 'log');
   });
 
   test('导数：语法错误', () => {

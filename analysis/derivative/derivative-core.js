@@ -17,7 +17,7 @@
     }
   }
 
-  const FUNCTIONS = new Set(['sin', 'cos', 'ln', 'exp']);
+  const FUNCTIONS = new Set(['sin', 'cos', 'tan', 'ln', 'exp', 'sqrt']);
   const CONSTANTS = Object.freeze({ e: Math.E, pi: Math.PI });
 
   function num(value) {
@@ -60,7 +60,7 @@
         return `${caret || '^'}${mapped}`;
       });
 
-    return text.replace(/π/g, 'pi').replace(/\s+/g, '');
+    return text.replace(/π/g, 'pi').replace(/√/g, 'sqrt').replace(/\s+/g, '');
   }
 
   function tokenize(input) {
@@ -379,6 +379,20 @@
             return simplify(binary('div', argDerivative, node.arg));
           case 'exp':
             return simplify(binary('mul', fn('exp', node.arg), argDerivative));
+          case 'tan':
+            /* (tan u)' = u' / cos²u */
+            return simplify(binary(
+              'div',
+              argDerivative,
+              makePower(fn('cos', node.arg), num(2)),
+            ));
+          case 'sqrt':
+            /* (√u)' = u' / (2√u) */
+            return simplify(binary(
+              'div',
+              argDerivative,
+              binary('mul', num(2), fn('sqrt', node.arg)),
+            ));
           default:
             throw new DerivativeError(`暂不支持函数 ${node.name}。`);
         }
@@ -407,20 +421,29 @@
       ));
     }
 
+    const exponentDerivative = deriveRaw(exponent);
+    const baseDerivative = deriveRaw(node.base);
     const isConstantBase = node.base.type === 'num' || node.base.type === 'const';
-    if (!isConstantBase) {
-      throw new DerivativeError(
-        '暂不支持底数和指数同时含 x 的幂（例如 x^x）。',
-      );
+
+    if (isConstantBase) {
+      if (isNumber(exponentDerivative, 0)) return num(0);
+      return simplify(binary(
+        'mul',
+        makePower(node.base, exponent),
+        binary('mul', fn('ln', node.base), exponentDerivative),
+      ));
     }
 
-    const exponentDerivative = deriveRaw(exponent);
-    if (isNumber(exponentDerivative, 0)) return num(0);
-
+    /* 一般情形：(a^b)' = a^b · (b'·ln a + b·a'/a)
+       指数为常数时 b'=0，公式自动退化为 b·a^(b-1)·a'，无需特判。 */
     return simplify(binary(
       'mul',
       makePower(node.base, exponent),
-      binary('mul', fn('ln', node.base), exponentDerivative),
+      binary(
+        'add',
+        binary('mul', fn('ln', node.base), exponentDerivative),
+        binary('div', binary('mul', exponent, baseDerivative), node.base),
+      ),
     ));
   }
 
@@ -495,6 +518,18 @@
               throw new DerivativeError(`在 x = ${formatNumber(x)} 处 ln 的参数必须大于 0。`);
             }
             value = Math.log(arg);
+            break;
+          case 'tan':
+            if (Math.abs(Math.cos(arg)) < 1e-12) {
+              throw new DerivativeError(`在 x = ${formatNumber(x)} 处 tan 无定义。`);
+            }
+            value = Math.tan(arg);
+            break;
+          case 'sqrt':
+            if (arg < 0) {
+              throw new DerivativeError(`在 x = ${formatNumber(x)} 处 sqrt 的参数不能为负数。`);
+            }
+            value = Math.sqrt(arg);
             break;
           default:
             throw new DerivativeError(`暂不支持函数 ${node.name}。`);
