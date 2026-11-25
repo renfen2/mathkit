@@ -60,7 +60,7 @@ mathkit/
 | 工具箱（Node CLI） | `node tests/run-node.mjs` | 88 |
 | 工具箱（浏览器） | 打开 `tests/tests.html` | 88（同一批） |
 | 矩阵逻辑层 | `node matrix/tests/<x>.test.mjs` | 96 |
-| 界面回归（一键） | `node _check/regression/run-all.mjs` | 15 项（门户/矩阵/测试页/导数/安装引导/更新检查/静态资源） |
+| 界面回归（一键） | `node _check/regression/run-all.mjs` | 16 项（门户/矩阵/测试页/导数/安装引导/全平台安装页/更新检查/静态资源） |
 
 矩阵 96 项 = matrix 19 + parser 13 + update-check 24 + sync-merge 13 + quadform 14 + exact 5 + history-rules 4 + exact-precision 4。
 
@@ -137,6 +137,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File `
 - 设置里的「默认矩阵输入方式」写入矩阵存储 `mc.settings.v1`，矩阵模块进场后生效。
 - 「检查更新」读取站点根 `version.json`（部署脚本生成：`{ web, matrix }`）。
 - 注意：改矩阵弹窗结构（id/class）时，门户副本要同步，否则绑定失效。
+
+## 6.43 全平台安装（install.html）
+
+- 站点根 `install.html` 是**全平台安装指引**：iPhone(Safari)、安卓 Chrome/Edge、安卓国产浏览器（小米/华为/OPPO/vivo/夸克/UC/QQ/百度）、微信/QQ 内、电脑；
+- `js/install-page.js` 按 UA 识别平台并高亮对应卡片（国产浏览器先单独识别，避免被当成 Chrome）；
+- 安装引导弹窗（pwa-install.js）不再提供旧 APK 下载，改为跳转该页；
+- 门户补了 iOS 的 apple-mobile-web-app meta 与 180px 图标。
 
 ## 6.45 门户可安装（PWA）
 

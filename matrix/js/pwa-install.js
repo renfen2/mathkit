@@ -131,6 +131,7 @@
 
     var name = browserName();
     var url = appUrl();
+    var installUrl = location.pathname.indexOf('/matrix/') !== -1 ? '../install.html' : 'install.html';
     var chromeIntent = 'intent://' + url.replace(/^https?:\/\//, '') +
       '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' +
       encodeURIComponent(url) + ';end';
@@ -161,10 +162,10 @@
         '<div class="pwa-guide-url">' + url + '</div>' +
         '<div class="pwa-guide-status"></div>' +
         (location.pathname.indexOf('/matrix/') !== -1
-          ? '<div class="pwa-guide-url">要安装整套「数学工具箱」（含全部模块）？<br>请打开 https://mathkit.pages.dev/portal.html 后在设置里安装。</div>'
+          ? '<div class="pwa-guide-url">要安装整套「数学工具箱」（含全部模块）？<br>请打开 <a href="' + installUrl + '">全平台安装教程</a> 按步骤操作。</div>'
           : '') +
         '<div class="pwa-guide-actions">' +
-          '<a class="btn primary pwa-guide-apk" href="https://matrix-calc-app.pages.dev/download/matrix-calc.apk" download>下载安装包（推荐）</a>' +
+          '<a class="btn primary pwa-guide-guide" href="' + installUrl + '">查看全平台安装教程</a>' +
           '<button class="btn pwa-guide-copy">复制网址</button>' +
           (isAndroid() && !isIOS() && !isWeChat()
             ? '<a class="btn pwa-guide-open" href="' + chromeIntent + '">用 Chrome 打开</a>'
