@@ -156,6 +156,43 @@
     state.timer = setTimeout(() => { syncNow().catch(() => {}); }, DEBOUNCE_MS);
   }
 
+  /* ---------------- 文件导入 / 导出（无后端时用） ---------------- */
+
+  function exportPackage() {
+    return JSON.stringify({
+      app: 'mathkit',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      items: Storage.loadHistory(),
+      tombstones: Merge.trimTombstones(state.tombstones),
+    }, null, 2);
+  }
+
+  function importPackage(text) {
+    let data;
+    try {
+      data = JSON.parse(text);
+    } catch (e) {
+      throw new Error('不是有效的同步文件');
+    }
+    if (!data || !Array.isArray(data.items)) throw new Error('同步文件里没有历史记录');
+
+    const rows = data.items.map((it, index) => Merge.rowFromItem(it, 'import-' + index));
+    const tombs = Array.isArray(data.tombstones) ? data.tombstones : [];
+    const local = Storage.loadHistory();
+    const merged = Merge.mergeHistory(local, state.tombstones.concat(tombs), rows);
+
+    state.tombstones = Merge.trimTombstones(merged.tombs);
+    if (merged.changed) {
+      Storage.saveHistory(merged.items);
+      if (state.onHistory) state.onHistory(merged.items);
+    }
+    state.lastSync = Date.now();
+    save();
+    setStatus('ok');
+    return { ok: true, added: merged.items.length - local.length };
+  }
+
   /* ---------------- 对外接口 ---------------- */
 
   function onLocalChange() { save(); schedule(); }
@@ -206,6 +243,42 @@
   }
 
   function bindUI() {
+    /* 文件导入 / 导出（不依赖后端） */
+    const exportBtn = document.getElementById('syncExportBtn');
+    if (exportBtn) {
+      exportBtn.addEventListener('click', function () {
+        const blob = new Blob([exportPackage()], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+        a.href = url;
+        a.download = 'mathkit-history-' + stamp + '.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      });
+    }
+
+    const importInput = document.getElementById('syncImportInput');
+    if (importInput) {
+      importInput.addEventListener('change', function () {
+        const file = importInput.files && importInput.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function () {
+          try {
+            const result = importPackage(String(reader.result || ''));
+            alert('导入完成，共 ' + result.added + ' 条新记录');
+          } catch (error) {
+            alert('导入失败：' + ((error && error.message) || '文件无法读取'));
+          }
+          importInput.value = '';
+        };
+        reader.readAsText(file);
+      });
+    }
+
     if (!window.SyncUI) return;
     window.SyncUI.bind({
       generatePairCode: () => Merge.generatePairCode(),
@@ -237,6 +310,8 @@
     unpair,
     generatePairCode: () => Merge.generatePairCode(),
     getStatus: () => state.status,
-    getCode: () => state.code
+    getCode: () => state.code,
+    exportPackage,
+    importPackage
   };
 })();

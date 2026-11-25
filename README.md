@@ -54,6 +54,12 @@
 - 线上地址：`https://mathkit.pages.dev/portal.html`；
 - 目录与约定见 `AGENTS.md`。
 
+## V6.11 变更（云同步后端失效的应对）
+
+- 原 Supabase 项目已失效（域名无法解析），云同步置为不可用并在弹窗说明；
+- 云同步弹窗新增「导出同步文件 / 导入同步文件」，可在两台设备间用微信/QQ/网盘传 JSON，合并历史；
+- 若要恢复自动同步：新建 Supabase 项目，把 URL 与 anon key 填回 `matrix/core/sync-config.js` 即可。
+
 ## V6.10 变更（手机/缓存/离线包）
 
 - 新增 `_headers`：HTML/JS/CSS 全部 no-cache，避免手机拿到旧页面；
