@@ -1,111 +1,136 @@
 /**
- * hero-demo.js —— 门户首屏右侧的模块小演示轮播
+ * hero-demo.js —— 门户首屏右侧的模块演示（交互层，供首屏使用）
  *
- * 每 4 秒换一个模块的简短演示：线性方程组 → 矩阵计算 → 集合运算 → 导数与切线。
+ * 四段动画循环轮播（每 7 秒切换一段，段内连续动画）：
+ *   函数极限 → 数列收敛 → 积分面积 → 级数逼近
  * 鼠标悬停或切到后台时暂停。
  */
 (function () {
   'use strict';
 
-  var SLIDES = [
-    {
-      label: '线性方程组',
-      body: '<div class="demo-matrix"><span>2</span><span>1</span><span>−1</span>'
-        + '<span>−3</span><span>−1</span><span>2</span>'
-        + '<span>−2</span><span>1</span><span>2</span></div>',
-      caption: 'A · x = b　→　x = (2, 1, −1)',
-    },
-    {
-      label: '矩阵计算',
-      body: '<div class="demo-matrix demo-matrix--2"><span>3</span><span>1</span>'
-        + '<span>2</span><span>4</span></div>',
-      caption: 'det A = 10　|　A⁻¹ 存在',
-    },
-    {
-      label: '集合运算',
-      body: '<div class="demo-code">A = {1, 2, 3}<br>B = {3, 4}</div>',
-      caption: 'A ∩ B = {3}　　A ∪ B = {1, 2, 3, 4}',
-    },
-    {
-      label: '导数与切线',
-      body: '<div class="demo-code">f(x) = x²<br>f′(x) = 2x</div>',
-      caption: 'x₀ = 1　→　切线 y = 2x − 1',
-    },
-  ];
-
-  var INTERVAL = 4000;
-
-  function build(root) {
-    var slides = SLIDES.map(function (slide, index) {
-      return '<div class="demo-slide' + (index === 0 ? ' is-active' : '') + '">'
-        + '<span class="demo-label">' + slide.label + '</span>'
-        + slide.body
-        + '<span class="demo-caption">' + slide.caption + '</span>'
-        + '</div>';
-    }).join('');
-
-    var dots = SLIDES.map(function (_, index) {
-      return '<button type="button" class="demo-dot' + (index === 0 ? ' is-active' : '')
-        + '" data-slide="' + index + '" aria-label="第 ' + (index + 1) + ' 个演示"></button>';
-    }).join('');
-
-    root.innerHTML = '<div class="demo-stage">' + slides + '</div><div class="demo-dots">' + dots + '</div>';
-    return root;
-  }
+  var DURATION = 7000;
+  var FRAME_MS = 1000 / 24;
 
   function boot() {
     var root = document.getElementById('heroDemo');
-    if (!root) return;
-    build(root);
+    var data = window.HA && window.HA.Data && window.HA.Data.AnalysisDemos;
+    var core = window.HA && window.HA.Domain && window.HA.Domain.AnalysisDemos;
+    var view = window.HA && window.HA.UI && window.HA.UI.AnalysisDemosRender;
+    if (!root || !data || !core || !view) return;
 
-    var slides = Array.prototype.slice.call(root.querySelectorAll('.demo-slide'));
-    var dots = Array.prototype.slice.call(root.querySelectorAll('.demo-dot'));
-    var current = 0;
-    var timer = null;
-    var paused = false;
+    var list = data.list;
+    root.innerHTML = '';
 
-    function show(index) {
-      current = (index + slides.length) % slides.length;
-      slides.forEach(function (node, i) {
-        node.classList.toggle('is-active', i === current);
-      });
-      dots.forEach(function (node, i) {
-        node.classList.toggle('is-active', i === current);
-      });
+    var stage = document.createElement('div');
+    stage.className = 'demo-stage';
+    root.appendChild(stage);
+
+    var dots = document.createElement('div');
+    dots.className = 'demo-dots';
+    root.appendChild(dots);
+
+    var slides = list.map(function (item, index) {
+      var slide = document.createElement('div');
+      slide.className = 'demo-slide' + (index === 0 ? ' is-active' : '');
+      slide.innerHTML = '<span class="demo-label">' + item.name + '</span>'
+        + '<div class="demo-mini" data-mini></div>'
+        + '<span class="demo-caption">' + item.caption + '</span>';
+      stage.appendChild(slide);
+
+      var dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 'demo-dot' + (index === 0 ? ' is-active' : '');
+      dot.setAttribute('aria-label', '第 ' + (index + 1) + ' 段演示');
+      dot.addEventListener('click', function () { select(index); });
+      dots.appendChild(dot);
+
+      return { el: slide, canvas: slide.querySelector('[data-mini]'), dot: dot };
+    });
+
+    var index = 0;
+    var progress = 0;
+    var playing = true;
+    var raf = 0;
+    var last = 0;
+    var acc = 0;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function paint() {
+      var item = list[index];
+      var state = core.frameState(item.id, progress);
+      slides[index].canvas.innerHTML = view.render(item.id, state);
     }
 
-    function next() { show(current + 1); }
+    function select(next) {
+      index = (next + slides.length) % slides.length;
+      progress = 0;
+      slides.forEach(function (slide, k) {
+        slide.el.classList.toggle('is-active', k === index);
+        slide.dot.classList.toggle('is-active', k === index);
+      });
+      paint();
+    }
+
+    function tick(now) {
+      if (!playing) { raf = 0; return; }
+      if (!last) last = now;
+      var delta = Math.min(100, now - last);
+      last = now;
+      acc += delta;
+
+      if (!reduce && acc >= FRAME_MS) {
+        acc = 0;
+        progress += FRAME_MS / DURATION;
+        if (progress >= 1) { select(index + 1); raf = requestAnimationFrame(tick); return; }
+        paint();
+      }
+
+      for (var i = 0; i < slides.length; i += 1) {
+        if (i === index && !reduce) continue;
+        if (!slides[i].canvas.dataset.painted) {
+          var item = list[i];
+          slides[i].canvas.innerHTML = view.render(item.id, core.frameState(item.id, 0.55));
+          slides[i].canvas.dataset.painted = '1';
+        }
+      }
+
+      raf = requestAnimationFrame(tick);
+    }
 
     function start() {
-      stop();
-      timer = setInterval(function () {
-        if (!paused && !document.hidden) next();
-      }, INTERVAL);
+      if (!playing || raf) return;
+      last = 0;
+      raf = requestAnimationFrame(tick);
     }
 
     function stop() {
-      if (timer) { clearInterval(timer); timer = null; }
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+      last = 0;
     }
 
-    dots.forEach(function (dot) {
-      dot.addEventListener('click', function () {
-        show(Number(dot.getAttribute('data-slide')));
-        start();
-      });
-    });
-
-    root.addEventListener('mouseenter', function () { paused = true; });
-    root.addEventListener('mouseleave', function () { paused = false; });
     document.addEventListener('visibilitychange', function () {
-      paused = document.hidden;
+      playing = !document.hidden;
+      if (playing) start(); else stop();
     });
 
+    root.addEventListener('mouseenter', function () { playing = false; stop(); });
+    root.addEventListener('mouseleave', function () { playing = true; start(); });
+
+    if (reduce) {
+      progress = 1;
+      slides.forEach(function (slide, i) {
+        var item = list[i];
+        slide.canvas.innerHTML = view.render(item.id, core.frameState(item.id, 0.55));
+      });
+      paint();
+      return;
+    }
+
+    paint();
     start();
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', boot);
-  } else {
-    boot();
-  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
 })();

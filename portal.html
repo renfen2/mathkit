@@ -28,6 +28,7 @@
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/portal.css">
   <link rel="stylesheet" href="css/tools.css">
+  <link rel="stylesheet" href="css/analysis-demos.css">
   <link rel="stylesheet" href="css/onboarding.css">
 </head>
 <body class="portal-page" data-tour-page="portal">
@@ -43,8 +44,8 @@
         </span>
       </a>
       <div class="topbar-actions">
-        <span id="appVer" hidden>V6.11</span>
-        <span class="version-chip">V6.11</span>
+        <span id="appVer" hidden>V6.12</span>
+        <span class="version-chip">V6.12</span>
         <button id="syncBtn" data-tour="sync" class="portal-tool" type="button" title="云同步" aria-label="云同步">☁</button>
         <button id="fbBtn" data-tour="feedback" class="portal-tool" type="button" title="反馈" aria-label="反馈">✉</button>
         <button id="settingsBtn" data-tour="settings" class="portal-tool" type="button" title="设置" aria-label="设置">⚙</button>
@@ -59,7 +60,7 @@
   <main class="page">
     <section class="portal-hero" aria-labelledby="portal-title">
       <div class="hero-copy">
-        <p class="hero-eyebrow">MATHKIT · V6.11</p>
+        <p class="hero-eyebrow">MATHKIT · V6.12</p>
         <h1 id="portal-title">数学工具箱</h1>
         <p class="hero-subtitle">
           把线性方程组、矩阵计算与数学分析工具集中到一个入口。
@@ -67,7 +68,7 @@
         </p>
         <div class="hero-meta">
           <span class="status-dot" aria-hidden="true"></span>
-          <span>4 个模块 · 4 个可用</span>
+          <span>5 个模块 · 5 个可用</span>
         </div>
       </div>
 
@@ -138,7 +139,7 @@
           <p class="section-kicker">MATHEMATICAL ANALYSIS</p>
           <h2 id="analysis-title">数学分析</h2>
         </div>
-        <span class="section-count">2 个模块</span>
+        <span class="section-count">3 个模块</span>
       </div>
 
       <div class="module-grid">
@@ -184,6 +185,29 @@
             </span>
           </div>
         </a>
+
+        <a class="module-card module-card--internal" href="analysis/demos/index.html" data-tour="card-demos">
+          <div class="card-top">
+            <span class="card-icon" aria-hidden="true">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+                <path d="M4 17l5-6 4 4 6-8"></path>
+                <path d="M4 20h16"></path>
+                <circle cx="9" cy="11" r="1.1" fill="currentColor" stroke="none"></circle>
+                <circle cx="13" cy="15" r="1.1" fill="currentColor" stroke="none"></circle>
+              </svg>
+            </span>
+            <span class="card-tag card-tag--internal">动态演示</span>
+          </div>
+          <h3>把“趋近”看见</h3>
+          <p>函数极限、数列收敛、积分面积、级数逼近四段循环动画，在同一张坐标纸上理解“趋近”。</p>
+          <div class="card-foot">
+            <span class="card-action">
+              打开工具
+              <span aria-hidden="true">→</span>
+            </span>
+          </div>
+        </a>
       </div>
     </section>
 
@@ -197,7 +221,7 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <p>V6.11 · 门户 · 纯前端 · 无构建工具</p>
+      <p>V6.12 · 门户 · 纯前端 · 无构建工具</p>
       <p>
         <a href="linear/equation.html">线性方程组</a>
         <span aria-hidden="true">·</span>
@@ -234,6 +258,9 @@
   <script defer src="js/ui/portal-tools.js"></script>
   <script defer src="js/tours.js"></script>
   <script defer src="js/onboarding.js"></script>
+  <script defer src="js/data/analysis-demos.js"></script>
+  <script defer src="js/domain/analysis-demos-core.js"></script>
+  <script defer src="js/ui/analysis-demos-render.js"></script>
   <script defer src="js/hero-demo.js"></script>
   <script defer src="js/portal.js"></script>
 </body>

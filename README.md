@@ -54,6 +54,13 @@
 - 线上地址：`https://mathkit.pages.dev/portal.html`；
 - 目录与约定见 `AGENTS.md`。
 
+## V6.12 变更（动态演示模块）
+
+- 新增「把“趋近”看见」模块：函数极限、数列收敛、积分面积、级数逼近四段循环动画；
+- 按分层组织：数据层 `js/data/analysis-demos.js`、领域层 `js/domain/analysis-demos-core.js`、渲染层 `js/ui/analysis-demos-render.js`、交互层 `js/ui/analysis-demos-page.js`、主题层 `css/analysis-demos.css`；
+- 门户数学分析区新增第五张卡片，首屏右上角改为四段动画轮播（与演示页共用渲染层）；
+- 新增 5 项领域层测试，总数 88 → 93。
+
 ## V6.11 变更（云同步后端失效的应对）
 
 - 原 Supabase 项目已失效（域名无法解析），云同步置为不可用并在弹窗说明；

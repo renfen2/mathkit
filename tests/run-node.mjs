@@ -25,7 +25,8 @@ const SOURCES = [
   'js/core/validate.js',
   'js/domain/system-solver.js',
   'analysis/set/set-core.js',
-  'analysis/derivative/derivative-core.js'
+  'analysis/derivative/derivative-core.js',
+  'js/domain/analysis-demos-core.js'
 ];
 
 const TEST_FILES = [
@@ -37,7 +38,8 @@ const TEST_FILES = [
   'tests/set-core.test.js',
   'tests/derivative-core.test.js',
   'tests/theme-storage.test.js',
-  'tests/settings-service.test.js'
+  'tests/settings-service.test.js',
+  'tests/analysis-demos.test.js'
 ];
 
 /* ---------- 极简浏览器环境 ---------- */

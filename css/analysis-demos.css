@@ -1,0 +1,35 @@
+/* =========================================================
+   analysis-demos.css —— 四段演示的图表样式（主题层）
+   ---------------------------------------------------------
+   门户首屏与 /analysis/demos 页共用；只消费 tokens.css 变量。
+   ========================================================= */
+
+/* ---------- SVG 画布样式 ---------- */
+.ad-grid { stroke: var(--border); stroke-width: 1; opacity: 0.55; }
+.ad-tick { fill: var(--text-faint); font-family: var(--font-mono); font-size: 11px; }
+.ad-axis { stroke: var(--border-strong, var(--border)); stroke-width: 1.2; }
+.ad-axis-dash { stroke: var(--border-strong, var(--border)); stroke-width: 1; stroke-dasharray: 5 5; }
+.ad-guide { stroke: var(--accent); stroke-width: 1; stroke-dasharray: 5 6; opacity: 0.75; }
+.ad-guide-green { stroke: var(--success, #34d399); }
+.ad-note { fill: var(--text-faint); font-family: var(--font-mono); font-size: 11px; }
+.ad-note-green { fill: var(--success, #34d399); }
+.ad-curve { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; }
+.ad-curve-soft { fill: none; stroke: var(--text-faint); stroke-width: 1; }
+
+.ad-area { fill: var(--accent); opacity: 0.16; }
+.ad-boundary { stroke: var(--accent); stroke-width: 1.2; stroke-dasharray: 4 4; }
+.ad-halo { fill: var(--accent); opacity: 0.18; }
+.ad-dot { fill: var(--accent); }
+.ad-dot-blue { fill: var(--accent); }
+.ad-dot-green { fill: var(--success, #34d399); }
+.ad-seq-dot { fill: var(--text-faint); opacity: 0.35; transition: opacity 0.2s ease, fill 0.2s ease; }
+.ad-seq-dot.is-on { fill: var(--accent); opacity: 0.9; }
+.ad-seq-dot.is-current { r: 6; fill: var(--accent); opacity: 1; }
+.ad-bar { fill: var(--accent); opacity: 0.22; transform-box: fill-box; transform-origin: center bottom; transition: opacity 0.2s ease; }
+.ad-bar.is-on { opacity: 0.85; }
+.ad-bar.is-current { opacity: 1; }
+
+/* 首屏小尺寸时线更细、字更小 */
+.hero-demo .ad-tick,
+.hero-demo .ad-note { font-size: 12px; }
+.hero-demo .ad-curve { stroke-width: 2.4; }

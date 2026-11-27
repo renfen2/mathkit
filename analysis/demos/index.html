@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="把“趋近”看见：函数极限、数列收敛、积分面积、级数逼近四段动态演示。">
+  <link rel="icon" type="image/svg+xml" href="../../assets/icon.svg">
+  <meta name="theme-color" content="#090d12">
+  <title>Mathkit · 动态演示</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ha-theme');
+        document.documentElement.dataset.theme = saved === 'light' ? 'light' : 'dark';
+      } catch (error) {
+        document.documentElement.dataset.theme = 'dark';
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/base.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/analysis-demos.css">
+  <link rel="stylesheet" href="demos.css">
+  <link rel="stylesheet" href="../../css/onboarding.css">
+</head>
+<body class="demos-page" data-tour-page="demos">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../../portal.html" aria-label="返回数学工具箱门户">
+        <span class="brand-mark">
+          <img src="../../assets/icon.svg" alt="" width="30" height="30">
+        </span>
+        <span class="brand-text">
+          <span class="brand-title">数学工具箱</span>
+          <span class="brand-sub">Visual Demos</span>
+        </span>
+      </a>
+      <div class="topbar-actions">
+        <a class="back-button" href="../../portal.html" aria-label="返回主页">
+          <span class="back-icon" aria-hidden="true">←</span>
+          <span>返回门户</span>
+        </a>
+        <button class="icon-btn" id="theme-toggle" type="button" title="切换主题" aria-label="切换主题">
+          <span id="theme-icon" aria-hidden="true">☾</span>
+          <span id="theme-label" class="theme-label">深色</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="demos-main">
+    <section class="demos-hero">
+      <p class="demos-kicker">VISUAL DEMOS / 动态演示</p>
+      <h1>把“趋近”看见</h1>
+      <p class="demos-lede">四段循环动画，把极限、收敛、累积与逼近放到同一张坐标纸上。</p>
+    </section>
+
+    <section class="demo-lab">
+      <aside class="demo-rail" id="demoRail" aria-label="演示主题"></aside>
+
+      <div class="demo-stage">
+        <div class="demo-stage-head">
+          <span class="demo-kicker" id="demoKicker">LIMIT / 01</span>
+          <span class="demo-status" id="demoStatus"><i></i><span>APPROACHING</span></span>
+        </div>
+        <div class="demo-canvas" id="demoCanvas" aria-live="off"></div>
+        <div class="demo-readout" id="demoReadout"></div>
+        <p class="demo-caption" id="demoCaption"></p>
+        <div class="demo-controls">
+          <button class="demo-toggle" id="demoToggle" type="button" aria-pressed="false">
+            <span class="demo-toggle-icon" id="demoToggleIcon" aria-hidden="true">▶</span>
+            <span id="demoToggleLabel">播放</span>
+          </button>
+          <div class="demo-progress" aria-hidden="true"><span id="demoProgressFill"></span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="../../js/tours.js"></script>
+  <script src="../../js/onboarding.js"></script>
+  <script src="../../js/module-settings.js"></script>
+  <script src="../../js/data/analysis-demos.js"></script>
+  <script src="../../js/domain/analysis-demos-core.js"></script>
+  <script src="../../js/ui/analysis-demos-render.js"></script>
+  <script src="../../js/ui/analysis-demos-page.js"></script>
+  <script src="../../js/ui/theme.js"></script>
+</body>
+</html>

@@ -50,6 +50,7 @@
       { sel: '[data-tour="card-matrix"]', title: '② 矩阵计算与二次型', body: '矩阵加减乘、行列式、逆、秩，以及二次型配方与行列变换化简。', placement: 'bottom' },
       { sel: '[data-tour="card-set"]', title: '③ 有限集合运算', body: '交、并、差、对称差，集合关系，幂集与笛卡尔积，还有 Venn 图。', placement: 'bottom' },
       { sel: '[data-tour="card-derivative"]', title: '④ 导数与切线', body: '输入函数解析求导，画函数图像和切线，切点可自动播放，支持参数 a、b、k。', placement: 'top' },
+      { sel: '[data-tour="card-demos"]', title: '⑤ 把“趋近”看见', body: '四段循环动画：函数极限、数列收敛、积分面积、级数逼近，点开可以逐段播放。', placement: 'top' },
     ],
 
     'portal-settings': [
@@ -91,6 +92,14 @@
       { sel: '.set-op-card[data-operation="intersection"]', title: '四张运算卡片可以点', body: '<b>A∩B</b> 交集、<b>A∪B</b> 并集、<b>A−B</b> 差集、<b>A△B</b> 对称差。点任意一张卡片，下面的 Venn 图会高亮对应区域；再点一次取消高亮。', placement: 'top', before: prepareSet },
       { sel: '#set-venn-section', title: 'Venn 图高亮', body: '高亮的是当前卡片对应的区域，旁边会显示说明文字。点「清除高亮」可以恢复。', placement: 'top', before: showVennIntersection },
       { sel: '#theme-toggle', title: '切换主题', body: '和门户共用同一套主题设置。', placement: 'bottom' },
+    ],
+
+    demos: [
+      { welcome: true, title: '把“趋近”看见', body: '四段循环动画，把极限、收敛、累积与逼近放到同一张坐标纸上。' },
+      { sel: '#demoRail', title: '四段演示', body: '点左侧任意一段：函数极限、数列收敛、积分面积、级数逼近，右侧立即切换。', placement: 'right' },
+      { sel: '#demoCanvas', title: '坐标纸', body: '动画里的点、柱子、面积都会随进度变化；悬停或切到后台会自动暂停。', placement: 'bottom' },
+      { sel: '#demoReadout', title: '实时读数', body: '这里显示当前的关键数值，例如 δ、aₙ、面积或部分和。', placement: 'top' },
+      { sel: '#demoToggle', title: '播放 / 暂停', body: '随时暂停观察某一帧；下方的进度条显示当前循环位置。', placement: 'top' },
     ],
 
     derivative: [

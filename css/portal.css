@@ -442,3 +442,16 @@ a.module-card--external:hover .card-action {
 }
 .demo-dot.is-active { background: var(--accent); opacity: 1; }
 @media (max-width: 900px) { .hero-demo { display: none; } }
+
+/* ---------- 首屏动画演示（与 /analysis/demos 共用渲染） ---------- */
+.hero-demo .demo-mini { width: 100%; display: flex; justify-content: center; }
+.hero-demo .demo-mini svg { width: 100%; max-width: 310px; height: auto; }
+.hero-demo .ad-tick { display: none; }
+.hero-demo .ad-note { font-size: 10px; opacity: 0.8; }
+.hero-demo .demo-caption {
+  max-width: 310px;
+  font-size: 11px;
+  line-height: 1.6;
+  text-align: center;
+  color: var(--text-faint);
+}

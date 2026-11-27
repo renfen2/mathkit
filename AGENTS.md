@@ -20,6 +20,7 @@
 | 矩阵计算与二次型 | `matrix/app.html` | 原「矩阵计算器」，合并为站内子目录 |
 | 有限集合运算 | `analysis/set/index.html` | 交并差、关系、幂集、笛卡尔积、Venn |
 | 导数与切线 | `analysis/derivative/index.html` | AST 求导、切线、1:1 图像 |
+| 动态演示 | `analysis/demos/index.html` | 极限/收敛/面积/级数四段循环动画 |
 
 ---
 
@@ -57,8 +58,8 @@ mathkit/
 
 | 套件 | 命令 | 数量 |
 |---|---|---|
-| 工具箱（Node CLI） | `node tests/run-node.mjs` | 88 |
-| 工具箱（浏览器） | 打开 `tests/tests.html` | 88（同一批） |
+| 工具箱（Node CLI） | `node tests/run-node.mjs` | 93 |
+| 工具箱（浏览器） | 打开 `tests/tests.html` | 93（同一批） |
 | 矩阵逻辑层 | `node matrix/tests/<x>.test.mjs` | 96 |
 | 界面回归（一键） | `node _check/regression/run-all.mjs` | 16 项（门户/矩阵/测试页/导数/安装引导/全平台安装页/更新检查/静态资源） |
 
@@ -242,6 +243,16 @@ powershell -NoProfile -ExecutionPolicy Bypass -File `
 - 云同步弹窗提供「导出 / 导入同步文件」（`Sync.exportPackage()` / `Sync.importPackage()`），走本地文件，不依赖后端；
 - 恢复自动同步：新建 Supabase 项目 → 建 `matrix_history` 表 → 把 URL/anon key 填回 `sync-config.js`；
 - 现有 Cloudflare Token 只有 Pages 权限，无法创建 Worker/KV，所以不能自建后端。
+## 6.99 动态演示模块（analysis/demos）
+
+- 数据层 `js/data/analysis-demos.js`：四段演示的标题/文案/常数；
+- 领域层 `js/domain/analysis-demos-core.js`：`limitState / sequenceState / areaState / seriesState / frameState`，纯函数、可单测；
+- 渲染层 `js/ui/analysis-demos-render.js`：`render(id, state)` 输出 SVG，`readout(id, state)` 输出读数；
+- 交互层 `js/ui/analysis-demos-page.js`：页签、播放/暂停、进度、可见性暂停；
+- 主题层 `css/analysis-demos.css`：只消费 tokens 变量；门户首屏与演示页共用；
+- 门户首屏 `js/hero-demo.js` 引用同一渲染层，四段动画每 7 秒轮播；
+- 修改演示只动数据层与渲染层，不要把计算写进 UI。
+
 ## 7. 禁止事项
 
 - 不要删 `matrix/` 下的 `core/`、`js/data.js` 分层规则
