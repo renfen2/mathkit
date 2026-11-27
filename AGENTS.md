@@ -253,6 +253,14 @@ powershell -NoProfile -ExecutionPolicy Bypass -File `
 - 门户首屏 `js/hero-demo.js` 引用同一渲染层，四段动画每 7 秒轮播；
 - 修改演示只动数据层与渲染层，不要把计算写进 UI。
 
+## 6.100 符号计算模块（analysis/calc）
+
+- 前端复制自「数分拓展」的 static（HTML/CSS/JS + 本地 KaTeX），放在 `analysis/calc/`；
+- 接口地址：`index.html` 里 `window.CALC_API_BASE`，`app.js` 顶部 `const CALC_API` 读取；
+- 后端：PythonAnywhere 上的 `wsgi_app.py` + `server.py`（SymPy），免费实例需每月点续期；
+- 门户新增「符号计算」区四张卡片，链接 `analysis/calc/index.html#/limit|sequence|integral|series`；
+- 改后端地址只改 `window.CALC_API_BASE`，不需要动页面逻辑。
+
 ## 7. 禁止事项
 
 - 不要删 `matrix/` 下的 `core/`、`js/data.js` 分层规则
