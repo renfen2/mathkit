@@ -261,6 +261,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File `
 - 门户新增「符号计算」区四张卡片，链接 `analysis/calc/index.html#/limit|sequence|integral|series`；
 - 改后端地址只改 `window.CALC_API_BASE`，不需要动页面逻辑。
 
+## 6.101 布局调整（V6.14）
+
+- 独立「动态演示」页已删除，四段动画内嵌到门户 `pdemo-section`（`js/ui/portal-demos.js` + `css/portal-demos.css`）；
+- 门户首屏右上角恢复为四张静态示意轮播（`js/hero-demo.js` 不再依赖演示内核）；
+- 符号计算四张卡并入「数学分析」区，共 6 张；门户合计 8 个模块；
+- `analysis/calc` 打开即进入对应工具（默认函数极限），顶栏有「← 返回门户」，无中间选择页。
+
 ## 7. 禁止事项
 
 - 不要删 `matrix/` 下的 `core/`、`js/data.js` 分层规则

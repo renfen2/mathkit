@@ -1,0 +1,164 @@
+/* =========================================================
+   portal-demos.css —— 门户内嵌「把“趋近”看见」区块
+   ========================================================= */
+
+.pdemo-section { margin-top: 34px; }
+
+.pdemo-lab {
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+.pdemo-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.pdemo-tab {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md, 12px);
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.16s ease;
+}
+
+.pdemo-tab:hover { border-color: var(--accent); }
+.pdemo-tab.is-active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+
+.pdemo-tab-index {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.pdemo-tab.is-active .pdemo-tab-index {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.pdemo-tab-copy { display: flex; flex-direction: column; gap: 2px; }
+.pdemo-tab-copy strong { font-size: 13.5px; }
+.pdemo-tab-copy small { font-size: 11px; color: var(--text-faint); }
+
+.pdemo-stage {
+  padding: 14px 16px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg, 16px);
+  background: var(--surface);
+}
+
+.pdemo-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.pdemo-kicker {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  color: var(--text-faint);
+}
+
+.pdemo-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--accent);
+}
+
+.pdemo-status i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: pdemo-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes pdemo-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+
+.pdemo-canvas svg { width: 100%; height: auto; display: block; }
+
+.pdemo-readout {
+  display: flex;
+  gap: 20px;
+  padding-top: 6px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.pdemo-controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.pdemo-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 13px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-soft);
+  color: var(--text);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.pdemo-toggle:hover { border-color: var(--accent); }
+.pdemo-toggle span:first-child { font-size: 10px; color: var(--accent); }
+
+.pdemo-progress {
+  flex: 1;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  overflow: hidden;
+}
+
+.pdemo-progress span {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--accent);
+  border-radius: 999px;
+}
+
+@media (max-width: 860px) {
+  .pdemo-lab { grid-template-columns: 1fr; }
+  .pdemo-rail { flex-direction: row; flex-wrap: wrap; }
+  .pdemo-tab { width: auto; flex: 1 1 44%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pdemo-status i { animation: none; }
+}

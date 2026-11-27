@@ -247,7 +247,7 @@ const CALC_API = window.CALC_API_BASE || "";
 
   function parseHash() {
     const raw = (window.location.hash || "").replace(/^#\/?/, "");
-    if (!raw) return { page: "home" };
+    if (!raw) return { page: "limit" };
     const [id, sub] = raw.split(":");
     return { page: id, sub };
   }

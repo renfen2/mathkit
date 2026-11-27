@@ -50,7 +50,6 @@
       { sel: '[data-tour="card-matrix"]', title: '② 矩阵计算与二次型', body: '矩阵加减乘、行列式、逆、秩，以及二次型配方与行列变换化简。', placement: 'bottom' },
       { sel: '[data-tour="card-set"]', title: '③ 有限集合运算', body: '交、并、差、对称差，集合关系，幂集与笛卡尔积，还有 Venn 图。', placement: 'bottom' },
       { sel: '[data-tour="card-derivative"]', title: '④ 导数与切线', body: '输入函数解析求导，画函数图像和切线，切点可自动播放，支持参数 a、b、k。', placement: 'top' },
-      { sel: '[data-tour="card-demos"]', title: '⑤ 把“趋近”看见', body: '四段循环动画：函数极限、数列收敛、积分面积、级数逼近，点开可以逐段播放。', placement: 'top' },
     ],
 
     'portal-settings': [
