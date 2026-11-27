@@ -9,6 +9,7 @@
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./vendor/katex/katex.min.css">
   <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="../../css/onboarding.css">
   <style>
     .calc-back{position:fixed;bottom:16px;right:16px;z-index:9999;display:inline-flex;align-items:center;gap:6px;
       padding:8px 12px;border-radius:999px;border:1px solid #d8e1ec;background:#fff;color:#1f5eff;
@@ -20,7 +21,7 @@
       font:12px/1.6 system-ui,"Segoe UI","PingFang SC",sans-serif}
   </style>
 </head>
-<body>
+<body data-tour-page="calc" data-tour-manual="1">
   <a class="skip-link" href="#main">跳到主要内容</a>
   <div class="ambient" aria-hidden="true">
     <span class="ambient-grid"></span>
@@ -41,8 +42,6 @@
         </span>
       </a>
       <nav class="topnav" aria-label="主导航">
-        <a href="#/limit" class="is-active">工具集</a>
-        <button type="button" class="nav-button" data-open-demo>演示</button>
         <button type="button" class="nav-button" data-open-about>计算说明</button>
         <a class="calc-top-back" href="../../portal.html">← 返回门户</a>
       </nav>
@@ -95,8 +94,8 @@
           <p>无穷区间与瑕点会按反常积分处理。若积分发散，结果会明确标记为发散；柯西主值不会被当作定积分的值。</p>
         </section>
         <section>
-          <h3>本地与隐私</h3>
-          <p>网页与计算服务运行在本机，表达式不会发送到外部服务器。需要 Python 3.10+ 与 SymPy，随项目附带的 vendor 目录可直接运行。</p>
+          <h3>隐私说明</h3>
+          <p>网页在浏览器中运行，计算由远端的 SymPy 服务完成；表达式只发送到该计算服务，不经过任何统计或第三方分析。</p>
         </section>
       </div>
       <div class="dialog-note">
@@ -110,6 +109,9 @@
 
   <script defer src="./vendor/katex/katex.min.js"></script>
   <script>window.CALC_API_BASE = "https://renfen123.pythonanywhere.com";</script>
+  <script src="../../js/tours.js"></script>
+  <script src="../../js/onboarding.js"></script>
+  <script src="../../js/module-settings.js"></script>
   <script defer src="./app.js"></script>
   <span class="calc-note">计算服务由 PythonAnywhere 免费实例提供，首次调用可能稍慢</span>
 </body>

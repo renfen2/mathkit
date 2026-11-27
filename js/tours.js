@@ -101,6 +101,14 @@
       { sel: '#demoToggle', title: '播放 / 暂停', body: '随时暂停观察某一帧；下方的进度条显示当前循环位置。', placement: 'top' },
     ],
 
+    calc: [
+      { welcome: true, title: '符号计算工作台', body: '四个工具共用一套页面：函数极限、数列极限、积分、Σ/Π。这里以当前工具为例，30 秒认识输入和结果。' },
+      { sel: '#tool-form', title: '输入条件', body: '左侧填写函数/通项、极限点或上下界；点「试一试」里的示例可以快速填入。', placement: 'right' },
+      { sel: '#calc-button', title: '开始计算', body: '点这里把表达式交给 SymPy 服务，解析解优先，数值只用于交叉验证。', placement: 'right' },
+      { sel: '#result-card', title: '结果区', body: '右边依次给出解析结果、数值表、图像和展开式；首次调用可能较慢。', placement: 'left' },
+      { sel: '.calc-top-back', title: '返回门户', body: '随时回到数学工具箱，换用其他工具。', placement: 'bottom' },
+    ],
+
     derivative: [
       { welcome: true, title: '导数与切线', body: '输入函数，自动求导、画图像、算切线；切点可以自动播放。' },
       { sel: '#function-input', title: '输入函数', body: '支持多项式、sin/cos/tan/ln/exp/sqrt，也可以带参数 a、b、k（最多 4 个）。', placement: 'bottom' },

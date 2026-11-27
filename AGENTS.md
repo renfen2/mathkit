@@ -268,6 +268,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File `
 - 符号计算四张卡并入「数学分析」区，共 6 张；门户合计 8 个模块；
 - `analysis/calc` 打开即进入对应工具（默认函数极限），顶栏有「← 返回门户」，无中间选择页。
 
+## 6.102 计算页设置与教程
+
+- 计算页顶栏由 `js/module-settings.js` 注入「⚙ 设置」，面板含「观看本页新手教程」；
+- 教程数据在 `js/tours.js` 的 `calc` 项；页面标记 `data-tour-manual="1"`，不会自动弹出，只从设置里播放；
+- 计算页已引入 `onboarding.css` 与 tours/onboarding/module-settings 脚本。
+
 ## 7. 禁止事项
 
 - 不要删 `matrix/` 下的 `core/`、`js/data.js` 分层规则

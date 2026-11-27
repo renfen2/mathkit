@@ -327,6 +327,7 @@
   /* 自动启动：页面定义 TOUR_STEPS 即可 */
   function autoStart() {
     if (/[?&]notour=1/.test(location.search)) return;
+    if (document.body && document.body.dataset && document.body.dataset.tourManual === '1') return;
     var page = document.body && document.body.dataset ? document.body.dataset.tourPage : '';
     var list = window.TOUR_STEPS || (window.TOURS && page ? window.TOURS[page] : null);
     if (!list || !list.length) return;

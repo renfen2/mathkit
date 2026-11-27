@@ -77,7 +77,7 @@
     var key = pageKey();
     if (!key) return;
 
-    var host = document.querySelector('.topbar-actions') || document.querySelector('.topbar .tools');
+    var host = document.querySelector('.topbar-actions') || document.querySelector('.topbar .tools') || document.querySelector('.topnav');
     if (!host) return;
     if (document.getElementById('moduleSettingsBtn')) return;
 
