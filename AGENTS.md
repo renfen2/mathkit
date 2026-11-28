@@ -277,6 +277,14 @@ powershell -NoProfile -ExecutionPolicy Bypass -File `
 - 教程数据在 `js/tours.js` 的 `calc` 项；页面标记 `data-tour-manual="1"`，不会自动弹出，只从设置里播放；
 - 计算页已引入 `onboarding.css` 与 tours/onboarding/module-settings 脚本。
 
+## 6.103 APK 联网更新（V6.20）
+
+- `MainActivity` 启动时请求 `https://mathkit.pages.dev/version.json`，与包内 versionName 比较；
+- 发现新版：AlertDialog「发现新版本」→ 立即更新 → DownloadManager 下载 APK → 拉起安装；
+- 已声明 `REQUEST_INSTALL_PACKAGES`；Android 8+ 若未允许安装未知应用，会跳设置页；
+- 同一个版本只提示一次（SharedPreferences `apk.update.prompted`）；
+- 安卓不允许静默安装，最后一步需要用户点「安装」。
+
 ## 7. 禁止事项
 
 - 不要删 `matrix/` 下的 `core/`、`js/data.js` 分层规则
