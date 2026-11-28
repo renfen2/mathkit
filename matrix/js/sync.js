@@ -54,11 +54,14 @@
   /* ---------------- 配置 ---------------- */
 
   function cfg() {
-    return window.SyncConfig || { supabaseUrl: '', anonKey: '', table: 'matrix_history' };
+    return window.SyncConfig || { endpoint: '', supabaseUrl: '', anonKey: '', table: 'matrix_history' };
+  }
+  function endpoint() {
+    return String(cfg().endpoint || '').replace(/\/+$/, '');
   }
   function configured() {
     const c = cfg();
-    return !!(c.supabaseUrl && c.anonKey);
+    return !!(endpoint() || (c.supabaseUrl && c.anonKey));
   }
   function table() {
     return (cfg().table || 'matrix_history');
@@ -93,6 +96,14 @@
 
   async function pull() {
     const room = state.code;
+    if (endpoint()) {
+      const res = await fetch(endpoint() + '/api/sync?room=' + encodeURIComponent(room), { cache: 'no-store' });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data || !data.ok) {
+        throw new Error((data && data.error) || ('HTTP ' + res.status));
+      }
+      return data.rows || [];
+    }
     return api(`${table()}?room=eq.${encodeURIComponent(room)}&select=*`);
   }
 
@@ -102,6 +113,19 @@
     items.forEach((it) => rows.push(Merge.rowFromItem(it, room)));
     tombs.forEach((t) => rows.push(Merge.rowFromTomb(t, room)));
     if (!rows.length) return;
+
+    if (endpoint()) {
+      const res = await fetch(endpoint() + '/api/sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ room, rows })
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data || !data.ok) {
+        throw new Error((data && data.error) || ('HTTP ' + res.status));
+      }
+      return;
+    }
 
     await api(`${table()}?on_conflict=id`, {
       method: 'POST',

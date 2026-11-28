@@ -237,12 +237,15 @@ powershell -NoProfile -ExecutionPolicy Bypass -File `
 - APK 内 `startAutoRefresh` 直接返回并提示去网站下载，防止刷新循环；
 - 手机端验收尺寸：390×844（无横向溢出、弹窗与气泡在屏内）。
 
-## 6.98 云同步（后端已失效）
+## 6.98 云同步（PythonAnywhere 服务）
 
-- 原 Supabase 项目 `itqxskydbhaztrefiwwi` 已于 2026-11-21 起失效（DNS 不解析），`sync-config.js` 已置空；
-- 云同步弹窗提供「导出 / 导入同步文件」（`Sync.exportPackage()` / `Sync.importPackage()`），走本地文件，不依赖后端；
-- 恢复自动同步：新建 Supabase 项目 → 建 `matrix_history` 表 → 把 URL/anon key 填回 `sync-config.js`；
-- 现有 Cloudflare Token 只有 Pages 权限，无法创建 Worker/KV，所以不能自建后端。
+- 同步服务与符号计算共用 `https://renfen123.pythonanywhere.com`：
+  `GET /api/sync?room=CODE` 拉取、`POST /api/sync` 推送；
+- 后端 `wsgi_app.py` 按配对码存 `sync-data/<room>.json`，按 id + updated_at 合并，保留墓碑；
+- 前端 `matrix/core/sync-config.js` 的 `endpoint` 指向该地址，`matrix/js/sync.js` 有 endpoint 时走新接口；
+- 双浏览器实测：A 绑定 TEST04 推一条历史，B 同码拉取成功；
+- 免费实例每月需续期；配对码即房间密钥，不要公开；导出/导入文件仍保留。
+
 ## 6.99 动态演示模块（analysis/demos）
 
 - 数据层 `js/data/analysis-demos.js`：四段演示的标题/文案/常数；

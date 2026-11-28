@@ -10,7 +10,7 @@
 (function (HA) {
   'use strict';
 
-  const PORTAL_VERSION = '6.17';
+  const PORTAL_VERSION = '6.19';
 
   function $(id) { return document.getElementById(id); }
 
