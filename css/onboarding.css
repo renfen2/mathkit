@@ -187,3 +187,45 @@
   cursor: pointer;
 }
 .module-settings-item:hover { border-color: #93c5fd; background: #eff6ff; }
+
+
+/* ---------- 教程按钮：各页面统一，不依赖页面自己的 .btn ---------- */
+.tour-root .tour-actions .btn,
+.tour-center .tour-actions .btn,
+.tour-tooltip .tour-actions .btn {
+  height: 30px !important;
+  padding: 0 13px !important;
+  border: 1px solid #d8e1ec !important;
+  border-radius: 8px !important;
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+  font: 500 12.5px/1 system-ui, "Segoe UI", "PingFang SC", sans-serif !important;
+  cursor: pointer !important;
+  box-shadow: none !important;
+}
+
+.tour-root .tour-actions .btn:hover,
+.tour-center .tour-actions .btn:hover,
+.tour-tooltip .tour-actions .btn:hover {
+  background: #e8eff8 !important;
+  border-color: #93c5fd !important;
+}
+
+.tour-root .tour-actions .btn.primary,
+.tour-center .tour-actions .btn.primary,
+.tour-tooltip .tour-actions .btn.primary {
+  background: #1f5eff !important;
+  border-color: #1f5eff !important;
+  color: #ffffff !important;
+}
+
+.tour-root .tour-actions .btn.primary:hover,
+.tour-center .tour-actions .btn.primary:hover,
+.tour-tooltip .tour-actions .btn.primary:hover {
+  background: #1448d2 !important;
+  border-color: #1448d2 !important;
+}
+
+.tour-center, .tour-tooltip {
+  font-family: system-ui, "Segoe UI", "PingFang SC", "Hiragino Sans GB", sans-serif;
+}

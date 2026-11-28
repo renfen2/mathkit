@@ -10,7 +10,7 @@
 (function (HA) {
   'use strict';
 
-  const PORTAL_VERSION = '6.16';
+  const PORTAL_VERSION = '6.17';
 
   function $(id) { return document.getElementById(id); }
 
@@ -208,6 +208,10 @@
           '<a class="btn" href="matrix/app.html?tour=1">矩阵计算</a>' +
           '<a class="btn" href="analysis/set/index.html?tour=1">集合运算</a>' +
           '<a class="btn" href="analysis/derivative/index.html?tour=1">导数与切线</a>' +
+          '<a class="btn" href="analysis/calc/index.html?tour=1#/limit">函数极限</a>' +
+          '<a class="btn" href="analysis/calc/index.html?tour=1#/sequence">数列极限</a>' +
+          '<a class="btn" href="analysis/calc/index.html?tour=1#/integral">积分</a>' +
+          '<a class="btn" href="analysis/calc/index.html?tour=1#/series">Σ / Π</a>' +
         '</div>';
       body.appendChild(section);
     }
