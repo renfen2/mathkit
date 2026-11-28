@@ -10,7 +10,7 @@
 (function (HA) {
   'use strict';
 
-  const PORTAL_VERSION = '6.21';
+  const PORTAL_VERSION = '6.22';
 
   function $(id) { return document.getElementById(id); }
 
@@ -97,6 +97,13 @@
   }
 
   function checkUpdate() {
+    /* 在 APK 内：交给原生做联网检查并弹更新框 */
+    if (window.MathkitApp && window.MathkitApp.checkUpdate
+        && location.host === 'appassets.androidplatform.net') {
+      setUpdateHint('正在检查 App 更新…');
+      try { window.MathkitApp.checkUpdate(); return; } catch (error) { /* 继续走网页检查 */ }
+    }
+
     const btn = $('checkUpdateBtn');
     if (btn) btn.disabled = true;
     if (updateTimer) {
