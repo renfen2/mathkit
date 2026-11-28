@@ -285,6 +285,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File `
 - 同一个版本只提示一次（SharedPreferences `apk.update.prompted`）；
 - 安卓不允许静默安装，最后一步需要用户点「安装」。
 
+## 6.104 安装页 APK 大小
+
+- 部署脚本复制 APK 后把字节数写入根 `version.json` 的 `apkSize`；
+- `js/install-page.js` 的 `refreshApkSize()` 读取 `version.json` 并显示 MB（两位小数），失败时回退 HTML 里的静态值；
+- 不要用 HEAD 请求取大小（Cloudflare Pages 返回 content-length: 0）。
+
 ## 7. 禁止事项
 
 - 不要删 `matrix/` 下的 `core/`、`js/data.js` 分层规则

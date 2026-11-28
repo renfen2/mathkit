@@ -57,7 +57,22 @@
     });
   }
 
+  function refreshApkSize() {
+    var link = document.getElementById('apkDownloadLink');
+    if (!link || !window.fetch) return;
+
+    fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (res) { return res.ok ? res.json() : null; })
+      .then(function (data) {
+        var bytes = data && Number(data.apkSize);
+        if (!bytes) return;
+        link.textContent = '下载安卓安装包（' + (bytes / 1048576).toFixed(2) + ' MB）';
+      })
+      .catch(function () { /* 保持回退值 */ });
+  }
+
   function boot() {
+    refreshApkSize();
     /* 已经在 APK 里打开时，不需要再显示「下载安装包」卡片 */
     if (location.host === 'appassets.androidplatform.net') {
       var apkCard = document.getElementById('card-apk');
