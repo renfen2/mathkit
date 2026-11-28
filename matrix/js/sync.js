@@ -267,43 +267,7 @@
   }
 
   function bindUI() {
-    /* 文件导入 / 导出（不依赖后端） */
-    const exportBtn = document.getElementById('syncExportBtn');
-    if (exportBtn) {
-      exportBtn.addEventListener('click', function () {
-        const blob = new Blob([exportPackage()], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-        a.href = url;
-        a.download = 'mathkit-history-' + stamp + '.json';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-      });
-    }
-
-    const importInput = document.getElementById('syncImportInput');
-    if (importInput) {
-      importInput.addEventListener('change', function () {
-        const file = importInput.files && importInput.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = function () {
-          try {
-            const result = importPackage(String(reader.result || ''));
-            alert('导入完成，共 ' + result.added + ' 条新记录');
-          } catch (error) {
-            alert('导入失败：' + ((error && error.message) || '文件无法读取'));
-          }
-          importInput.value = '';
-        };
-        reader.readAsText(file);
-      });
-    }
-
-    if (!window.SyncUI) return;
+        if (!window.SyncUI) return;
     window.SyncUI.bind({
       generatePairCode: () => Merge.generatePairCode(),
       onPair: (code) => pair(code),

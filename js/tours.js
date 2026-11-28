@@ -42,7 +42,6 @@
   window.TOURS = {
     portal: [
       { welcome: true, title: '欢迎来到数学工具箱', body: '这里把线性方程组、矩阵计算、集合运算、导数与切线四个工具放在一个入口。花 30 秒带你熟悉一下。' },
-      { sel: '[data-tour="sync"]', title: '云同步', body: '把历史矩阵在手机和电脑之间同步。两台设备输入同一个配对码即可，不用注册账号。', placement: 'bottom' },
       { sel: '[data-tour="feedback"]', title: '反馈', body: '遇到问题、或者想要新功能，点这里告诉我。可以留联系方式方便回复。', placement: 'bottom' },
       { sel: '[data-tour="settings"]', title: '设置', body: '主题、安装到桌面、检查更新和当前版本都在这里，点开后会再带你认一遍。', placement: 'bottom' },
       { sel: '[data-tour="theme"]', title: '切换主题', body: '深色 / 浅色一键切换，所有模块会跟着变。', placement: 'bottom' },
