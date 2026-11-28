@@ -10,7 +10,7 @@
 (function (HA) {
   'use strict';
 
-  const PORTAL_VERSION = '6.22';
+  const PORTAL_VERSION = '6.23';
 
   function $(id) { return document.getElementById(id); }
 
@@ -100,6 +100,16 @@
     /* 在 APK 内：交给原生做联网检查并弹更新框 */
     if (window.MathkitApp && window.MathkitApp.checkUpdate
         && location.host === 'appassets.androidplatform.net') {
+      window.MathkitUpdateResult = function (status, version) {
+        const nativeBtn = $('checkUpdateBtn');
+        if (nativeBtn) nativeBtn.disabled = false;
+        if (status === 'latest') setUpdateHint('已是最新版本 V' + version);
+        else if (status === 'update') setUpdateHint('发现新版本 V' + version + '，请按弹窗提示更新');
+        else setUpdateHint('检查失败，请检查网络');
+      };
+
+      const nativeBtn = $('checkUpdateBtn');
+      if (nativeBtn) nativeBtn.disabled = true;
       setUpdateHint('正在检查 App 更新…');
       try { window.MathkitApp.checkUpdate(); return; } catch (error) { /* 继续走网页检查 */ }
     }
