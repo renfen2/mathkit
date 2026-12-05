@@ -109,21 +109,9 @@
 
         <section class="help help-static">
           <h3>支持的表达式</h3>
-          <ul>
-            <li>数字、<code>x</code>、<code>e</code>、<code>pi</code>。</li>
-            <li>四则运算 <code>+ - * /</code>、幂 <code>^</code>、括号。</li>
-            <li>函数：<code>sin(x)</code>、<code>cos(x)</code>、<code>tan(x)</code>、<code>ln(x)</code>、<code>exp(x)</code>、<code>sqrt(x)</code>、<code>e^x</code>。</li>
-            <li>乘法可写 <code>*</code> 或省略为 <code>2x</code>；函数必须带括号，例如 <code>sin(x)</code>。</li>
-            <li>第四步：拖动滑块或在数字框输入 x0，初始值为 0；两者双向同步。</li>
-            <li>点击快捷按钮插入 x²、x³、xⁿ、eˣ、sin、cos、tan、ln、√ 和括号；指数会插在光标处。</li>
-            <li>也支持粘贴 x²、eˣ、×、÷ 等科学计算器常见符号。</li>
-            <li>支持 <code>tan(x)</code>、<code>sqrt(x)</code>，以及底数和指数都含 x 的幂，例如 <code>x^x</code>。</li>
-            <li>定义域检查：<code>tan</code> 在 cos(x)=0 处、<code>sqrt</code> 在参数为负处、<code>ln</code> 在参数 ≤ 0 处会提示「无定义」。</li>
-            <li>函数里可以写参数：除 <code>x</code>、<code>e</code> 外的单个小写字母（如 <code>a</code>、<code>b</code>、<code>k</code>），最多 4 个；导数式子会保留参数。</li>
-            <li>每个参数都会自动出现滑杆与「自动变化」开关，可分别设定变化范围。</li>
-            <li>可自动播放切点、调整速度；也可让任意参数在各自范围内自动变化。</li>
-            <li>函数图像使用固定 1:1 视口，超出坐标范围的部分直接裁切。</li>
-          </ul>
+          <p>数字、<code>x</code>、<code>e</code>、<code>pi</code>；<code>+ - * / ^</code>、括号；<code>sin</code> / <code>cos</code> / <code>tan</code> / <code>ln</code> / <code>exp</code> / <code>sqrt</code>、<code>e^x</code>、<code>x^x</code>。</p>
+          <p>乘法可写 <code>*</code> 或 <code>2x</code>，指数用 <code>^</code>；参数用除 <code>x</code>、<code>e</code> 外的单个小写字母，最多 4 个。</p>
+          <p class="help-note">tan 在 cos(x)=0、sqrt 负数、ln ≤ 0 处会提示「无定义」；图像固定 1:1 视口。</p>
         </section>
       </article>
 

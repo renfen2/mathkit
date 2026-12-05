@@ -299,6 +299,96 @@
       && (value === undefined || node.value === value);
   }
 
+  function nodesEqual(a, b) {
+    if (!a || !b || a.type !== b.type) return false;
+    switch (a.type) {
+      case 'num': return a.value === b.value;
+      case 'const':
+      case 'var':
+      case 'param': return a.name === b.name;
+      case 'neg': return nodesEqual(a.child, b.child);
+      case 'fn': return a.name === b.name && nodesEqual(a.arg, b.arg);
+      case 'pow': return nodesEqual(a.base, b.base) && nodesEqual(a.exponent, b.exponent);
+      default: return nodesEqual(a.left, b.left) && nodesEqual(a.right, b.right);
+    }
+  }
+
+  function normalizeProduct(nodes) {
+    const factors = [];
+    let coefficient = 1;
+
+    function push(node) {
+      if (!node) return;
+      if (node.type === 'mul') { push(node.left); push(node.right); }
+      else if (node.type === 'num') { coefficient *= node.value; }
+      else { factors.push(node); }
+    }
+    nodes.forEach(push);
+
+    const groups = new Map();
+    factors.forEach(function (factor) {
+      const key = render(factor);
+      if (!groups.has(key)) groups.set(key, { node: factor, count: 0 });
+      groups.get(key).count += 1;
+    });
+
+    if (groups.size > 1) {
+      return nodes.length === 2 ? binary('mul', nodes[0], nodes[1]) : nodes[0];
+    }
+
+    const parts = [];
+    groups.forEach(function (item) {
+      parts.push(item.count === 1 ? item.node : makePower(item.node, num(item.count)));
+    });
+    if (!parts.length) return num(coefficient);
+    if (coefficient !== 1) parts.unshift(num(coefficient));
+
+    let result = parts[0];
+    for (let i = 1; i < parts.length; i += 1) result = binary('mul', result, parts[i]);
+    return result;
+  }
+
+  function collectTerms(node) {
+    const terms = new Map();
+    let constant = 0;
+
+    function walk(current, sign) {
+      if (!current) return;
+      if (current.type === 'add') { walk(current.left, sign); walk(current.right, sign); return; }
+      if (current.type === 'sub') { walk(current.left, sign); walk(current.right, -sign); return; }
+      if (current.type === 'neg') { walk(current.child, -sign); return; }
+      if (current.type === 'num') { constant += sign * current.value; return; }
+
+      let coef = sign;
+      let body = current;
+      if (current.type === 'mul' && current.left.type === 'num') {
+        coef *= current.left.value;
+        body = current.right;
+      }
+      const key = render(body);
+      const item = terms.get(key) || { body: body, coef: 0 };
+      item.coef += coef;
+      terms.set(key, item);
+    }
+
+    walk(node, 1);
+
+    const parts = [];
+    terms.forEach(function (item) {
+      if (!item.coef) return;
+      if (item.coef === 1) parts.push(item.body);
+      else if (item.coef === -1) parts.push(neg(item.body));
+      else parts.push(binary('mul', num(item.coef), item.body));
+    });
+    if (!parts.length) return num(constant);
+
+    let result = parts[0];
+    for (let i = 1; i < parts.length; i += 1) result = binary('add', result, parts[i]);
+    if (constant > 0) result = binary('add', result, num(constant));
+    else if (constant < 0) result = binary('sub', result, num(-constant));
+    return result;
+  }
+
   function simplify(node) {
     switch (node.type) {
       case 'num':
@@ -320,7 +410,7 @@
         if (isNumber(left) && isNumber(right)) return num(left.value + right.value);
         if (isNumber(left, 0)) return right;
         if (isNumber(right, 0)) return left;
-        return binary('add', left, right);
+        return collectTerms(binary('add', left, right));
       }
 
       case 'sub': {
@@ -329,7 +419,7 @@
         if (isNumber(left) && isNumber(right)) return num(left.value - right.value);
         if (isNumber(right, 0)) return left;
         if (isNumber(left, 0)) return simplify(neg(right));
-        return binary('sub', left, right);
+        return collectTerms(binary('sub', left, right));
       }
 
       case 'mul': {
@@ -339,7 +429,7 @@
         if (isNumber(left, 0) || isNumber(right, 0)) return num(0);
         if (isNumber(left, 1)) return right;
         if (isNumber(right, 1)) return left;
-        return binary('mul', left, right);
+        return normalizeProduct([left, right]);
       }
 
       case 'div': {
@@ -350,6 +440,11 @@
         }
         if (isNumber(left, 0)) return num(0);
         if (isNumber(right, 1)) return left;
+        if (nodesEqual(left, right)) return num(1);
+        if (left.type === 'pow' && right.type === 'pow' && nodesEqual(left.base, right.base)) {
+          const exponent = simplify(binary('sub', left.exponent, right.exponent));
+          return simplify(binary('pow', left.base, exponent));
+        }
         return binary('div', left, right);
       }
 
@@ -370,6 +465,15 @@
         if (node.name === 'ln') {
           if (arg.type === 'const' && arg.name === 'e') return num(1);
           if (isNumber(arg, 1)) return num(0);
+        }
+        if (arg.type === 'num') {
+          const v = arg.value;
+          if (node.name === 'exp' && v === 0) return num(1);
+          if (node.name === 'sin' && v === 0) return num(0);
+          if (node.name === 'tan' && v === 0) return num(0);
+          if (node.name === 'cos' && v === 0) return num(1);
+          if (node.name === 'sqrt' && v === 0) return num(0);
+          if (node.name === 'sqrt' && v === 1) return num(1);
         }
         return fn(node.name, arg);
       }
