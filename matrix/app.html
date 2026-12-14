@@ -14,6 +14,12 @@
   <link rel="stylesheet" href="../css/onboarding.css">
 </head>
 <body data-tour-page="matrix">
+<script>
+  (function () {
+    var view = new URLSearchParams(location.search).get('view');
+    document.body.classList.add(view === 'quadform' ? 'view-quadform' : 'view-ops');
+  })();
+</script>
 
 <header class="topbar">
   <div class="brand">
@@ -22,6 +28,10 @@
     <span class="ver" id="appVer">v0.9.0</span>
   </div>
   <div class="tools">
+    <a class="back-button" href="tools.html" aria-label="返回矩阵工具">
+      <span class="back-icon" aria-hidden="true">←</span>
+      <span class="back-label">矩阵工具</span>
+    </a>
     <a class="back-button" href="../portal.html" aria-label="返回数学工具箱门户">
       <span class="back-icon" aria-hidden="true">←</span>
       <span class="back-label">返回门户</span>

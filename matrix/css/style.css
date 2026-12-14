@@ -828,3 +828,11 @@ body.in-app #updateHint { display: none; }
 @media (max-width: 720px) {
   .back-button .back-label { display: none; }
 }
+
+
+/* ---------- 矩阵工具拆分视图 ---------- */
+body.view-ops .qf-card { display: none; }
+body.view-quadform .slot[data-slot="B"],
+body.view-quadform .ops-card,
+body.view-quadform .result-card,
+body.view-quadform .h-load-b { display: none; }

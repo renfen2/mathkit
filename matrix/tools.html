@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<script src="js/shared-theme.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>矩阵工具 · 数学工具箱</title>
+<meta name="theme-color" content="#4f8cff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .tool-select {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 34px 20px 20px;
+  }
+  .tool-select .kicker {
+    margin: 0 0 8px;
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .12em;
+  }
+  .tool-select h1 {
+    margin: 0 0 10px;
+    font-size: clamp(28px, 4vw, 38px);
+    letter-spacing: -.03em;
+  }
+  .tool-select .sub {
+    margin: 0 0 28px;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.7;
+  }
+  .tool-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .tool-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 22px;
+    border: 1px solid var(--cell-line);
+    border-radius: var(--radius);
+    background: var(--panel);
+    color: var(--text);
+    text-decoration: none;
+    box-shadow: var(--shadow);
+    transition: transform .15s ease, border-color .15s ease;
+  }
+  .tool-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .tool-card .icon {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 20px;
+  }
+  .tool-card h2 { margin: 4px 0 0; font-size: 20px; }
+  .tool-card p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.65; }
+  .tool-card .more {
+    margin-top: 8px;
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 700;
+  }
+  @media (max-width: 720px) {
+    .tool-grid { grid-template-columns: 1fr; }
+    .tool-select { padding-top: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">▦</span>
+    <span>矩阵工具箱</span>
+  </div>
+  <div class="tools">
+    <a class="back-button" href="../portal.html" aria-label="返回数学工具箱门户">
+      <span class="back-icon" aria-hidden="true">←</span>
+      <span class="back-label">返回门户</span>
+    </a>
+    <button class="icon-btn" id="themeBtn" title="切换深色 / 浅色">🌙</button>
+  </div>
+</header>
+
+<main class="tool-select">
+  <p class="kicker">MATRIX TOOLKIT</p>
+  <h1>矩阵工具</h1>
+  <p class="sub">选择要使用的工具。输入方式、历史矩阵和运算动画都会保留。</p>
+
+  <div class="tool-grid">
+    <a class="tool-card" href="app.html?view=ops">
+      <span class="icon" aria-hidden="true">＋</span>
+      <h2>矩阵运算</h2>
+      <p>加减乘、逆、转置、次方、秩；保留插入、粘贴、清空等输入方式和运算动画。</p>
+      <span class="more">打开工具 →</span>
+    </a>
+
+    <a class="tool-card" href="app.html?view=quadform&notour=1">
+      <span class="icon" aria-hidden="true">∑</span>
+      <h2>二次型简化</h2>
+      <p>用当前 A 矩阵（必须对称），输出变换矩阵 C、标准型 D、惯性指数，并可验算 CᵀAC。</p>
+      <span class="more">打开工具 →</span>
+    </a>
+  </div>
+</main>
+
+<script>
+  (function () {
+    var btn = document.getElementById('themeBtn');
+    function sync() {
+      var light = document.documentElement.getAttribute('data-theme') === 'light';
+      if (btn) btn.textContent = light ? '☀' : '🌙';
+    }
+    if (btn) {
+      btn.addEventListener('click', function () {
+        var light = document.documentElement.getAttribute('data-theme') === 'light';
+        var next = light ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        if (window.SharedTheme) window.SharedTheme.write(next);
+        sync();
+      });
+      sync();
+    }
+  })();
+</script>
+</body>
+</html>

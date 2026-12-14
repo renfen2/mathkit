@@ -309,6 +309,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File `
 - 函数极限页右上角显示「切换到 数列极限」，数列极限页显示「切换到 函数极限」；
 - 只在这两个工具页渲染（`limitSwitch(tool)`），不改变返回门户链接。
 
+## 6.108 矩阵工具拆分（V6.28）
+
+- 门户矩阵卡先到 `matrix/tools.html`，再选「矩阵运算」(`app.html?view=ops`) 或「二次型简化」(`app.html?view=quadform`)；
+- 视图通过 body class `view-ops` / `view-quadform` 控制：二次型视图隐藏 B 槽、运算区、结果区；运算视图隐藏二次型；
+- 两个视图共用同一 `app.html` 与历史存储；顶栏同时有「矩阵工具」「返回门户」；
+- 二次型入口带 `notour=1`，避免矩阵新手引导找不到运算按钮。
+
 ## 7. 禁止事项
 
 - 不要删 `matrix/` 下的 `core/`、`js/data.js` 分层规则

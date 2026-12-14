@@ -78,7 +78,7 @@
       btnA.textContent = '→A';
       btnA.addEventListener('click', () => o.onLoad && o.onLoad('A', item));
       const btnB = document.createElement('button');
-      btnB.className = 'btn';
+      btnB.className = 'btn h-load-b';
       btnB.textContent = '→B';
       btnB.addEventListener('click', () => o.onLoad && o.onLoad('B', item));
       const btnDel = document.createElement('button');
