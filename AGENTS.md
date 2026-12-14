@@ -297,6 +297,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File `
 - 动画区默认 hidden，点击标签显示；引导的 pdemo 步骤会先切到动画标签，卡片步骤会切回工具；
 - 模块卡片的内部分段标签（站内工具/第四步/LIMIT 01 等）已移除。
 
+## 6.106 极限入口合并（V6.26）
+
+- 门户把「函数极限 / 数列极限」合并为一张「极限」卡；点击弹出 `#limitPicker` 圆角选择框，再进入对应 `#/limit` 或 `#/sequence`；
+- 门户共 7 张卡（数学分析 5 张）；引导同步去掉数列卡步骤；
+- 计算页移除面包屑、INTEGRAL 眉标、符号引擎胶囊、模式胶囊；顶栏「← 返回门户」仍指向 `../../portal.html`；
+- 入口选择逻辑在 `js/ui/limit-picker.js`。
+
 ## 7. 禁止事项
 
 - 不要删 `matrix/` 下的 `core/`、`js/data.js` 分层规则

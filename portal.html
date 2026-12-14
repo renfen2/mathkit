@@ -45,8 +45,8 @@
         </span>
       </a>
       <div class="topbar-actions">
-        <span id="appVer" hidden>V6.25</span>
-        <span class="version-chip">V6.25</span>
+        <span id="appVer" hidden>V6.26</span>
+        <span class="version-chip">V6.26</span>
         <button id="fbBtn" data-tour="feedback" class="portal-tool" type="button" title="反馈" aria-label="反馈">✉</button>
         <button id="settingsBtn" data-tour="settings" class="portal-tool" type="button" title="设置" aria-label="设置">⚙</button>
         <button id="theme-toggle" data-tour="theme" class="theme-toggle" type="button" aria-label="切换到亮色主题">
@@ -60,14 +60,14 @@
   <main class="page">
     <section class="portal-hero" aria-labelledby="portal-title">
       <div class="hero-copy">
-        <p class="hero-eyebrow">MATHKIT · V6.25</p>
+        <p class="hero-eyebrow">MATHKIT · V6.26</p>
         <h1 id="portal-title">数学工具箱</h1>
         <p class="hero-subtitle">
           把线性方程组、矩阵计算、集合与导数、符号计算（极限 / 积分 / 级数）和动态演示集中到一个入口。精确计算，步骤可查，界面保持统一。
         </p>
         <div class="hero-meta">
           <span class="status-dot" aria-hidden="true"></span>
-          <span>8 个模块 · 8 个可用</span>
+          <span>7 个模块 · 7 个可用</span>
         </div>
       </div>
 
@@ -176,7 +176,7 @@
           <p class="section-kicker">MATHEMATICAL ANALYSIS</p>
           <h2 id="analysis-title">数学分析</h2>
         </div>
-        <span class="section-count">6 个模块</span>
+        <span class="section-count">5 个模块</span>
       </div>
 
       <div class="module-grid">
@@ -221,7 +221,8 @@
           </div>
         </a>
 
-  <a class="module-card module-card--internal" href="analysis/calc/index.html#/limit" data-tour="card-calc-limit">
+  <button class="module-card module-card--internal module-card--limit" type="button"
+              data-tour="card-calc-limit" data-limit-picker>
             <div class="card-top">
               <span class="card-icon" aria-hidden="true">
                 <svg width="21" height="21" viewBox="0 0 24 24" fill="none"
@@ -231,30 +232,12 @@
                 </svg>
               </span>
             </div>
-            <h3>函数极限</h3>
-            <p>计算 x→a 或 x→±∞ 的极限，判断间断类型，附 ε-δ 动态演示。</p>
+            <h3>极限</h3>
+            <p>函数极限与数列极限：左右极限、间断类型、通项与递推，附 ε-δ 与收敛速度。</p>
             <div class="card-foot">
-              <span class="card-action">打开工具 <span aria-hidden="true">→</span></span>
+              <span class="card-action">选择类型 <span aria-hidden="true">→</span></span>
             </div>
-          </a>
-
-<a class="module-card module-card--internal" href="analysis/calc/index.html#/sequence" data-tour="card-calc-sequence">
-            <div class="card-top">
-              <span class="card-icon" aria-hidden="true">
-                <svg width="21" height="21" viewBox="0 0 24 24" fill="none"
-                  stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
-                  <path d="M4 19l4-6 3 3 4-7 5 5"></path>
-                  <path d="M4 20h16"></path>
-                </svg>
-              </span>
-            </div>
-            <h3>数列极限</h3>
-            <p>通项、一阶递推或含 aₙ 的极限式，求 n→∞ 结果与收敛速度。</p>
-            <div class="card-foot">
-              <span class="card-action">打开工具 <span aria-hidden="true">→</span></span>
-            </div>
-          </a>
-
+          </button>
 <a class="module-card module-card--internal" href="analysis/calc/index.html#/integral" data-tour="card-calc-integral">
             <div class="card-top">
               <span class="card-icon" aria-hidden="true">
@@ -301,7 +284,7 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <p>V6.25 · 门户 · 纯前端 · 无构建工具</p>
+      <p>V6.26 · 门户 · 纯前端 · 无构建工具</p>
       <p>
         <a href="linear/equation.html">线性方程组</a>
         <span aria-hidden="true">·</span>
@@ -320,6 +303,25 @@
 
   <!-- 设置 -->
   
+
+  <div class="limit-picker" id="limitPicker" hidden>
+    <div class="limit-picker__panel" role="dialog" aria-modal="true" aria-labelledby="limitPickerTitle">
+      <div class="limit-picker__head">
+        <h3 id="limitPickerTitle">选择极限类型</h3>
+        <button type="button" class="limit-picker__close" id="limitPickerClose" aria-label="关闭">✕</button>
+      </div>
+      <div class="limit-picker__options">
+        <a class="limit-option" href="analysis/calc/index.html#/limit">
+          <strong>函数极限</strong>
+          <span>x→a、x→±∞；左右极限、间断类型、ε-δ 演示</span>
+        </a>
+        <a class="limit-option" href="analysis/calc/index.html#/sequence">
+          <strong>数列极限</strong>
+          <span>通项、一阶递推、含 aₙ 的极限式，收敛速度</span>
+        </a>
+      </div>
+    </div>
+  </div>
 
   <script defer src="matrix/core/storage.js"></script>
   <script defer src="matrix/core/sync-merge.js"></script>
@@ -347,6 +349,7 @@
   <script defer src="js/ui/analysis-demos-render.js"></script>
   <script defer src="js/ui/portal-demos.js"></script>
   <script defer src="js/ui/portal-tabs.js"></script>
+  <script defer src="js/ui/limit-picker.js"></script>
   <script defer src="js/portal.js"></script>
 </body>
 </html>

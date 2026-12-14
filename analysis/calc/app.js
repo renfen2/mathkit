@@ -1371,28 +1371,12 @@ const CALC_API = window.CALC_API_BASE || "";
     return `
       <div class="page-shell">
         <section class="tool-page">
-          <div class="breadcrumb">
-            <a href="#/">
-              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 3.5 6 8l4.5 4.5"/></svg>
-              工具集
-            </a>
-            <span class="crumb-sep">/</span>
-            <span class="crumb-current">${esc(tool.name)}</span>
-          </div>
-          <div class="tool-head">
+<div class="tool-head">
             <div>
-              <span class="eyebrow">${esc(tool.eyebrow)} / ${tool.index} · MATHEMATICAL ANALYSIS</span>
-              <h1>${esc(tool.name)}</h1>
+<h1>${esc(tool.name)}</h1>
               <p>${esc(tool.intro)}</p>
             </div>
-            <div class="tool-head-side">
-              <span class="engine-chip">
-                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.8 13 4.8v6L8 13.8 3 10.8v-6L8 1.8Z"/><path d="m5.8 8.1 1.5 1.5 3-3"/></svg>
-                符号引擎 · 解析优先
-              </span>
-              <span class="count-pill">${esc(tool.badge)}</span>
-            </div>
-          </div>
+</div>
           <div class="tool-layout">
             <section class="form-card">${formFor(tool)}</section>
             <section class="result-card" id="result-card" aria-live="polite" aria-busy="false">
