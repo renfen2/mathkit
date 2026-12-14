@@ -836,3 +836,11 @@ body.view-quadform .slot[data-slot="B"],
 body.view-quadform .ops-card,
 body.view-quadform .result-card,
 body.view-quadform .h-load-b { display: none; }
+
+
+/* 跨页面导航的轻量淡入淡出 */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: mk-fade-out .12s ease both; }
+::view-transition-new(root) { animation: mk-fade-in .18s ease both; }
+@keyframes mk-fade-out { to { opacity: 0; } }
+@keyframes mk-fade-in { from { opacity: 0; } }

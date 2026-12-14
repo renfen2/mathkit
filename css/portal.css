@@ -565,3 +565,11 @@ a.module-card--external:hover .card-action {
 @media (max-width: 560px) {
   .limit-picker__options { grid-template-columns: 1fr; }
 }
+
+
+/* 跨页面导航的轻量淡入淡出（支持的浏览器生效） */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: mk-fade-out .12s ease both; }
+::view-transition-new(root) { animation: mk-fade-in .18s ease both; }
+@keyframes mk-fade-out { to { opacity: 0; } }
+@keyframes mk-fade-in { from { opacity: 0; } }

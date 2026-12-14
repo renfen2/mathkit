@@ -316,6 +316,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File `
 - 两个视图共用同一 `app.html` 与历史存储；顶栏同时有「矩阵工具」「返回门户」；
 - 二次型入口带 `notour=1`，避免矩阵新手引导找不到运算按钮。
 
+## 6.109 改名与切换优化（V6.29）
+
+- 门户矩阵卡更名为「矩阵计算」，删除重复描述；
+- 矩阵 app 的 37 个底部脚本加 defer，允许并行下载；
+- 门户与矩阵页加入 `@view-transition` 轻量淡入淡出；
+- 预取会抢占慢网带宽，已移除。
+
 ## 7. 禁止事项
 
 - 不要删 `matrix/` 下的 `core/`、`js/data.js` 分层规则
