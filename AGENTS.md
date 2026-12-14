@@ -323,6 +323,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File `
 - 门户与矩阵页加入 `@view-transition` 轻量淡入淡出；
 - 预取会抢占慢网带宽，已移除。
 
+## 6.110 矩阵脚本打包（V6.30）
+
+- `matrix/build-bundle.mjs` 把矩阵页的 33 个脚本合成两个包：`bundle-core.js`（基础/UI/同步/二次型）和 `bundle-anim.js`（运算动画）；
+- `app.html` 只引这两个包 + `app.js` + 三个共享脚本，请求数约 12（原 43）；
+- 部署脚本和 `sync-apk-assets.mjs` 都会先自动重打包；`node matrix/build-bundle.mjs --check` 可校验是否最新；
+- 调试时 bundle 内每个文件带 `//# sourceURL`，源文件仍保留，不要手改 bundle。
+
 ## 7. 禁止事项
 
 - 不要删 `matrix/` 下的 `core/`、`js/data.js` 分层规则
