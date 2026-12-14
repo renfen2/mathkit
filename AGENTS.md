@@ -357,6 +357,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File `
 - 符号结果不再禁用保存按钮；错误提示会区分「服务未更新」和网络失败；
 - 后端需上传最新 `server.py`（已复制一份到桌面 `server.py`）。
 
+## 6.115 符号结果排版（V6.35）
+
+- 符号结果不再直接输出 `λ^2*(...)/2`；`Format.exprHtml` 将 `/` 渲染为竖式分数、`^2` 渲染为右上角上标，`*` 显示为 `·`；
+- 复制仍保持纯文本（`^`、`/`），结构解析失败时回退原文；
+- PythonAnywhere 后端已上传最新 `server.py` 并 Reload，线上矩阵符号接口验证通过。
+
 ## 7. 禁止事项
 
 - 不要删 `matrix/` 下的 `core/`、`js/data.js` 分层规则

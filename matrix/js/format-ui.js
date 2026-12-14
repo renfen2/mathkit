@@ -64,6 +64,141 @@
     return sign + String(Math.round(a * 1e4) / 1e4);
   }
 
+
+  function escHtml(s) {
+    return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  /** 符号表达式 → HTML：/ 变竖式分数，^ 变右上角上标 */
+  function exprHtml(input) {
+    const text = String(input == null ? '' : input);
+    const esc = escHtml;
+    const tokens = [];
+    let i = 0;
+    while (i < text.length) {
+      const ch = text[i];
+      if (/\s/.test(ch)) { i++; continue; }
+      if (text.startsWith('**', i)) { tokens.push({ t: 'op', v: '^' }); i += 2; continue; }
+      if (/[0-9.]/.test(ch)) {
+        const m = /^(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?/.exec(text.slice(i));
+        if (!m) return esc(text);
+        tokens.push({ t: 'num', v: m[0] });
+        i += m[0].length;
+        continue;
+      }
+      if (/[A-Za-z_\u0370-\u03FF]/.test(ch)) {
+        const m = /^[A-Za-z_\u0370-\u03FF][A-Za-z0-9_\u0370-\u03FF]*/.exec(text.slice(i));
+        if (!m) return esc(text);
+        tokens.push({ t: 'id', v: m[0] });
+        i += m[0].length;
+        continue;
+      }
+      if ('+-*/^()'.includes(ch)) { tokens.push({ t: 'op', v: ch }); i++; continue; }
+      return esc(text);
+    }
+
+    let pos = 0;
+    const peek = () => tokens[pos];
+    const eat = (v) => {
+      const t = tokens[pos];
+      if (t && t.t === 'op' && t.v === v) { pos++; return true; }
+      return false;
+    };
+    function parseExpr() {
+      let node = parseTerm();
+      for (;;) {
+        const t = peek();
+        if (t && t.t === 'op' && (t.v === '+' || t.v === '-')) {
+          pos++;
+          node = { t: 'bin', op: t.v, l: node, r: parseTerm() };
+        } else break;
+      }
+      return node;
+    }
+    function parseTerm() {
+      let node = parseUnary();
+      for (;;) {
+        const t = peek();
+        if (t && t.t === 'op' && (t.v === '*' || t.v === '/')) {
+          pos++;
+          node = { t: 'bin', op: t.v, l: node, r: parseUnary() };
+        } else break;
+      }
+      return node;
+    }
+    function parseUnary() {
+      const t = peek();
+      if (t && t.t === 'op' && (t.v === '+' || t.v === '-')) {
+        pos++;
+        return { t: 'un', op: t.v, x: parseUnary() };
+      }
+      return parsePower();
+    }
+    function parsePower() {
+      const base = parsePrimary();
+      const t = peek();
+      if (t && t.t === 'op' && t.v === '^') {
+        pos++;
+        return { t: 'pow', base, exp: parseUnary() };
+      }
+      return base;
+    }
+    function parsePrimary() {
+      const t = peek();
+      if (!t) throw new Error('eof');
+      if (t.t === 'num') { pos++; return { t: 'num', v: t.v }; }
+      if (t.t === 'id') {
+        pos++;
+        if (eat('(')) {
+          const arg = parseExpr();
+          if (!eat(')')) throw new Error('paren');
+          return { t: 'call', f: t.v, arg };
+        }
+        return { t: 'id', v: t.v };
+      }
+      if (eat('(')) {
+        const x = parseExpr();
+        if (!eat(')')) throw new Error('paren');
+        return x;
+      }
+      throw new Error('bad');
+    }
+
+    let ast;
+    try {
+      ast = parseExpr();
+      if (pos !== tokens.length) throw new Error('extra');
+    } catch (e) {
+      return esc(text);
+    }
+
+    function prec(n) {
+      if (n.t === 'bin') return (n.op === '+' || n.op === '-') ? 1 : 2;
+      if (n.t === 'un') return 3;
+      if (n.t === 'pow') return 4;
+      return 5;
+    }
+    function render(n, minPrec) {
+      minPrec = minPrec || 0;
+      let html;
+      if (n.t === 'num' || n.t === 'id') html = esc(n.v);
+      else if (n.t === 'call') html = esc(n.f) + '(' + render(n.arg, 0) + ')';
+      else if (n.t === 'un') {
+        const inner = render(n.x, 0);
+        html = (n.op === '-' ? '−' : '') + (prec(n.x) < 3 ? '(' + inner + ')' : inner);
+      } else if (n.t === 'pow') {
+        html = render(n.base, 4) + '<sup>' + render(n.exp, 0) + '</sup>';
+      } else if (n.t === 'bin') {
+        if (n.op === '+') html = render(n.l, 1) + ' + ' + render(n.r, 1);
+        else if (n.op === '-') html = render(n.l, 1) + ' − ' + render(n.r, 2);
+        else if (n.op === '*') html = render(n.l, 2) + '·' + render(n.r, 2);
+        else if (n.op === '/') html = fracHtml(render(n.l, 0), render(n.r, 0));
+      }
+      return prec(n) < minPrec ? '(' + html + ')' : html;
+    }
+    return render(ast, 0);
+  }
+
   function varHtml(name) {
     const m = /^([a-z])(\d+)$/.exec(String(name));
     return m ? `${m[1]}<sub>${m[2]}</sub>` : String(name);
@@ -123,6 +258,7 @@
     varHtml,
     complexHtml,
     mathText,
+    exprHtml,
     polyHtml
   };
 });

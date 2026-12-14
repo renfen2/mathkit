@@ -717,7 +717,10 @@
   /* 显示相关实现已移到界面层 js/format-ui.js */
   const fmt = () => window.Format || {};
   function fracHtml(top, bottom) { return fmt().fracHtml(top, bottom); }
-  function exactHtml(v) { return fmt().htmlNumber(v); }
+  function exactHtml(v) {
+    if (typeof v === 'string') return fmt().exprHtml ? fmt().exprHtml(v) : String(v);
+    return fmt().htmlNumber(v);
+  }
   function complexHtml(z) { return fmt().complexHtml(z); }
   function formatMathText(text) { return fmt().mathText(text); }
 
