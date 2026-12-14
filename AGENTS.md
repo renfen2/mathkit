@@ -330,6 +330,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File `
 - 部署脚本和 `sync-apk-assets.mjs` 都会先自动重打包；`node matrix/build-bundle.mjs --check` 可校验是否最新；
 - 调试时 bundle 内每个文件带 `//# sourceURL`，源文件仍保留，不要手改 bundle。
 
+## 6.111 移除跨页过渡（V6.31）
+
+- V6.29 的 `@view-transition` 只在门户/矩阵样式里有，目标页没有 opt-in，安卓 WebView 中出现 `ViewTransition opt-in disabled` 并可能中断跳转；
+- 已从 `css/portal.css`、`matrix/css/style.css` 移除所有 view-transition 规则，保留 bundle 与 defer；
+- 手机触摸模拟验证：门户 → 线性方程组可以正常跳转，控制台无异常。
+
 ## 7. 禁止事项
 
 - 不要删 `matrix/` 下的 `core/`、`js/data.js` 分层规则
