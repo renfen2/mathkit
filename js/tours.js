@@ -56,7 +56,7 @@
       { sel: '[data-tour="card-linear"]', before: portalShowTools, title: '① 线性方程组', body: '表格输入系数，精确分数求解，能看行最简形、参数化通解和矩阵变换动画。', placement: 'bottom' },
       { sel: '[data-tour="card-matrix"]', title: '② 矩阵计算与二次型', body: '矩阵加减乘、行列式、逆、秩，以及二次型配方与行列变换化简。', placement: 'bottom' },
       { sel: '[data-tour="card-set"]', title: '③ 有限集合运算', body: '交、并、差、对称差，集合关系，幂集与笛卡尔积，还有 Venn 图。', placement: 'bottom' },
-      { sel: '[data-tour="card-derivative"]', title: '④ 导数与切线', body: '输入函数解析求导，画函数图像和切线，切点可自动播放，支持参数 a、b、k。', placement: 'top' },
+      { sel: '[data-tour="card-derivative"]', title: '④ 导数与切线', body: '输入函数解析求导，画函数图像和切线，切点可自动播放，支持参数 a、b、k 或 α、β、θ 等。', placement: 'top' },
       { sel: '[data-tour="card-calc-limit"]', title: '⑤ 极限', body: '函数极限与数列极限合并入口：左右极限、间断类型，以及通项、递推与收敛速度。', placement: 'bottom' },
       { sel: '[data-tour="card-calc-integral"]', title: '⑦ 积分', body: '不定积分与定积分、反常积分与收敛判断，一个入口处理。', placement: 'bottom' },
       { sel: '[data-tour="card-calc-series"]', title: '⑧ Σ 求和 / Π 连乘', body: '有限或无限项求和与连乘，闭式结果、敛散性与逐项演示。', placement: 'bottom' },
@@ -84,6 +84,7 @@
       { sel: '.slot[data-slot="A"] .dims', title: '行数与列数', body: '两个下拉框设置这个矩阵是几行几列，范围 1~10。改尺寸会保留已有的数字。', placement: 'bottom' },
       { sel: '.slot[data-slot="A"] .slot-actions', title: '面板上的小按钮', body: '<b>ᵀ</b> 本次运算改用转置；<b>⁻¹</b> 改用逆矩阵；<b>存</b> 把当前矩阵存进历史；<b>插入</b> 插入对角矩阵或随机矩阵；<b>粘贴</b> 从 Excel 粘贴一片数字；<b>清空</b> 归零。', placement: 'bottom' },
       { sel: '.slot[data-slot="A"] .slot-foot', title: '一行输入', body: '也可以在这里按从左到右、从上到下的顺序输入所有数字，空格分隔，回车生效。', placement: 'top' },
+      { sel: '.slot[data-slot="A"]', title: '矩阵里可以写参数', body: '格子里不只是数字和分数，还可以写 <b>a</b>、<b>b</b>、<b>x</b>，以及 <b>α</b>、<b>β</b>、<b>θ</b> 等希腊字母。含参数时自动交给符号引擎化简（因式分解、提公因式、三角恒等变换）。', placement: 'bottom' },
       { sel: '.slot[data-slot="B"]', title: '矩阵 B', body: 'B 的面板和 A 完全一样，同样可以改名、改尺寸、转置、求逆、保存。', placement: 'bottom' },
       { sel: '.ops', title: '基础运算', body: '<b>A + B</b> 加法、<b>A − B</b> 减法、<b>A × B</b> 乘法、<b>Aⁿ</b> 方阵幂；上方的「乘法顺序」可以切换 A×B 还是 B×A。', placement: 'bottom' },
       { sel: '[data-op="rankA"]', title: '行列式、秩、转置、逆', body: '<b>det A</b> 行列式、<b>秩 A</b> 秩、<b>Aᵀ</b> 转置、<b>A⁻¹</b> 逆矩阵；这些只对当前 A 矩阵生效。', placement: 'bottom' },
@@ -122,7 +123,7 @@
 
     derivative: [
       { welcome: true, title: '导数与切线', body: '输入函数，自动求导、画图像、算切线；切点可以自动播放。' },
-      { sel: '#function-input', title: '输入函数', body: '支持多项式、sin/cos/tan/ln/exp/sqrt，也可以带参数 a、b、k（最多 4 个）。', placement: 'bottom' },
+      { sel: '#function-input', title: '输入函数', body: '支持多项式、sin/cos/tan/ln/exp/sqrt，也可以带参数 a、b、k，或 α、β、θ 等希腊字母（最多 4 个）。', placement: 'bottom' },
       { sel: '.function-keypad', title: '快捷输入', body: 'x²、eˣ、sin、tan、√ 等一键插入，选中内容会被包裹。', placement: 'bottom' },
       { sel: '#derive-button', title: '求导', body: '点这里解析并求导，结果和切线一起出来。', placement: 'bottom' },
       { sel: '#function-plot', title: '函数图像', body: '可拖动平移、滚轮或滑杆缩放；勾选「自动缩放到切点」后切点始终可见。', placement: 'top', before: prepareDerivative },

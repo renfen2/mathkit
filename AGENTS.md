@@ -344,6 +344,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File `
 - 纯数字矩阵仍走本地计算；符号结果禁止存历史，失败会提示联网；
 - **部署提醒**：需要把 `_deploy/calc-pythonanywhere/server.py` 上传到 PythonAnywhere 并 Reload，否则线上含参数矩阵会返回「未知的计算模块」。矩阵结果用字符串显示（`exactHtml` 直接输出）。
 
+## 6.113 参数校验与希腊字母（V6.33）
+
+- 矩阵含参数的格子不再标红，只有明显非法语法（未知函数、括号不配对、悬空运算符）才标红；
+- 矩阵/导数参数支持希腊字母（α–ω、Α–Ω）；后端 ALLOWED_CHARS 与变量提取同步放开；
+- 矩阵、导数的帮助/教程/门户卡片都注明可以输入参数；
+- 后端仍需把 `_deploy/calc-pythonanywhere/server.py` 上传到 PythonAnywhere 才能使用含参数矩阵。
+
 ## 7. 禁止事项
 
 - 不要删 `matrix/` 下的 `core/`、`js/data.js` 分层规则

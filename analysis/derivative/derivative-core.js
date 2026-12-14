@@ -29,7 +29,7 @@
   function isParamName(name) {
     return typeof name === 'string'
       && name.length === 1
-      && name >= 'a' && name <= 'z'
+      && /^[a-z\u03B1-\u03C9\u0391-\u03A9]$/.test(name)
       && !RESERVED_SINGLE.has(name);
   }
 
@@ -126,7 +126,7 @@
         continue;
       }
 
-      match = /^[A-Za-z_][A-Za-z0-9_]*/.exec(rest);
+      match = /^[A-Za-z_\u0370-\u03FF][A-Za-z0-9_\u0370-\u03FF]*/.exec(rest);
       if (match) {
         tokens.push({ type: 'ident', value: match[0] });
         index += match[0].length;

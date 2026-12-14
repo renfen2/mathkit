@@ -281,7 +281,7 @@
       this.paramRows = [];
 
       if (names.length === 0) {
-        container.innerHTML = '<p class="param-empty">这个函数没有参数；试试 <code>a*x^2 + b*x + k</code></p>';
+        container.innerHTML = '<p class="param-empty">这个函数没有参数；试试 <code>a*x^2 + b*x + k 或 α*x^2</code></p>';
         return;
       }
 
@@ -563,7 +563,7 @@
       this.pausePlay();
       this.paramRows = [];
       if (this.elements.paramRows) {
-        this.elements.paramRows.innerHTML = '<p class="param-empty">这个函数没有参数；试试 <code>a*x^2 + b*x + k</code></p>';
+        this.elements.paramRows.innerHTML = '<p class="param-empty">这个函数没有参数；试试 <code>a*x^2 + b*x + k 或 α*x^2</code></p>';
       }
       this.result = null;
       this.elements.empty.hidden = false;

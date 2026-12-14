@@ -258,6 +258,10 @@
   function validateCell(input) {
     const v = input.value.trim();
     if (v === '') { input.classList.remove('invalid'); return; }
+    if (cellHasParameter(v)) {
+      input.classList.toggle('invalid', !symbolicCellValid(v));
+      return;
+    }
     try {
       Parser.parseCell(v);
       input.classList.remove('invalid');
@@ -441,7 +445,31 @@
     const stripped = String(value || '')
       .replace(/\b(asin|acos|atan|sin|cos|tan|sqrt|abs|ln|log|exp|pi|e)\b/g, '')
       .replace(/[°π]/g, '');
-    return /[A-Za-z]/.test(stripped);
+    return /[A-Za-z\u0370-\u03FF]/.test(stripped);
+  }
+
+  const SYMBOLIC_FUNCS = /^(sin|cos|tan|asin|acos|atan|sqrt|abs|ln|log|exp)$/;
+  const SYMBOLIC_CONSTS = /^(pi|e)$/;
+
+  function symbolicCellValid(value) {
+    const v = String(value || '').trim();
+    if (!v) return true;
+    if (!/^[0-9A-Za-z\u0370-\u03FF+\-*/^().,\s]+$/.test(v)) return false;
+    const ids = v.match(/[A-Za-z\u0370-\u03FF]+/g) || [];
+    for (const id of ids) {
+      if (id.length === 1) continue;
+      if (!SYMBOLIC_FUNCS.test(id) && !SYMBOLIC_CONSTS.test(id)) return false;
+    }
+    if (/\(\s*\)/.test(v)) return false;
+    if (/[+\-*/^]\s*$/.test(v)) return false;
+    if (/^[*/^]/.test(v)) return false;
+    let depth = 0;
+    for (const ch of v) {
+      if (ch === '(') depth += 1;
+      if (ch === ')') depth -= 1;
+      if (depth < 0) return false;
+    }
+    return depth === 0;
   }
 
   function opSlots(op) {
