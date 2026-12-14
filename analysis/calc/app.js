@@ -1367,6 +1367,14 @@ const CALC_API = window.CALC_API_BASE || "";
     return seriesForm(state.forms.series);
   }
 
+  function limitSwitch(tool) {
+    if (tool.id !== "limit" && tool.id !== "sequence") return "";
+    const other = tool.id === "limit"
+      ? { href: "#/sequence", label: "数列极限" }
+      : { href: "#/limit", label: "函数极限" };
+    return `<a class="tool-switch" href="${other.href}" aria-label="切换到${other.label}">切换到 ${other.label} <span aria-hidden="true">→</span></a>`;
+  }
+
   function toolPage(tool) {
     return `
       <div class="page-shell">
@@ -1376,7 +1384,8 @@ const CALC_API = window.CALC_API_BASE || "";
 <h1>${esc(tool.name)}</h1>
               <p>${esc(tool.intro)}</p>
             </div>
-</div>
+            ${limitSwitch(tool)}
+          </div>
           <div class="tool-layout">
             <section class="form-card">${formFor(tool)}</section>
             <section class="result-card" id="result-card" aria-live="polite" aria-busy="false">

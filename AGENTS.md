@@ -304,6 +304,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File `
 - 计算页移除面包屑、INTEGRAL 眉标、符号引擎胶囊、模式胶囊；顶栏「← 返回门户」仍指向 `../../portal.html`；
 - 入口选择逻辑在 `js/ui/limit-picker.js`。
 
+## 6.107 极限互跳按钮（V6.27）
+
+- 函数极限页右上角显示「切换到 数列极限」，数列极限页显示「切换到 函数极限」；
+- 只在这两个工具页渲染（`limitSwitch(tool)`），不改变返回门户链接。
+
 ## 7. 禁止事项
 
 - 不要删 `matrix/` 下的 `core/`、`js/data.js` 分层规则
