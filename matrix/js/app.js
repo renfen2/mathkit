@@ -391,7 +391,7 @@
       body.appendChild(div);
     }
     $('#copyBtn').disabled = false;
-    $('#saveBtn').disabled = !payload.matrix || !!payload.symbolic;
+    $('#saveBtn').disabled = !payload.matrix;
   }
 
   function clearResult() {
@@ -547,7 +547,10 @@
       }
     } catch (error) {
       $('#resultBody').innerHTML = '<div class="placeholder">—</div>';
-      showError('含参数的矩阵需要联网使用符号服务：' + (error && error.message ? error.message : '网络错误'));
+      const msg = error && error.message ? error.message : '网络错误';
+      showError(msg.includes('未知的计算模块')
+        ? '符号矩阵服务尚未更新：请把最新 server.py 上传到 PythonAnywhere 并 Reload。'
+        : '含参数的矩阵需要联网使用符号服务：' + msg);
     }
   }
 

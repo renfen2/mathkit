@@ -351,6 +351,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File `
 - 矩阵、导数的帮助/教程/门户卡片都注明可以输入参数；
 - 后端仍需把 `_deploy/calc-pythonanywhere/server.py` 上传到 PythonAnywhere 才能使用含参数矩阵。
 
+## 6.114 符号矩阵历史（V6.34）
+
+- 历史矩阵存储允许字符串元素，含参数的结果可以「存为历史」，刷新后仍在；
+- 符号结果不再禁用保存按钮；错误提示会区分「服务未更新」和网络失败；
+- 后端需上传最新 `server.py`（已复制一份到桌面 `server.py`）。
+
 ## 7. 禁止事项
 
 - 不要删 `matrix/` 下的 `core/`、`js/data.js` 分层规则

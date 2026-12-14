@@ -678,7 +678,7 @@
   function validMatrixData(data, rows, cols) {
     if (!Array.isArray(data) || data.length !== rows) return false;
     return data.every(r => Array.isArray(r) && r.length === cols &&
-      r.every(v => typeof v === 'number' && Number.isFinite(v)));
+      r.every(v => (typeof v === 'number' && Number.isFinite(v)) || (typeof v === 'string' && v.trim() !== '')));
   }
 
   function loadHistory() {
