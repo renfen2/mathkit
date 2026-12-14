@@ -553,6 +553,67 @@
     return { steps, matrices, rank: r };
   }
 
+  /**
+   * 行最简形步骤（高斯-约当消元，给动画用）
+   * steps 类型：
+   *   { type:'swap', a, b }        → 交换两行
+   *   { type:'scale', row, k }     → 第 row 行 × k
+   *   { type:'add', from, to, k }  → 第 to 行 += k × 第 from 行
+   */
+  function rrefSteps(M) {
+    const { rows: m, cols: n } = dims(M);
+    const A = clone(M);
+    const scale = Math.max(...A.flat().map(v => Math.abs(v)), 1);
+    const tol = 1e-9 * scale;
+    const steps = [];
+    const matrices = [clone(A)];
+    const pivots = [];
+    let r = 0;
+
+    for (let c = 0; c < n && r < m; c++) {
+      let p = r, best = Math.abs(A[r][c]);
+      for (let i = r + 1; i < m; i++) {
+        const v = Math.abs(A[i][c]);
+        if (v > best) { best = v; p = i; }
+      }
+      if (best <= tol) continue;
+
+      if (p !== r) {
+        const t = A[p]; A[p] = A[r]; A[r] = t;
+        steps.push({ type: 'swap', a: r, b: p });
+        matrices.push(clone(A));
+      }
+
+      pivots.push({ row: r, col: c });
+
+      const pivot = A[r][c];
+      if (Math.abs(pivot - 1) > 1e-12) {
+        const k = 1 / pivot;
+        for (let j = c; j < n; j++) A[r][j] *= k;
+        steps.push({ type: 'scale', row: r, k });
+        matrices.push(clone(A));
+      }
+
+      for (let i = 0; i < m; i++) {
+        if (i === r) continue;
+        const f = A[i][c];
+        if (Math.abs(f) < 1e-12) continue;
+        for (let j = c; j < n; j++) A[i][j] -= f * A[r][j];
+        steps.push({ type: 'add', from: r, to: i, k: -f });
+        matrices.push(clone(A));
+      }
+      r++;
+    }
+
+    return { steps, matrices, pivots, rank: r };
+  }
+
+  /** 行最简形（RREF） */
+  function rref(M) {
+    const result = rrefSteps(M);
+    return result.matrices[result.matrices.length - 1];
+  }
+
   /* ---------------- 幂 ---------------- */
 
   const POW_MAX = 99;
@@ -595,6 +656,8 @@
     inverse,
     rank,
     echelonSteps,
+    rrefSteps,
+    rref,
     pow,
     INVERSE_MAX,
     POW_MAX

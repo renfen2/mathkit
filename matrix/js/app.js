@@ -162,6 +162,8 @@
     set('detB', `det ${b}`);
     set('rankA', `秩 ${a}`);
     set('rankB', `秩 ${b}`);
+    set('rrefA', `最简形 ${a}`);
+    set('rrefB', `最简形 ${b}`);
     set('transA', `${a}ᵀ`);
     set('invA', `${a}⁻¹`);
     refreshMulLabels();
@@ -428,6 +430,8 @@
     detB: () => ({ label: `det ${N('B')}`, scalar: M.det(effectiveMatrix('B')) }),
     rankA: () => ({ label: `秩 ${N('A')}`, scalar: M.rank(effectiveMatrix('A')) }),
     rankB: () => ({ label: `秩 ${N('B')}`, scalar: M.rank(effectiveMatrix('B')) }),
+    rrefA: () => ({ label: `最简形 ${N('A')}`, matrix: M.rref(effectiveMatrix('A')) }),
+    rrefB: () => ({ label: `最简形 ${N('B')}`, matrix: M.rref(effectiveMatrix('B')) }),
     transA: () => ({ label: `${N('A')}ᵀ`, matrix: M.transpose(readMatrix('A')) }),
     invA: () => ({ label: `${N('A')}⁻¹`, matrix: M.inverse(readMatrix('A')) })
   };
@@ -474,7 +478,7 @@
 
   function opSlots(op) {
     if (op === 'add' || op === 'sub' || op === 'mul') return ['A', 'B'];
-    if (op === 'detB' || op === 'rankB') return ['B'];
+    if (op === 'detB' || op === 'rankB' || op === 'rrefB') return ['B'];
     return ['A'];
   }
 
@@ -494,6 +498,8 @@
     if (op === 'detB') return 'det ' + b;
     if (op === 'rankA') return '秩 ' + a;
     if (op === 'rankB') return '秩 ' + b;
+    if (op === 'rrefA') return '最简形 ' + a;
+    if (op === 'rrefB') return '最简形 ' + b;
     if (op === 'transA') return a + 'ᵀ';
     if (op === 'invA') return a + '⁻¹';
     return op;
@@ -603,7 +609,7 @@
 
       const pick = op.endsWith('B') ? 'B' : 'A';
       const target = op === 'transA' ? 'A' : pick;
-      const mat = readMatrix(target);
+      const mat = ((op === 'rrefA' || op === 'rrefB') ? effectiveMatrix(target) : readMatrix(target));
 
       if (mat.length * mat[0].length > 36) {
         toast('矩阵较大，已跳过动画');
@@ -613,6 +619,7 @@
       if (op === 'transA') window.Anim.playTranspose({ A: mat });
       else if (op === 'detA' || op === 'detB') window.Anim.playDet({ A: mat });
       else if (op === 'rankA' || op === 'rankB') window.Anim.playRank({ A: mat });
+      else if (op === 'rrefA' || op === 'rrefB') window.Anim.playRref({ A: mat, label: N(target) });
       else if (op === 'invA') window.Anim.playInverse({ A: mat });
     } catch (e) {
       console.warn('动画播放失败：', e);

@@ -46,6 +46,7 @@ const ANIM = [
   'js/anim-mul.js',
   'js/anim-transpose.js',
   'js/anim-rank.js',
+  'js/anim-rref.js',
   'js/anim-det.js',
   'js/anim-inverse.js',
   'js/anim-congruence.js',

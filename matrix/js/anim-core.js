@@ -447,6 +447,7 @@
     playMul: (p) => K.run('mul', p),
     playTranspose: (p) => K.run('transpose', p),
     playRank: (p) => K.run('rank', p),
+    playRref: (p) => K.run('rref', p),
     playCongruence: (p) => K.run('congruence', p),
     playLagrange: (p) => K.run('lagrange', p),
     playDet: (p) => K.run('det', p),

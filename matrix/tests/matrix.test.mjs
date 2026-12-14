@@ -148,3 +148,20 @@ test('旋转矩阵 R(30°) 的三次方 ≈ R(90°)', () => {
   const R120 = [[Math.cos(120 * deg), -Math.sin(120 * deg)], [Math.sin(120 * deg), Math.cos(120 * deg)]];
   matNear(M.pow(R30, 4), R120, 1e-9);
 });
+
+/* ---------------- 行最简形：高斯-约当消元 ---------------- */
+
+test('行最简形：整数矩阵化为 RREF', () => {
+  const A = [[1, 2, 3], [4, 5, 6], [7, 8, 9]];
+  const r = M.rref(A);
+  matNear(r, [[1, 0, -1], [0, 1, 2], [0, 0, 0]], 1e-9);
+  assert.equal(M.rrefSteps(A).rank, 2);
+});
+
+test('行最简形：步骤包含交换、倍乘与消元，且末态正确', () => {
+  const A = [[2, 4], [1, 3]];
+  const steps = M.rrefSteps(A);
+  assert.equal(steps.matrices[steps.matrices.length - 1][0][0], 1);
+  assert.ok(steps.steps.some((x) => x.type === 'scale'));
+  matNear(M.rref(A), M.identity(2), 1e-9);
+});

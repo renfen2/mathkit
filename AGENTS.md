@@ -60,10 +60,10 @@ mathkit/
 |---|---|---|
 | 工具箱（Node CLI） | `node tests/run-node.mjs` | 93 |
 | 工具箱（浏览器） | 打开 `tests/tests.html` | 93（同一批） |
-| 矩阵逻辑层 | `node matrix/tests/<x>.test.mjs` | 96 |
+| 矩阵逻辑层 | `node matrix/tests/<x>.test.mjs` | 98 |
 | 界面回归（一键） | `node _check/regression/run-all.mjs` | 16 项（门户/矩阵/测试页/导数/安装引导/全平台安装页/更新检查/静态资源） |
 
-矩阵 96 项 = matrix 19 + parser 13 + update-check 24 + sync-merge 13 + quadform 14 + exact 5 + history-rules 4 + exact-precision 4。
+矩阵 98 项 = matrix 21 + parser 13 + update-check 24 + sync-merge 13 + quadform 14 + exact 5 + history-rules 4 + exact-precision 4。
 
 改动前先跑这两套；改完再跑一遍，全绿才提交。
 
@@ -362,6 +362,14 @@ powershell -NoProfile -ExecutionPolicy Bypass -File `
 - 符号结果不再直接输出 `λ^2*(...)/2`；`Format.exprHtml` 将 `/` 渲染为竖式分数、`^2` 渲染为右上角上标，`*` 显示为 `·`；
 - 复制仍保持纯文本（`^`、`/`），结构解析失败时回退原文；
 - PythonAnywhere 后端已上传最新 `server.py` 并 Reload，线上矩阵符号接口验证通过。
+
+## 6.116 行最简形（V6.37）
+
+- 新增「最简形 A / 最简形 B」按钮：用高斯-约当消元化为行最简形（RREF）；
+- `matrix/core/matrix.js` 新增 `rrefSteps`（步骤：swap / scale / add）与 `rref`；
+- 新增 `anim-rref.js`：复用秩动画的箭头/舞台，逐步展示交换、倍乘、消元，并高亮主元；
+- 含参数矩阵的 RREF 走 `/api/compute` 的 `rrefA/rrefB`，后端已上传并 Reload；
+- 矩阵逻辑测试新增 2 项（总数 96 → 98）。
 
 ## 7. 禁止事项
 
