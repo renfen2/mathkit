@@ -11,7 +11,16 @@
   const $ = (s, r) => (r || document).querySelector(s);
 
   const sleep = (ms) => new Promise(r => setTimeout(r, ms));
-  const fmtVal = (v) => Number.isInteger(v) ? String(v) : String(Number(v.toFixed(4)));
+  const fmtVal = (v) => {
+    if (Number.isInteger(v)) return String(v);
+    if (window.Exact && window.Exact.rationalize) {
+      const sign = v < 0 ? '-' : '';
+      const r = window.Exact.rationalize(Math.abs(v), 10000, 1e-9);
+      if (r && r.q !== 1) return sign + r.p + '/' + r.q;
+      if (r) return sign + r.p;
+    }
+    return String(Number(v.toFixed(4)));
+  };
   const fmtTerm = (v) => v < 0 ? `(${fmtVal(v)})` : fmtVal(v);
 
   /* ---------------- 状态 ---------------- */

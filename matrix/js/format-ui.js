@@ -53,6 +53,17 @@
     return sign + String(Math.round(a * 1e4) / 1e4);
   }
 
+  function plainNumber(v) {
+    if (typeof v !== 'number') return String(v);
+    if (!Number.isFinite(v)) return String(v);
+    if (Math.abs(v) < 1e-12) return '0';
+    const sign = v < 0 ? '-' : '';
+    const a = Math.abs(v);
+    const r = E.rationalize ? E.rationalize(a, 10000, 1e-9) : null;
+    if (r) return sign + (r.q === 1 ? String(r.p) : r.p + '/' + r.q);
+    return sign + String(Math.round(a * 1e4) / 1e4);
+  }
+
   function varHtml(name) {
     const m = /^([a-z])(\d+)$/.exec(String(name));
     return m ? `${m[1]}<sub>${m[2]}</sub>` : String(name);
@@ -108,6 +119,7 @@
   return {
     fracHtml,
     htmlNumber,
+    plainNumber,
     varHtml,
     complexHtml,
     mathText,

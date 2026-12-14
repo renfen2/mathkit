@@ -227,7 +227,7 @@
         const input = document.createElement('input');
         input.className = 'cell-input';
         input.type = 'text';
-        input.inputMode = 'decimal';
+        input.inputMode = 'text';
         input.autocomplete = 'off';
         input.spellcheck = false;
         input.placeholder = '0';
@@ -281,8 +281,7 @@
       badge.textContent = '';
     } else {
       badge.hidden = false;
-      badge.textContent = s.transform === 'transpose' ? '本次运算用 Aᵀ' : '本次运算用 A⁻¹';
-      badge.textContent = s.transform === 'transpose' ? `本次运算用 ${slot}ᵀ` : `本次运算用 ${slot}⁻¹`;
+      badge.textContent = s.transform === 'transpose' ? `本次运算用 ${N(slot)}ᵀ` : `本次运算用 ${N(slot)}⁻¹`;
     }
     $$(`.btn.mini[data-slot="${slot}"]`).forEach((b) => {
       b.classList.toggle('active', s.transform === b.dataset.transform);
@@ -323,6 +322,12 @@
   function updateDimHint() {
     const el = $('#dimHint');
     el.className = 'dim-hint';
+    if (['A', 'B'].some(slot => rawCells(slot).some(row => row.some(cellHasParameter)))) {
+      el.textContent = '含参数矩阵：运算时使用符号引擎';
+      el.classList.add('good');
+      refreshMulLabels();
+      return;
+    }
     try {
       const A = effectiveMatrix('A');
       const B = effectiveMatrix('B');
@@ -368,7 +373,7 @@
 
   function showResult(label, payload) {
     showError('');
-    state.result = { label, type: payload.matrix ? 'matrix' : 'scalar', data: payload.matrix || payload.scalar };
+    state.result = { label, type: payload.matrix ? 'matrix' : 'scalar', data: payload.matrix || payload.scalar, symbolic: !!payload.symbolic };
     $('#resultLabel').textContent = label;
     const body = $('#resultBody');
     body.innerHTML = '';
@@ -382,7 +387,7 @@
       body.appendChild(div);
     }
     $('#copyBtn').disabled = false;
-    $('#saveBtn').disabled = !payload.matrix;
+    $('#saveBtn').disabled = !payload.matrix || !!payload.symbolic;
   }
 
   function clearResult() {
@@ -423,14 +428,110 @@
     invA: () => ({ label: `${N('A')}⁻¹`, matrix: M.inverse(readMatrix('A')) })
   };
 
+  const MATRIX_API_BASE = window.MATRIX_API_BASE || 'https://renfen123.pythonanywhere.com';
+
+  function rawCells(slot) {
+    return state.slots[slot].cells.map(row => row.map(v => {
+      const t = String(v == null ? '' : v).trim();
+      return t === '' ? '0' : t;
+    }));
+  }
+
+  function cellHasParameter(value) {
+    const stripped = String(value || '')
+      .replace(/\b(asin|acos|atan|sin|cos|tan|sqrt|abs|ln|log|exp|pi|e)\b/g, '')
+      .replace(/[°π]/g, '');
+    return /[A-Za-z]/.test(stripped);
+  }
+
+  function opSlots(op) {
+    if (op === 'add' || op === 'sub' || op === 'mul') return ['A', 'B'];
+    if (op === 'detB' || op === 'rankB') return ['B'];
+    return ['A'];
+  }
+
+  function hasSymbolicInput(op) {
+    return opSlots(op).some(slot => rawCells(slot).some(row => row.some(cellHasParameter)));
+  }
+
+  function symbolicLabel(op, power) {
+    const a = N('A');
+    const b = N('B');
+    const order = state.mulOrder;
+    if (op === 'add') return a + ' + ' + b;
+    if (op === 'sub') return a + ' − ' + b;
+    if (op === 'mul') return order === 'AB' ? a + ' × ' + b : b + ' × ' + a;
+    if (op === 'pow') return a + '^' + power;
+    if (op === 'detA') return 'det ' + a;
+    if (op === 'detB') return 'det ' + b;
+    if (op === 'rankA') return '秩 ' + a;
+    if (op === 'rankB') return '秩 ' + b;
+    if (op === 'transA') return a + 'ᵀ';
+    if (op === 'invA') return a + '⁻¹';
+    return op;
+  }
+
+  async function runSymbolicOp(op) {
+    let power = 2;
+    if (op === 'pow') {
+      const raw = window.prompt(N('A') + ' 的几次方？（整数，−99 ~ 99；0 得单位矩阵，负数先求逆）', '2');
+      if (raw === null) return;
+      power = Number(String(raw).trim());
+      if (!Number.isInteger(power)) {
+        showError('指数必须是整数');
+        return;
+      }
+    }
+
+    const order = state.mulOrder;
+    let matrixA = rawCells('A');
+    let matrixB = rawCells('B');
+    let transformA = state.slots.A.transform || null;
+    let transformB = state.slots.B.transform || null;
+    const body = { tool: 'matrix', operation: op, A: matrixA, B: matrixB, transformA, transformB };
+    if (op === 'pow') body.power = power;
+    if (op === 'mul' && order === 'BA') {
+      body.A = matrixB;
+      body.B = matrixA;
+      body.transformA = transformB;
+      body.transformB = transformA;
+    }
+    if (op === 'transA' || op === 'invA') body.transformA = null;
+
+    showError('');
+    $('#resultBody').innerHTML = '<div class="placeholder">正在用符号引擎计算…</div>';
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 45000);
+      const response = await fetch(MATRIX_API_BASE + '/api/compute', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+        signal: controller.signal,
+      });
+      clearTimeout(timer);
+      const data = await response.json();
+      if (!data || !data.ok) throw new Error((data && data.error) || '符号计算失败');
+      if (data.matrix) {
+        showResult(symbolicLabel(op, power), { matrix: data.matrix, symbolic: true });
+      } else {
+        showResult(symbolicLabel(op, power), { scalar: data.scalar, symbolic: true });
+      }
+    } catch (error) {
+      $('#resultBody').innerHTML = '<div class="placeholder">—</div>';
+      showError('含参数的矩阵需要联网使用符号服务：' + (error && error.message ? error.message : '网络错误'));
+    }
+  }
+
   const OP_LABELS = {
     add: '加法', sub: '减法', mul: '乘法', pow: '幂运算',
     detA: '行列式', detB: '行列式', rankA: '秩', rankB: '秩',
     transA: '转置', invA: '求逆'
   };
 
-  function runOp(op) {
+  async function runOp(op) {
     clearQfPanel();
+    if (hasSymbolicInput(op)) { await runSymbolicOp(op); return; }
     try {
       const payload = OPS[op]();
       if (!payload) return;
@@ -460,7 +561,12 @@
           toast('矩阵较大，已跳过动画（可在顶部关闭动画）');
           return;
         }
-        window.Anim.playMul({ A: first, B: second, R });
+        window.Anim.playMul({
+          A: first, B: second, R,
+          labelA: order === 'AB' ? N('A') : N('B'),
+          labelB: order === 'AB' ? N('B') : N('A'),
+          title: `${order === 'AB' ? N('A') + ' × ' + N('B') : N('B') + ' × ' + N('A')} 乘法`,
+        });
         return;
       }
 
@@ -504,9 +610,11 @@
     if (!state.result) return;
     let text;
     if (state.result.type === 'matrix') {
-      text = state.result.data.map(row => row.map(fmtNum).join('\t')).join('\n');
+      const plain = v => (window.Format && Format.plainNumber ? Format.plainNumber(v) : fmtNum(v));
+      text = state.result.data.map(row => row.map(plain).join('\t')).join('\n');
     } else {
-      text = fmtNum(state.result.data);
+      const plain = v => (window.Format && Format.plainNumber ? Format.plainNumber(v) : fmtNum(v));
+      text = plain(state.result.data);
     }
     state.clipText = text;          /* 内部兜底：系统剪贴板读不到时仍可粘贴 */
     const done = () => toast('已复制');

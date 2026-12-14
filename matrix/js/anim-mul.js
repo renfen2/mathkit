@@ -8,7 +8,7 @@
 
 /* ---------------- 乘法舞台 ---------------- */
 
-  function buildMulStage(A, B, R) {
+  function buildMulStage(A, B, R, labelA, labelB) {
     const stage = K.$('#animStage');
     stage.innerHTML = '';
 
@@ -22,7 +22,7 @@
     operands.className = 'anim-operands';
     const blockA = document.createElement('div');
     blockA.className = 'anim-op-block';
-    blockA.innerHTML = '<div class="anim-op-label">A</div>';
+    blockA.innerHTML = '<div class="anim-op-label">' + (labelA || 'A') + '</div>';
     const hostA = document.createElement('div');
     blockA.appendChild(hostA);
     const times = document.createElement('div');
@@ -30,7 +30,7 @@
     times.textContent = '×';
     const blockB = document.createElement('div');
     blockB.className = 'anim-op-block';
-    blockB.innerHTML = '<div class="anim-op-label">B</div>';
+    blockB.innerHTML = '<div class="anim-op-label">' + (labelB || 'B') + '</div>';
     const hostB = document.createElement('div');
     blockB.appendChild(hostB);
     operands.appendChild(blockA);
@@ -164,9 +164,9 @@
 
   
   function playMul(payload) {
-    const { A, B, R } = payload;
+    const { A, B, R, labelA, labelB } = payload;
     K.setCurrent({ kind: 'mul', A, B, R, dom: null, units: null });
-    K.cur().build = () => buildMulStage(A, B, R);
+    K.cur().build = () => buildMulStage(A, B, R, labelA, labelB);
     K.cur().units = makeMulUnits(A, B);
     K.open(payload.title || 'A × B 乘法');
     K.setSwitchButton(null);

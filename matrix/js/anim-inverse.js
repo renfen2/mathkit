@@ -22,7 +22,8 @@
     return C;
   }
 
-  function buildInverseStage(A) {
+  function buildInverseStage(A, label) {
+    label = label || 'A';
     const stage = K.$('#animStage');
     stage.innerHTML = '';
     const wrap = document.createElement('div');
@@ -55,7 +56,7 @@
     return [
       async () => {
         K.setStatus('原矩阵 A');
-        invCard(K.cur().dom.flow, '原矩阵 <b>A</b>', A);
+        invCard(K.cur().dom.flow, '原矩阵 <b>' + label + '</b>', A);
         await K.anim.wait(800);
       },
       async () => {
@@ -81,7 +82,7 @@
       },
       async () => {
         K.setStatus('伴随矩阵 A*');
-        invCard(K.cur().dom.flow, '伴随矩阵 <b>A*</b>', adj);
+        invCard(K.cur().dom.flow, '伴随矩阵 <b>' + label + '*</b>', adj);
         await K.anim.wait(800);
       },
       async () => {
@@ -93,18 +94,18 @@
         await K.anim.wait(700);
       },
       async () => {
-        K.setStatus('结果 A⁻¹');
-        invCard(K.cur().dom.flow, '结果 <b>A⁻¹ = A* / |A|</b>', inv);
+        K.setStatus('结果 ' + label + '⁻¹');
+        invCard(K.cur().dom.flow, '结果 <b>' + label + '⁻¹ = ' + label + '* / |' + label + '|</b>', inv);
         K.cur().inv = inv;
         await K.anim.wait(600);
       },
       async () => {
         const btn = document.createElement('button');
         btn.className = 'btn anim-verify-btn';
-        btn.textContent = '▶ 用完整动画验证 A⁻¹ × A = I';
+        btn.textContent = '▶ 用完整动画验证 ' + label + '⁻¹ × ' + label + ' = I';
         const tip = document.createElement('div');
         tip.className = 'anim-op-label';
-        tip.textContent = '会跳到乘法动画，把 A⁻¹ 和 A 真正乘一遍';
+        tip.textContent = '会跳到乘法动画，把 ' + label + '⁻¹ 和 ' + label + ' 真正乘一遍';
         K.cur().dom.verifyWrap.appendChild(btn);
         K.cur().dom.verifyWrap.appendChild(tip);
         btn.addEventListener('click', () => {
@@ -112,7 +113,7 @@
             A: inv,
             B: A,
             R: K.M.identity(A.length),
-            title: '验证：A⁻¹ × A'
+            title: '验证：' + label + '⁻¹ × ' + label, labelA: label + '⁻¹', labelB: label
           });
         });
         K.setStatus('可以点「验证」跳到乘法动画');
@@ -122,13 +123,14 @@
   }
 
   function playInverse(payload) {
-    const { A } = payload;
+    const { A, label } = payload;
+    const matName = label || 'A';
     if (A.length !== A[0].length) return;
     if (A.length > K.M.INVERSE_MAX) return;
     K.setCurrent({ kind: 'inverse', A, dom: null, units: null });
-    K.cur().build = () => buildInverseStage(A);
+    K.cur().build = () => buildInverseStage(A, matName);
     K.cur().units = makeInverseUnits(A);
-    K.open('求逆 · 伴随矩阵法');
+    K.open(matName + '⁻¹ 求逆 · 伴随矩阵法');
     K.setSwitchButton(null);
     K.resetStage();
     K.beginPlay();

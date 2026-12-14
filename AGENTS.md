@@ -336,6 +336,14 @@ powershell -NoProfile -ExecutionPolicy Bypass -File `
 - 已从 `css/portal.css`、`matrix/css/style.css` 移除所有 view-transition 规则，保留 bundle 与 defer；
 - 手机触摸模拟验证：门户 → 线性方程组可以正常跳转，控制台无异常。
 
+## 6.112 矩阵名称与符号化简（V6.32）
+
+- 矩阵名称修复：逆/转置提示与动画标签改用自定义名称（`N(slot)`），乘法/求逆动画同步；
+- 动画与复制结果使用分数显示（`Format.plainNumber` / `Exact.rationalize`）；
+- 含参数矩阵走 `POST /api/compute`（`tool: "matrix"`）；后端 `server.py` 新增 `compute_matrix`，用 SymPy 做精确分式、三角化简、因式分解与提公因式；
+- 纯数字矩阵仍走本地计算；符号结果禁止存历史，失败会提示联网；
+- **部署提醒**：需要把 `_deploy/calc-pythonanywhere/server.py` 上传到 PythonAnywhere 并 Reload，否则线上含参数矩阵会返回「未知的计算模块」。矩阵结果用字符串显示（`exactHtml` 直接输出）。
+
 ## 7. 禁止事项
 
 - 不要删 `matrix/` 下的 `core/`、`js/data.js` 分层规则
