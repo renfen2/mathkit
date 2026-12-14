@@ -39,13 +39,21 @@
     else clickIf('#derive-button');
   }
 
+  function portalShowTools() {
+    if (window.HA && HA.UI && HA.UI.PortalTabs) HA.UI.PortalTabs.show('tools');
+  }
+
+  function portalShowDemos() {
+    if (window.HA && HA.UI && HA.UI.PortalTabs) HA.UI.PortalTabs.show('demos');
+  }
+
   window.TOURS = {
     portal: [
       { welcome: true, title: '欢迎来到数学工具箱', body: '这里把线性方程组、矩阵计算、集合运算、导数与切线四个工具放在一个入口。花 30 秒带你熟悉一下。' },
       { sel: '[data-tour="feedback"]', title: '反馈', body: '遇到问题、或者想要新功能，点这里告诉我。可以留联系方式方便回复。', placement: 'bottom' },
       { sel: '[data-tour="settings"]', title: '设置', body: '主题、安装到桌面、检查更新和当前版本都在这里，点开后会再带你认一遍。', placement: 'bottom' },
       { sel: '[data-tour="theme"]', title: '切换主题', body: '深色 / 浅色一键切换，所有模块会跟着变。', placement: 'bottom' },
-      { sel: '[data-tour="card-linear"]', title: '① 线性方程组', body: '表格输入系数，精确分数求解，能看行最简形、参数化通解和矩阵变换动画。', placement: 'bottom' },
+      { sel: '[data-tour="card-linear"]', before: portalShowTools, title: '① 线性方程组', body: '表格输入系数，精确分数求解，能看行最简形、参数化通解和矩阵变换动画。', placement: 'bottom' },
       { sel: '[data-tour="card-matrix"]', title: '② 矩阵计算与二次型', body: '矩阵加减乘、行列式、逆、秩，以及二次型配方与行列变换化简。', placement: 'bottom' },
       { sel: '[data-tour="card-set"]', title: '③ 有限集合运算', body: '交、并、差、对称差，集合关系，幂集与笛卡尔积，还有 Venn 图。', placement: 'bottom' },
       { sel: '[data-tour="card-derivative"]', title: '④ 导数与切线', body: '输入函数解析求导，画函数图像和切线，切点可自动播放，支持参数 a、b、k。', placement: 'top' },
@@ -53,7 +61,7 @@
       { sel: '[data-tour="card-calc-sequence"]', title: '⑥ 数列极限', body: '通项、递推或极限式，求 n→∞ 的结果与收敛速度。', placement: 'bottom' },
       { sel: '[data-tour="card-calc-integral"]', title: '⑦ 积分', body: '不定积分与定积分、反常积分与收敛判断，一个入口处理。', placement: 'bottom' },
       { sel: '[data-tour="card-calc-series"]', title: '⑧ Σ 求和 / Π 连乘', body: '有限或无限项求和与连乘，闭式结果、敛散性与逐项演示。', placement: 'bottom' },
-      { sel: '[data-tour="pdemo"]', title: '把“趋近”看见', body: '四段循环动画：函数极限、数列收敛、积分面积、级数逼近，可切换、可暂停。', placement: 'bottom' },
+      { sel: '[data-tour="pdemo"]', before: portalShowDemos, title: '把“趋近”看见', body: '四段循环动画：函数极限、数列收敛、积分面积、级数逼近，可切换、可暂停。', placement: 'bottom' },
     ],
 
     'portal-settings': [

@@ -45,8 +45,8 @@
         </span>
       </a>
       <div class="topbar-actions">
-        <span id="appVer" hidden>V6.24</span>
-        <span class="version-chip">V6.24</span>
+        <span id="appVer" hidden>V6.25</span>
+        <span class="version-chip">V6.25</span>
         <button id="fbBtn" data-tour="feedback" class="portal-tool" type="button" title="反馈" aria-label="反馈">✉</button>
         <button id="settingsBtn" data-tour="settings" class="portal-tool" type="button" title="设置" aria-label="设置">⚙</button>
         <button id="theme-toggle" data-tour="theme" class="theme-toggle" type="button" aria-label="切换到亮色主题">
@@ -60,7 +60,7 @@
   <main class="page">
     <section class="portal-hero" aria-labelledby="portal-title">
       <div class="hero-copy">
-        <p class="hero-eyebrow">MATHKIT · V6.24</p>
+        <p class="hero-eyebrow">MATHKIT · V6.25</p>
         <h1 id="portal-title">数学工具箱</h1>
         <p class="hero-subtitle">
           把线性方程组、矩阵计算、集合与导数、符号计算（极限 / 积分 / 级数）和动态演示集中到一个入口。精确计算，步骤可查，界面保持统一。
@@ -75,7 +75,14 @@
     </section>
 
 
-    <section class="module-section pdemo-section" aria-labelledby="pdemo-title">
+    <nav class="portal-tabs" role="tablist" aria-label="门户视图">
+      <button class="portal-tab is-active" type="button" role="tab" id="portalTabTools"
+        aria-selected="true" aria-controls="portalTools" data-portal-tab="tools">工具</button>
+      <button class="portal-tab" type="button" role="tab" id="portalTabDemos"
+        aria-selected="false" aria-controls="portalDemos" data-portal-tab="demos">动画演示</button>
+    </nav>
+
+    <section class="module-section pdemo-section" data-portal-panel="demos" hidden aria-labelledby="pdemo-title">
       <div class="section-heading">
         <div>
           <p class="section-kicker">VISUAL DEMOS</p>
@@ -104,7 +111,7 @@
       </div>
     </section>
 
-    <section class="module-section" aria-labelledby="algebra-title">
+    <section class="module-section" data-portal-panel="tools" aria-labelledby="algebra-title">
       <div class="section-heading">
         <div>
           <p class="section-kicker">LINEAR ALGEBRA</p>
@@ -163,7 +170,7 @@
   
   
 
-  <section class="module-section" aria-labelledby="analysis-title">
+  <section class="module-section" data-portal-panel="tools" aria-labelledby="analysis-title">
       <div class="section-heading">
         <div>
           <p class="section-kicker">MATHEMATICAL ANALYSIS</p>
@@ -294,7 +301,7 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <p>V6.24 · 门户 · 纯前端 · 无构建工具</p>
+      <p>V6.25 · 门户 · 纯前端 · 无构建工具</p>
       <p>
         <a href="linear/equation.html">线性方程组</a>
         <span aria-hidden="true">·</span>
@@ -339,6 +346,7 @@
   <script defer src="js/domain/analysis-demos-core.js"></script>
   <script defer src="js/ui/analysis-demos-render.js"></script>
   <script defer src="js/ui/portal-demos.js"></script>
+  <script defer src="js/ui/portal-tabs.js"></script>
   <script defer src="js/portal.js"></script>
 </body>
 </html>

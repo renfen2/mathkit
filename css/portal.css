@@ -455,3 +455,40 @@ a.module-card--external:hover .card-action {
   text-align: center;
   color: var(--text-faint);
 }
+
+/* ---------- 门户视图标签（工具 / 动画演示） ---------- */
+.portal-tabs {
+  display: flex;
+  gap: 6px;
+  margin: 22px 0 4px;
+  border-bottom: 1px solid var(--border-soft);
+}
+.portal-tab {
+  position: relative;
+  border: 0;
+  background: transparent;
+  color: var(--text-dim);
+  font: inherit;
+  font-size: 14px;
+  padding: 10px 18px;
+  border-radius: 10px 10px 0 0;
+  cursor: pointer;
+}
+.portal-tab:hover { color: var(--text); background: var(--surface-hover); }
+.portal-tab.is-active { color: var(--accent); font-weight: 700; }
+.portal-tab.is-active::after {
+  content: "";
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: -1px;
+  height: 2px;
+  background: var(--accent);
+  border-radius: 2px;
+}
+.portal-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.module-section[hidden] { display: none; }
+@media (max-width: 680px) {
+  .portal-tabs { margin: 16px 0 0; }
+  .portal-tab { flex: 1; padding: 10px 8px; }
+}

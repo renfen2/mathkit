@@ -291,6 +291,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File `
 - `js/install-page.js` 的 `refreshApkSize()` 读取 `version.json` 并显示 MB（两位小数），失败时回退 HTML 里的静态值；
 - 不要用 HEAD 请求取大小（Cloudflare Pages 返回 content-length: 0）。
 
+## 6.105 门户标签切换（V6.25）
+
+- 门户顶部新增「工具 / 动画演示」标签，默认工具；`js/ui/portal-tabs.js` 控制 `[data-portal-panel]` 的 hidden；
+- 动画区默认 hidden，点击标签显示；引导的 pdemo 步骤会先切到动画标签，卡片步骤会切回工具；
+- 模块卡片的内部分段标签（站内工具/第四步/LIMIT 01 等）已移除。
+
 ## 7. 禁止事项
 
 - 不要删 `matrix/` 下的 `core/`、`js/data.js` 分层规则
