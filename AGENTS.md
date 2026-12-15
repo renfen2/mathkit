@@ -407,8 +407,14 @@ powershell -NoProfile -ExecutionPolicy Bypass -File `
 - 新增 `matrix/js/expr-viewer.js`（进入 bundle-core）：统一包装 `.expr-box`，内容超出时横向滑动并在右上角显示 `⤢` 小按钮；
 - 点击小按钮弹出完整表达式查看框（`.expr-overlay`，支持横向滚动、关闭按钮、遮罩、Esc）；
 - 覆盖矩阵结果、标量结果、特征值面板（特征方程、特征值、特征向量、迹、P/D/P⁻¹）；
-- 结果矩阵列宽限制在 64–280px，特征值矩阵列宽限制在 48–220px，避免长式子撑开布局；
+- 结果矩阵列宽限制在 64–420px（V6.43），特征值矩阵列宽限制在 48–300px（V6.43），避免长式子撑开布局；
 - 注意 body 用 `expr-modal-open`，不要用 `expr-open`（会撞小按钮的 display 样式）。
+
+## 6.122 默认预览宽度（V6.43）
+
+- 矩阵结果格默认宽度：桌面 420px、手机 300px；
+- 特征值矩阵默认宽度：桌面 300px、手机 240px；
+- 使用 CSS 变量 `--expr-cell-max` / `--eigen-cell-max`，短表达式可完整显示，超宽才出现滑动条和按钮。
 
 ## 7. 禁止事项
 

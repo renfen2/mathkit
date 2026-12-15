@@ -4180,7 +4180,7 @@ function describeResult(result) {
   function matrixHtml(rows) {
     if (!Array.isArray(rows) || !rows.length) return '';
     const cols = rows[0].length;
-    let html = `<div class="eigen-matrix" style="grid-template-columns:repeat(${cols},minmax(48px,220px))">`;
+    let html = `<div class="eigen-matrix" style="grid-template-columns:repeat(${cols},minmax(48px,var(--eigen-cell-max,300px)))">`;
     rows.forEach((row) => {
       row.forEach((v) => {
         html += `<div class="eigen-cell">${wrapExpr(expr(v))}</div>`;

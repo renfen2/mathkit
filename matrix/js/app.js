@@ -391,7 +391,7 @@
     host.innerHTML = '';
     const grid = document.createElement('div');
     grid.className = 'result-matrix';
-    grid.style.gridTemplateColumns = `repeat(${data[0].length}, minmax(64px, 280px))`;
+    grid.style.gridTemplateColumns = `repeat(${data[0].length}, minmax(64px, var(--expr-cell-max, 420px)))`;
     data.forEach(row => row.forEach(v => {
       const c = document.createElement('div');
       c.className = cellClass;
