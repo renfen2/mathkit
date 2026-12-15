@@ -421,6 +421,20 @@ powershell -NoProfile -ExecutionPolicy Bypass -File `
 - 移除 720px 以下隐藏 `.back-button .back-label` 的规则，手机端显示“矩阵工具 / 返回门户”完整文字；
 - `.tools` 在手机端宽度 100% 并自动换行，避免顶栏控件互相挤压。
 
+## 6.124 返回门户历史（V6.45）
+
+- 新增 `js/nav-history.js`，加载于门户、矩阵工具/计算/安装、线性、集合、导数、符号计算、安装页与测试页；
+- 门户页在 history.state 标记层级 0；站内链接导航时用 sessionStorage 传递下一层级，页面加载后写入 history.state；
+- 点击任何指向 `portal.html` 的链接：有门户历史时 `history.go(-层级)` 回到已有门户，不再新增一条门户记录；无法确认时用 `location.replace(门户)`；
+- APK `MainActivity` 的 `onBackPressed/onKeyDown` 统一走 `handleBackPressed`：当前页面是 `portal.html` 时直接 `finish()` 退出，不再 `webView.goBack()`；
+- 已经在矩阵工具/矩阵计算等页面时，返回键仍正常走 WebView 历史后退。
+
+## 6.125 clean URL 兼容（V6.46）
+
+- Cloudflare Pages 会把 `portal.html` 等自动 308 到 `/portal`、`/matrix/tools`、`/analysis/set/`；
+- `nav-history.js` 的层级识别改为 canonical path，同时兼容 `.html`、`/index.html` 和尾部斜杠；
+- 线上返回门户历史修复在 clean URL 下同样生效。
+
 ## 7. 禁止事项
 
 - 不要删 `matrix/` 下的 `core/`、`js/data.js` 分层规则
