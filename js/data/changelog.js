@@ -13,6 +13,16 @@
   HA.Data.Changelog = {
     versions: [
       {
+        version: '6.41',
+        date: '2026-12-15',
+        title: '修复全角括号与 Unicode 减号参数格标红',
+        items: [
+          '矩阵单元格校验统一规范化中文全角括号、Unicode 减号、全角运算符、π 和 °。',
+          'cos（θ）、−sin(θ) 等合法写法不再标红。',
+          '输入法 compositionend / blur 时重新校验，避免移动端残留红框。'
+        ]
+      },
+      {
         version: '6.40',
         date: '2026-12-15',
         title: '矩阵幂公式表与旋转矩阵优化',

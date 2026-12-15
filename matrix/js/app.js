@@ -62,6 +62,25 @@
 
   /* ---------------- 数字格式化 ---------------- */
 
+  function normalizeCellText(value) {
+    return String(value == null ? '' : value)
+      .replace(/\u00a0/g, ' ')
+      .replace(/[−–—]/g, '-')
+      .replace(/×/g, '*')
+      .replace(/·/g, '*')
+      .replace(/÷/g, '/')
+      .replace(/π/g, 'pi')
+      .replace(/°/g, '*pi/180')
+      .replace(/（/g, '(')
+      .replace(/）/g, ')')
+      .replace(/＋/g, '+')
+      .replace(/－/g, '-')
+      .replace(/＊/g, '*')
+      .replace(/／/g, '/')
+      .replace(/＾/g, '^')
+      .replace(/，/g, ',');
+  }
+
   function fmtNum(v) {
     if (typeof v !== 'number' || !Number.isFinite(v)) return String(v);
     if (Object.is(v, -0)) return '0';
@@ -243,6 +262,8 @@
           updateDimHint();
           schedulePersistSlots();
         });
+        input.addEventListener('compositionend', () => validateCell(input));
+        input.addEventListener('blur', () => validateCell(input));
         input.addEventListener('keydown', (e) => {
           if (e.key === 'Enter') {
             e.preventDefault();
@@ -258,7 +279,7 @@
   }
 
   function validateCell(input) {
-    const v = input.value.trim();
+    const v = normalizeCellText(input.value).trim();
     if (v === '') { input.classList.remove('invalid'); return; }
     if (cellHasParameter(v)) {
       input.classList.toggle('invalid', !symbolicCellValid(v));
@@ -297,7 +318,7 @@
   /* 读取并解析槽里的矩阵（原始输入） */
   function readMatrix(slot) {
     const s = state.slots[slot];
-    return Parser.parseMatrix(s.cells);
+    return Parser.parseMatrix(s.cells.map(row => row.map(normalizeCellText)));
   }
 
   /* 应用 ᵀ / ⁻¹ 之后参与运算的矩阵 */
@@ -451,7 +472,7 @@
   }
 
   function cellHasParameter(value) {
-    const stripped = String(value || '')
+    const stripped = normalizeCellText(value)
       .replace(/\b(asin|acos|atan|sin|cos|tan|sqrt|abs|ln|log|exp|pi|e)\b/g, '')
       .replace(/[°π]/g, '');
     return /[A-Za-z\u0370-\u03FF]/.test(stripped);
@@ -461,7 +482,7 @@
   const SYMBOLIC_CONSTS = /^(pi|e)$/;
 
   function symbolicCellValid(value) {
-    const v = String(value || '').trim();
+    const v = normalizeCellText(value).trim();
     if (!v) return true;
     if (!/^[0-9A-Za-z\u0370-\u03FF+\-*/^().,\s]+$/.test(v)) return false;
     const ids = v.match(/[A-Za-z\u0370-\u03FF]+/g) || [];

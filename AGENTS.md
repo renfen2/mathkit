@@ -396,6 +396,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File `
 - 前端新增 `hasExactSymbolicInput`，含 `sqrt/sin/cos/π/°` 的幂走符号服务以保留精确根号；
 - 动画矩阵单元格的分数也改为竖式（`fmtCellHtml`）。
 
+## 6.120 全角符号校验（V6.41）
+
+- `matrix/js/app.js` 新增 `normalizeCellText`，校验和本地读取前统一全角括号、Unicode 减号、全角运算符、`π`、`°`；
+- 修复 `cos（θ）`、`−sin(θ)` 被误判为非法（后端能算但前端标红）；
+- 输入框增加 `compositionend` / `blur` 重新校验，避免移动端输入法遗留红框。
+
 ## 7. 禁止事项
 
 - 不要删 `matrix/` 下的 `core/`、`js/data.js` 分层规则
