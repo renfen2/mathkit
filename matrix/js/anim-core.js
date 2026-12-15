@@ -21,6 +21,18 @@
     }
     return String(Number(v.toFixed(4)));
   };
+  const fmtCellHtml = (v) => {
+    if (Number.isInteger(v)) return String(v);
+    if (window.Exact && window.Exact.rationalize) {
+      const sign = v < 0 ? '−' : '';
+      const r = window.Exact.rationalize(Math.abs(v), 10000, 1e-9);
+      if (r && r.q !== 1 && window.Format && window.Format.fracHtml) {
+        return sign + window.Format.fracHtml(String(r.p), String(r.q));
+      }
+      if (r) return sign + String(r.p);
+    }
+    return String(Number(v.toFixed(4)));
+  };
   const fmtTerm = (v) => v < 0 ? `(${fmtVal(v)})` : fmtVal(v);
 
   /* ---------------- 状态 ---------------- */
@@ -98,7 +110,7 @@
       const c = document.createElement('div');
       c.className = 'anim-cell' + (opts.blank ? ' blank' : '');
       c.dataset.i = i; c.dataset.j = j;
-      c.textContent = opts.blank ? '' : fmtVal(v);
+      c.innerHTML = opts.blank ? '' : fmtCellHtml(v);
       el.appendChild(c);
     }));
     host.appendChild(el);
@@ -226,9 +238,9 @@
     data.forEach((row, i) => row.forEach((v, j) => {
       const c = cellOf(host, i, j);
       if (!c) return;
-      const nv = fmtVal(v);
-      if (c.textContent !== nv) {
-        c.textContent = nv;
+      const nv = fmtCellHtml(v);
+      if (c.innerHTML !== nv) {
+        c.innerHTML = nv;
         c.classList.add('hl');
         setTimeout(() => c.classList.remove('hl'), 320);
       }

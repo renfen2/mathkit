@@ -387,6 +387,15 @@ powershell -NoProfile -ExecutionPolicy Bypass -File `
 - 新增专属教程 `matrix-eigen`，进入该视图自动启动，设置里的「观看本页新手教程」可用；
 - 特征值计算依赖 PythonAnywhere 符号服务，已上传并验证；错误提示显示在特征值面板内（原结果卡片在 eigen 视图隐藏）。
 
+## 6.119 矩阵幂公式表（V6.40）
+
+- `server.py` 新增 `power-rules.json` 共享公式表（PythonAnywhere 服务器目录），内置 rotation-2x2 与 diagonal，缩放旋转规则在参数矩阵命中并验证后加入；
+- `pow` 支持 `lookupOnly:true`：数值矩阵先查表，命中返回公式结果，否则前端本地快速幂；
+- 含参数矩阵会走旋转/对角/缩放旋转识别，基础与归纳步骤用 SymPy 验证，通过后写入/更新共享表；数值矩阵不写表；
+- 公式表按结构规则去重；设备 B 下次计算读取最新表；
+- 前端新增 `hasExactSymbolicInput`，含 `sqrt/sin/cos/π/°` 的幂走符号服务以保留精确根号；
+- 动画矩阵单元格的分数也改为竖式（`fmtCellHtml`）。
+
 ## 7. 禁止事项
 
 - 不要删 `matrix/` 下的 `core/`、`js/data.js` 分层规则

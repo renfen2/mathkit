@@ -418,10 +418,15 @@
         ? { label: `${N('A')} × ${N('B')}`, matrix: M.mul(A, B) }
         : { label: `${N('B')} × ${N('A')}`, matrix: M.mul(B, A) };
     },
-    pow: () => {
-      const raw = window.prompt(`${N('A')} 的几次方？（整数，−99 ~ 99；0 得单位矩阵，负数先求逆）`, '2');
-      if (raw === null) return null;
-      const n = Number(raw.trim());
+    pow: (presetPower) => {
+      let n;
+      if (typeof presetPower === 'number') {
+        n = presetPower;
+      } else {
+        const raw = window.prompt(`${N('A')} 的几次方？（整数，−99 ~ 99；0 得单位矩阵，负数先求逆）`, '2');
+        if (raw === null) return null;
+        n = Number(raw.trim());
+      }
       if (!Number.isInteger(n)) throw new M.MatrixError('BAD_POWER', '指数必须是整数');
       const A = effectiveMatrix('A');
       return { label: `${N('A')}^${n}`, matrix: M.pow(A, n) };
@@ -484,6 +489,13 @@
 
   function hasSymbolicInput(op) {
     return opSlots(op).some(slot => rawCells(slot).some(row => row.some(cellHasParameter)));
+  }
+
+  function hasExactSymbolicInput() {
+    return rawCells('A').some(row => row.some((value) => {
+      const text = String(value || '');
+      return /\b(sin|cos|tan|asin|acos|atan|sqrt|ln|log|exp|pi)\b/.test(text) || /[°π]/.test(text);
+    }));
   }
 
   function symbolicLabel(op, power) {
@@ -560,6 +572,90 @@
     }
   }
 
+  function isPowerLookupCandidate(M) {
+    if (!Array.isArray(M) || !M.length || !Array.isArray(M[0])) return false;
+    const rows = M.length;
+    const cols = M[0].length;
+    if (rows !== cols) return false;
+
+    let diagonal = true;
+    for (let i = 0; i < rows; i++) {
+      for (let j = 0; j < cols; j++) {
+        if (i !== j && Math.abs(M[i][j]) > 1e-9) { diagonal = false; break; }
+      }
+      if (!diagonal) break;
+    }
+    if (diagonal) return true;
+
+    if (rows !== 2) return false;
+    const a = M[0][0];
+    const b = M[1][0];
+    return Math.abs(M[1][1] - a) < 1e-7 &&
+      Math.abs(M[0][1] + b) < 1e-7;
+  }
+
+  async function lookupPowerFormula(power) {
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 12000);
+      const response = await fetch(MATRIX_API_BASE + '/api/compute', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          tool: 'matrix',
+          operation: 'pow',
+          lookupOnly: true,
+          power,
+          A: rawCells('A'),
+          transformA: state.slots.A.transform || null,
+        }),
+        signal: controller.signal,
+      });
+      clearTimeout(timer);
+      const data = await response.json();
+      if (data && data.ok && data.found && data.matrix) return data.matrix;
+    } catch (e) { /* 网络不可用时退回本地快速幂 */ }
+    return null;
+  }
+
+  async function runNumericPower() {
+    const raw = window.prompt(`${N('A')} 的几次方？（整数，−99 ~ 99；0 得单位矩阵，负数先求逆）`, '2');
+    if (raw === null) return;
+    const n = Number(String(raw).trim());
+    if (!Number.isInteger(n)) { showError('指数必须是整数'); return; }
+    if (n < -99 || n > 99) { showError('幂指数必须在 −99 到 99 之间'); return; }
+
+    let M;
+    try {
+      M = effectiveMatrix('A');
+    } catch (e) {
+      showError(e && e.message ? e.message : '矩阵读取失败');
+      return;
+    }
+
+    if (isPowerLookupCandidate(M)) {
+      const formulaMatrix = await lookupPowerFormula(n);
+      if (formulaMatrix) {
+        showError('');
+        showResult(`${N('A')}^${n}`, { matrix: formulaMatrix });
+        rememberInputs();
+        return;
+      }
+    }
+
+    try {
+      const payload = OPS.pow(n);
+      if (!payload) return;
+      showError('');
+      showResult(payload.label, payload);
+      rememberInputs();
+      maybeAnimate('pow');
+    } catch (e) {
+      showError(e && e.message ? e.message : '运算失败');
+      $('#resultBody').innerHTML = '<div class="placeholder">—</div>';
+    }
+  }
+
   const OP_LABELS = {
     add: '加法', sub: '减法', mul: '乘法', pow: '幂运算',
     detA: '行列式', detB: '行列式', rankA: '秩', rankB: '秩',
@@ -569,6 +665,8 @@
   async function runOp(op) {
     clearQfPanel();
     if (hasSymbolicInput(op)) { await runSymbolicOp(op); return; }
+    if (op === 'pow' && hasExactSymbolicInput()) { await runSymbolicOp(op); return; }
+    if (op === 'pow') { await runNumericPower(); return; }
     try {
       const payload = OPS[op]();
       if (!payload) return;
