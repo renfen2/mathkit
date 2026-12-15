@@ -383,15 +383,19 @@
 
   /* ---------------- 结果 ---------------- */
 
+  function wrapExprHtml(html) {
+    return window.ExprViewer ? window.ExprViewer.wrapHtml(html) : html;
+  }
+
   function renderMatrix(data, host, cellClass) {
     host.innerHTML = '';
     const grid = document.createElement('div');
     grid.className = 'result-matrix';
-    grid.style.gridTemplateColumns = `repeat(${data[0].length}, auto)`;
+    grid.style.gridTemplateColumns = `repeat(${data[0].length}, minmax(64px, 280px))`;
     data.forEach(row => row.forEach(v => {
       const c = document.createElement('div');
       c.className = cellClass;
-      c.innerHTML = exactHtml(v);
+      c.innerHTML = wrapExprHtml(exactHtml(v));
       grid.appendChild(c);
     }));
     host.appendChild(grid);
@@ -410,9 +414,10 @@
     } else {
       const div = document.createElement('div');
       div.className = 'result-scalar';
-      div.innerHTML = exactHtml(payload.scalar);
+      div.innerHTML = wrapExprHtml(exactHtml(payload.scalar));
       body.appendChild(div);
     }
+    if (window.ExprViewer) window.ExprViewer.scan(body);
     $('#copyBtn').disabled = false;
     $('#saveBtn').disabled = !payload.matrix;
   }

@@ -22,13 +22,17 @@
     return esc(s);
   }
 
+  function wrapExpr(html) {
+    return root.ExprViewer ? root.ExprViewer.wrapHtml(html) : html;
+  }
+
   function matrixHtml(rows) {
     if (!Array.isArray(rows) || !rows.length) return '';
     const cols = rows[0].length;
-    let html = `<div class="eigen-matrix" style="grid-template-columns:repeat(${cols},auto)">`;
+    let html = `<div class="eigen-matrix" style="grid-template-columns:repeat(${cols},minmax(48px,220px))">`;
     rows.forEach((row) => {
       row.forEach((v) => {
-        html += `<div class="eigen-cell">${expr(v)}</div>`;
+        html += `<div class="eigen-cell">${wrapExpr(expr(v))}</div>`;
       });
     });
     return html + '</div>';
@@ -57,7 +61,8 @@
   function renderTrace(data) {
     const body = document.getElementById('eigenBody');
     if (!body) return;
-    body.innerHTML = `<div class="eigen-trace-result">迹 tr(A) = <b>${expr(data.scalar)}</b></div>`;
+    body.innerHTML = `<div class="eigen-trace-result">${wrapExpr(`迹 tr(A) = <b>${expr(data.scalar)}</b>`)}</div>`;
+    if (root.ExprViewer) root.ExprViewer.scan(body);
   }
 
   function renderAll(data) {
@@ -69,8 +74,8 @@
     let html = '';
     html += '<div class="eigen-section">';
     html += '<div class="eigen-section-title">特征方程</div>';
-    html += `<div class="eigen-equation">|${v}E − A| = <b>${expr(data.charPoly)}</b> = 0</div>`;
-    html += `<div class="eigen-sub">迹 tr(A) = <b>${expr(data.trace)}</b></div>`;
+    html += `<div class="eigen-equation">${wrapExpr(`|${v}E − A| = <b>${expr(data.charPoly)}</b> = 0`)}</div>`;
+    html += `<div class="eigen-sub">${wrapExpr(`迹 tr(A) = <b>${expr(data.trace)}</b>`)}</div>`;
     html += '</div>';
 
     html += '<div class="eigen-section">';
@@ -82,7 +87,7 @@
     list.forEach((item, index) => {
       const vectors = Array.isArray(item.vectors) ? item.vectors : [];
       html += '<div class="eigen-eig">';
-      html += `<div class="eigen-eig-head"><span class="eigen-eig-name">${v}<sub>${index + 1}</sub> = ${expr(item.value)}</span>`;
+      html += `<div class="eigen-eig-head"><span class="eigen-eig-name">${wrapExpr(`${v}<sub>${index + 1}</sub> = ${expr(item.value)}`)}</span>`;
       html += `<span class="eigen-muted">代数重数 ${esc(item.algebraic)}，几何重数 ${esc(item.geometric)}</span></div>`;
       if (vectors.length) {
         vectors.forEach((vec, j) => {
@@ -119,6 +124,7 @@
     html += '</div>';
 
     body.innerHTML = html;
+    if (root.ExprViewer) root.ExprViewer.scan(body);
   }
 
   async function run(mode) {

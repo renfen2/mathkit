@@ -39,6 +39,7 @@ const CORE = [
   'js/ui-history.js',
   'js/ui-quadform.js',
   'js/ui-eigen.js',
+  'js/expr-viewer.js',
 ];
 
 const ANIM = [
