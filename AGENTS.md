@@ -435,6 +435,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File `
 - `nav-history.js` 的层级识别改为 canonical path，同时兼容 `.html`、`/index.html` 和尾部斜杠；
 - 线上返回门户历史修复在 clean URL 下同样生效。
 
+## 6.126 分数横线自适应（V6.47）
+
+- `matrix/css/style.css` 的 `.frac` 改为 `align-items: stretch` 并居中文字；
+- 分数横线按分子/分母较宽者自动拉长，避免长分母（如 a·d − b·c）横线过短。
+
 ## 7. 禁止事项
 
 - 不要删 `matrix/` 下的 `core/`、`js/data.js` 分层规则

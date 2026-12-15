@@ -712,8 +712,9 @@ body[data-input="grid"] .oneline { display: none; }
 
 /* 数学排版：竖直分数 + 小下标 */
 .frac {
-  display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+  display: inline-flex; flex-direction: column; align-items: stretch; justify-content: center;
   vertical-align: middle; line-height: 1.12; font-size: .92em; margin: 0 2px;
+  text-align: center;
 }
 .frac-top { border-bottom: 1px solid currentColor; padding: 0 3px; }
 .frac-bottom { padding: 0 3px; }
