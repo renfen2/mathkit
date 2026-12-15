@@ -416,6 +416,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File `
 - 特征值矩阵默认宽度：桌面 300px、手机 240px；
 - 使用 CSS 变量 `--expr-cell-max` / `--eigen-cell-max`，短表达式可完整显示，超宽才出现滑动条和按钮。
 
+## 6.123 手机端顶栏（V6.44）
+
+- 移除 720px 以下隐藏 `.back-button .back-label` 的规则，手机端显示“矩阵工具 / 返回门户”完整文字；
+- `.tools` 在手机端宽度 100% 并自动换行，避免顶栏控件互相挤压。
+
 ## 7. 禁止事项
 
 - 不要删 `matrix/` 下的 `core/`、`js/data.js` 分层规则

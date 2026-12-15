@@ -827,7 +827,10 @@ body.in-app #updateHint { display: none; }
 .back-button:hover { border-color: var(--accent); color: var(--accent); }
 .back-icon { font-size: 14px; line-height: 1; }
 @media (max-width: 720px) {
-  .back-button .back-label { display: none; }
+  .topbar { align-items: flex-start; }
+  .tools { width: 100%; flex-wrap: wrap; gap: 8px; }
+  .back-button { height: 32px; padding: 0 9px; }
+  .back-button .back-label { display: inline; }
 }
 
 
