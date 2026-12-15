@@ -371,6 +371,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File `
 - 含参数矩阵的 RREF 走 `/api/compute` 的 `rrefA/rrefB`，后端已上传并 Reload；
 - 矩阵逻辑测试新增 2 项（总数 96 → 98）。
 
+## 6.117 版本更新日志（V6.38）
+
+- 门户顶栏版本标签旁新增「更新日志」按钮，点击打开版本记录弹窗；
+- 数据在 `js/data/changelog.js`（45 个版本：V6.38–V6.0、V5.6–V5.0、V4.4），界面在 `js/ui/changelog.js`，样式在 `css/changelog.css`；
+- 弹窗支持滚动、关闭按钮、点击遮罩和 Esc 关闭；移动端 390×844 验证无横向溢出；
+- 后续发版时把新记录插到 `versions` 数组最前面，并同步页面版本号。
+
 ## 7. 禁止事项
 
 - 不要删 `matrix/` 下的 `core/`、`js/data.js` 分层规则

@@ -31,6 +31,7 @@
   <link rel="stylesheet" href="css/analysis-demos.css">
   <link rel="stylesheet" href="css/portal-demos.css">
   <link rel="stylesheet" href="css/onboarding.css">
+  <link rel="stylesheet" href="css/changelog.css">
 </head>
 <body class="portal-page" data-tour-page="portal">
   <header class="topbar">
@@ -45,8 +46,9 @@
         </span>
       </a>
       <div class="topbar-actions">
-        <span id="appVer" hidden>V6.37</span>
-        <span class="version-chip">V6.37</span>
+        <span id="appVer" hidden>V6.38</span>
+        <span class="version-chip">V6.38</span>
+        <button id="changelogBtn" class="changelog-btn" type="button" title="查看版本更新日志" aria-haspopup="dialog">更新日志</button>
         <button id="fbBtn" data-tour="feedback" class="portal-tool" type="button" title="反馈" aria-label="反馈">✉</button>
         <button id="settingsBtn" data-tour="settings" class="portal-tool" type="button" title="设置" aria-label="设置">⚙</button>
         <button id="theme-toggle" data-tour="theme" class="theme-toggle" type="button" aria-label="切换到亮色主题">
@@ -60,7 +62,7 @@
   <main class="page">
     <section class="portal-hero" aria-labelledby="portal-title">
       <div class="hero-copy">
-        <p class="hero-eyebrow">MATHKIT · V6.37</p>
+        <p class="hero-eyebrow">MATHKIT · V6.38</p>
         <h1 id="portal-title">数学工具箱</h1>
         <p class="hero-subtitle">
           把线性方程组、矩阵计算、集合与导数、符号计算（极限 / 积分 / 级数）和动态演示集中到一个入口。精确计算，步骤可查，界面保持统一。
@@ -284,7 +286,7 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <p>V6.37 · 门户 · 纯前端 · 无构建工具</p>
+      <p>V6.38 · 门户 · 纯前端 · 无构建工具</p>
       <p>
         <a href="linear/equation.html">线性方程组</a>
         <span aria-hidden="true">·</span>
@@ -350,6 +352,8 @@
   <script defer src="js/ui/portal-demos.js"></script>
   <script defer src="js/ui/portal-tabs.js"></script>
   <script defer src="js/ui/limit-picker.js"></script>
+  <script defer src="js/data/changelog.js"></script>
+  <script defer src="js/ui/changelog.js"></script>
   <script defer src="js/portal.js"></script>
 </body>
 </html>
