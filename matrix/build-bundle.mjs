@@ -38,6 +38,7 @@ const CORE = [
   'js/update-ui.js',
   'js/ui-history.js',
   'js/ui-quadform.js',
+  'js/ui-eigen.js',
 ];
 
 const ANIM = [

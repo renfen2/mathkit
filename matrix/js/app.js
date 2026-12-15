@@ -989,6 +989,13 @@
       btn.addEventListener('click', () => qfRun(btn.dataset.qf));
     });
 
+    /* 特征值 / 特征向量 / 对角化 */
+    $$('[data-eigen]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (window.EigenUI) window.EigenUI.run(btn.dataset.eigen);
+      });
+    });
+
     /* 乘法顺序 */
     $$('input[name="mulOrder"]').forEach((r) => {
       r.addEventListener('change', () => setMulOrder(r.value));
@@ -1116,6 +1123,9 @@
     /* 二次型面板：注入它需要的界面依赖 */
     if (window.QuadFormUI) {
       window.QuadFormUI.init({ $, toast, showError, clearResult, readMatrix, state });
+    }
+    if (window.EigenUI) {
+      window.EigenUI.init({ $, toast, showError, state });
     }
 
     bindEvents();

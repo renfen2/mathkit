@@ -17,7 +17,8 @@
 <script>
   (function () {
     var view = new URLSearchParams(location.search).get('view');
-    document.body.classList.add(view === 'quadform' ? 'view-quadform' : 'view-ops');
+    document.body.classList.add(view === 'quadform' ? 'view-quadform' : (view === 'eigen' ? 'view-eigen' : 'view-ops'));
+    if (view === 'eigen') document.body.dataset.tourPage = 'matrix-eigen';
   })();
 </script>
 
@@ -145,6 +146,21 @@
     </div>
     <div class="qf-body" id="qfBody">
       <div class="placeholder">选一种方法：输出变换矩阵 C、标准型 D、惯性指数，并可验算 CᵀAC</div>
+    </div>
+  </section>
+
+  <!-- ===== 特征值 ===== -->
+  <section class="card eigen-card">
+    <div class="eigen-head">
+      <strong class="eigen-title">特征值、特征向量与对角化</strong>
+      <span class="muted small">用当前 A 方阵</span>
+      <div class="eigen-actions">
+        <button class="btn primary" data-eigen="run">计算特征值与对角化</button>
+        <button class="btn" data-eigen="trace">迹 tr(A)</button>
+      </div>
+    </div>
+    <div class="eigen-body" id="eigenBody">
+      <div class="placeholder">输入方阵 A，点击「计算特征值与对角化」查看特征方程、特征值、特征向量和 P⁻¹AP = D</div>
     </div>
   </section>
 

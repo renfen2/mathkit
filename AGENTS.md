@@ -378,6 +378,15 @@ powershell -NoProfile -ExecutionPolicy Bypass -File `
 - 弹窗支持滚动、关闭按钮、点击遮罩和 Esc 关闭；移动端 390×844 验证无横向溢出；
 - 后续发版时把新记录插到 `versions` 数组最前面，并同步页面版本号。
 
+## 6.118 特征值、特征向量与对角化（V6.39）
+
+- 矩阵工具页新增第三个栏目「特征值与对角化」，链接 `app.html?view=eigen`；
+- 视图通过 body class `view-eigen` 控制：只显示 A、特征值面板与历史；B、运算、结果、二次型隐藏；
+- 后端 `/api/compute` 新增 `eigen`（特征方程、特征值及代数/几何重数、基础解系、P/D/P⁻¹、可对角化判断）与 `traceA`；
+- 特征向量通解使用 k₁、k₂…；特征方程与结果复用 `Format.exprHtml`（竖式分数、上标、因式分解/三角化简）；
+- 新增专属教程 `matrix-eigen`，进入该视图自动启动，设置里的「观看本页新手教程」可用；
+- 特征值计算依赖 PythonAnywhere 符号服务，已上传并验证；错误提示显示在特征值面板内（原结果卡片在 eigen 视图隐藏）。
+
 ## 7. 禁止事项
 
 - 不要删 `matrix/` 下的 `core/`、`js/data.js` 分层规则

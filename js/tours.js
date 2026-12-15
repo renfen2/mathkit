@@ -95,6 +95,18 @@
       { sel: '#themeBtn', title: '切换主题', body: '和门户共用同一套主题设置。', placement: 'bottom' },
     ],
 
+    'matrix-eigen': [
+      { welcome: true, title: '特征值、特征向量与对角化', body: '用当前方阵 A 计算特征方程、特征值、特征向量，并判断能否对角化；所有结果由符号引擎化简。' },
+      { sel: '.slot[data-slot="A"]', title: '输入 A 方阵', body: '先把行数和列数设为相同，再输入数字、分数或参数（含 α、β、θ 等希腊字母）。只有方阵才有特征值。', placement: 'bottom' },
+      { sel: '.slot[data-slot="A"] .slot-actions', title: '转置 / 求逆', body: '如果先点了 ᵀ 或 ⁻¹，特征值模块会对变换后的 A 进行计算。', placement: 'bottom' },
+      { sel: '.eigen-card', title: '特征值模块', body: '「计算特征值与对角化」会输出特征方程、特征值（代数/几何重数）、特征向量基础解系，以及 P⁻¹AP = D。', placement: 'top' },
+      { sel: '[data-eigen="run"]', title: '计算特征值与对角化', body: '特征方程会先因式分解、化简再给出；特征向量通解用 k₁、k₂… 表示；可对角化时给出 P、D、P⁻¹。', placement: 'bottom' },
+      { sel: '[data-eigen="trace"]', title: '迹', body: '单独计算 tr(A)，结果也会出现在特征值结果里。', placement: 'bottom' },
+      { sel: '#eigenBody', title: '结果区', body: '特征方程用竖式分数和上标显示；如果矩阵不可对角化，会说明特征向量不足。', placement: 'top' },
+      { sel: '#historyList', title: '历史矩阵', body: '算过的 A 可以存进历史，点「→ A」重新载入。', placement: 'top' },
+      { sel: '#themeBtn', title: '切换主题', body: '和门户共用同一套主题设置。', placement: 'bottom' },
+    ],
+
     set: [
       { welcome: true, title: '有限集合运算', body: '输入两个集合，一次算出交并差、关系、幂集、笛卡尔积和 Venn 图。' },
       { sel: '#set-a', title: '集合 A', body: '元素用空格分隔，例如 1 2 3；也可以写 {1,2} 形式。', placement: 'bottom' },

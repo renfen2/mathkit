@@ -832,10 +832,68 @@ body.in-app #updateHint { display: none; }
 
 
 /* ---------- 矩阵工具拆分视图 ---------- */
-body.view-ops .qf-card { display: none; }
+body.view-ops .qf-card,
+body.view-ops .eigen-card { display: none; }
+body.view-quadform .eigen-card { display: none; }
 body.view-quadform .slot[data-slot="B"],
 body.view-quadform .ops-card,
 body.view-quadform .result-card,
 body.view-quadform .h-load-b { display: none; }
+body.view-eigen .slot[data-slot="B"],
+body.view-eigen .ops-card,
+body.view-eigen .result-card,
+body.view-eigen .qf-card,
+body.view-eigen .h-load-b { display: none; }
+
+/* ---------- 特征值 / 特征向量 / 对角化 ---------- */
+.eigen-head {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.eigen-title { font-size: 15px; color: var(--accent); }
+.eigen-actions { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+.eigen-body { display: flex; flex-direction: column; gap: 12px; }
+.eigen-section {
+  display: flex; flex-direction: column; gap: 8px;
+  padding-top: 12px; border-top: 1px solid var(--cell-line);
+}
+.eigen-section:first-child { padding-top: 0; border-top: 0; }
+.eigen-section-title { font-size: 12px; color: var(--muted); }
+.eigen-equation {
+  padding: 10px 12px; border: 1px solid var(--cell-line);
+  border-radius: 10px; background: var(--cell); color: var(--text);
+  font-size: 16px; line-height: 1.9; overflow-x: auto;
+}
+.eigen-sub { font-size: 12.5px; color: var(--muted); }
+.eigen-sub b { color: var(--text); }
+.eigen-eig {
+  display: flex; flex-direction: column; gap: 7px;
+  padding: 10px 12px; border: 1px solid var(--cell-line);
+  border-radius: 10px; background: var(--panel);
+}
+.eigen-eig-head { display: flex; gap: 8px 14px; align-items: baseline; flex-wrap: wrap; }
+.eigen-eig-name { font-size: 15px; color: var(--text); }
+.eigen-muted { font-size: 11.5px; color: var(--muted); }
+.eigen-vector-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.eigen-vector-label { color: var(--muted); font-size: 13px; }
+.eigen-general { font-size: 12.5px; color: var(--muted); }
+.eigen-matrix { display: inline-grid; gap: 4px; }
+.eigen-cell {
+  min-width: 38px; min-height: 34px; padding: 3px 8px;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--cell-line); border-radius: 7px;
+  background: var(--cell); color: var(--text); font-size: 13px;
+}
+.eigen-matrix-row {
+  display: flex; gap: 18px; flex-wrap: wrap; align-items: flex-start;
+}
+.eigen-matrix-item { display: flex; flex-direction: column; gap: 5px; }
+.eigen-matrix-caption { font-size: 12px; color: var(--muted); }
+.eigen-matrix-caption span { color: var(--muted); font-size: 11px; }
+.eigen-ok { color: var(--ok); font-size: 14px; font-weight: 600; }
+.eigen-bad { color: var(--danger); font-size: 14px; font-weight: 600; }
+.eigen-note { color: var(--muted); font-size: 12px; line-height: 1.7; }
+.eigen-trace-result { font-size: 18px; color: var(--text); padding: 8px 0; }
+.eigen-trace-result b { color: var(--ok); }
 
 

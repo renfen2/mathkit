@@ -35,7 +35,7 @@
   }
   .tool-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 16px;
   }
   .tool-card {
@@ -109,6 +109,13 @@
       <span class="icon" aria-hidden="true">∑</span>
       <h2>二次型简化</h2>
       <p>用当前 A 矩阵（必须对称），输出变换矩阵 C、标准型 D、惯性指数，并可验算 CᵀAC。</p>
+      <span class="more">打开工具 →</span>
+    </a>
+
+    <a class="tool-card" href="app.html?view=eigen">
+      <span class="icon" aria-hidden="true">λ</span>
+      <h2>特征值与对角化</h2>
+      <p>求特征方程、特征值、特征向量（基础解系用 k₁、k₂…）并判断、求出 P⁻¹AP = D；支持参数与化简。</p>
       <span class="more">打开工具 →</span>
     </a>
   </div>
