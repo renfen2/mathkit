@@ -6,6 +6,7 @@
     deriveParametric,
     derivePolar,
     deriveImplicit,
+    formatHtml,
     parse,
     evaluate,
     parsePoint,
@@ -141,6 +142,8 @@
     assertEqual(result.dxText, '2*t');
     assertEqual(result.dyText, '3*t^2');
     assertEqual(result.derivativeText, '3*t/2');
+    assert(formatHtml(parse('3*t/2')).includes('mi-frac'), '答案应使用竖式分数');
+    assert(formatHtml(parse('t^2')).includes('mi-sup'), '答案应使用上标');
 
     const line = deriveParametric('t', 't^2');
     assertEqual(line.derivativeText, '2*t');
@@ -160,11 +163,12 @@
     assertEqual(circle.fText, 'x^2 + y^2 - 1');
     assertEqual(circle.fxText, '2*x');
     assertEqual(circle.fyText, '2*y');
+    assertEqual(circle.stepText, '2*x + 2*y*dy/dx');
     assertEqual(circle.derivativeText, '-x/y');
 
     const equation = deriveImplicit('x^2 + y^2 = 1');
     assertEqual(equation.derivativeText, '-x/y');
-    assertThrows(() => deriveImplicit('x^2 - 1'), 'F_y 恒为 0');
+    assertThrows(() => deriveImplicit('x^2 - 1'), '无法解出隐函数导数');
   });
 
   test('导数：语法错误', () => {

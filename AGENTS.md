@@ -501,6 +501,14 @@ powershell -NoProfile -ExecutionPolicy Bypass -File `
 - 导数核心测试增加 3 项（93 → 96）；
 - 页面回归脚本：`_check/regression/test-derivative-modes.cjs`。
 
+## 6.135 导数结果数学排版与隐函数过程（V6.56）
+
+- `derivative-core.js` 新增 `formatHtml(ast)`，用 `.mi-frac`/ `.mi-sup` 显示竖式分数和上标，乘号显示为 `·`；
+- 导数页普通结果和四种模式的结果卡片都改为数学排版；
+- 隐函数结果不再展示 `F_x`、`F_y` 卡片，改为先显示“两边对 x 求导”得到的含 `dy/dx` 的方程，再显示解出的 `dy/dx`；
+- `deriveImplicit` 返回 `step`/`stepText`，内部仍用 F_x/F_y 辅助计算，但 UI 不展示偏导符号；
+- 页面回归脚本：`_check/regression/test-derivative-modes.cjs`（截图会显示竖式和上标）。
+
 ## 7. 禁止事项
 
 - 不要删 `matrix/` 下的 `core/`、`js/data.js` 分层规则

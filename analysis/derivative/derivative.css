@@ -222,6 +222,20 @@
   overflow-wrap: anywhere;
 }
 
+.derivative-expression .mi-frac {
+  font-size: .9em;
+  margin: 0 4px;
+  vertical-align: middle;
+}
+
+.derivative-expression .mi-num {
+  border-bottom-width: 1.5px;
+}
+
+.derivative-expression .mi-sup {
+  margin: 0 1px;
+}
+
 .derivative-expression.is-derivative {
   color: var(--accent);
 }

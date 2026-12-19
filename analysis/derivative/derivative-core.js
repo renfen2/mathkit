@@ -67,6 +67,10 @@
     return { type: 'var', name: name || 'x' };
   }
 
+  function dydx() {
+    return { type: 'dydx' };
+  }
+
   function neg(child) {
     return { type: 'neg', child };
   }
@@ -322,6 +326,7 @@
       case 'const':
       case 'var':
       case 'param': return a.name === b.name;
+      case 'dydx': return true;
       case 'neg': return nodesEqual(a.child, b.child);
       case 'fn': return a.name === b.name && nodesEqual(a.arg, b.arg);
       case 'pow': return nodesEqual(a.base, b.base) && nodesEqual(a.exponent, b.exponent);
@@ -550,6 +555,7 @@
       case 'const':
       case 'var':
       case 'param':
+      case 'dydx':
         return node;
 
       case 'neg': {
@@ -987,6 +993,11 @@
         precedence = 5;
         break;
 
+      case 'dydx':
+        text = 'dy/dx';
+        precedence = 5;
+        break;
+
       case 'var':
         text = node.name || 'x';
         precedence = 5;
@@ -1032,6 +1043,82 @@
     }
 
     return precedence < parentPrecedence ? `(${text})` : text;
+  }
+
+  function fractionHtml(numerator, denominator) {
+    return '<span class="mi-frac">'
+      + '<span class="mi-num">' + numerator + '</span>'
+      + '<span class="mi-den">' + denominator + '</span>'
+      + '</span>';
+  }
+
+  function formatHtml(node, parentPrecedence = 0) {
+    let html;
+    let precedence;
+
+    switch (node.type) {
+      case 'num':
+        html = formatNumber(node.value);
+        precedence = 5;
+        break;
+
+      case 'const':
+      case 'param':
+      case 'var':
+        html = node.name || 'x';
+        precedence = 5;
+        break;
+
+      case 'fn':
+        html = `${node.name}(${formatHtml(node.arg, 0)})`;
+        precedence = 5;
+        break;
+
+      case 'dydx':
+        html = fractionHtml('dy', 'dx');
+        precedence = 5;
+        break;
+
+      case 'neg':
+        html = `-${formatHtml(node.child, 2)}`;
+        precedence = 3;
+        break;
+
+      case 'add':
+        html = `${formatHtml(node.left, 1)} + ${formatHtml(node.right, 1)}`;
+        precedence = 1;
+        break;
+
+      case 'sub':
+        html = `${formatHtml(node.left, 1)} - ${formatHtml(node.right, 2)}`;
+        precedence = 1;
+        break;
+
+      case 'mul':
+        html = `${formatHtml(node.left, 2)}\u00b7${formatHtml(node.right, 2)}`;
+        precedence = 2;
+        break;
+
+      case 'div':
+        html = fractionHtml(formatHtml(node.left, 0), formatHtml(node.right, 0));
+        precedence = 2;
+        break;
+
+      case 'pow': {
+        let base = formatHtml(node.base, 4);
+        if (node.base.type === 'pow') base = `(${formatHtml(node.base, 0)})`;
+        const exponent = formatHtml(node.exponent, 4);
+        html = '<span class="mi-sup"><span class="mi-base">' + base
+          + '</span><span class="mi-exp">' + exponent + '</span></span>';
+        precedence = 4;
+        break;
+      }
+
+      default:
+        throw new DerivativeError('内部错误：无法格式化表达式。');
+    }
+
+    return precedence < parentPrecedence ? `(${html})` : html;
   }
 
   function stripAssignment(input, namePattern) {
@@ -1134,18 +1221,21 @@
     const fx = simplify(deriveRaw(fAst, 'x'));
     const fy = simplify(deriveRaw(fAst, 'y'));
     if (isNumber(fy, 0)) {
-      throw new DerivativeError('F_y 恒为 0，无法用隐函数求导公式。');
+      throw new DerivativeError('对 x 求导后不出现 dy/dx，无法解出隐函数导数。');
     }
     const derivative = simplify(simplify(neg(binary('div', fx, fy))));
+    const step = simplify(binary('add', fx, binary('mul', fy, dydx())));
     return {
       mode: 'implicit',
       fAst,
       fx,
       fy,
+      step,
       derivative,
       fText: render(fAst),
       fxText: render(fx),
       fyText: render(fy),
+      stepText: render(step),
       derivativeText: render(derivative),
     };
   }
@@ -1160,6 +1250,7 @@
     parse,
     differentiate: (ast, variableName) => simplify(deriveRaw(ast, variableName)),
     format: (ast) => render(ast),
+    formatHtml,
     evaluate,
     parsePoint,
     tangent,

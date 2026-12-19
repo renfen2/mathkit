@@ -10,6 +10,7 @@
     deriveParametric,
     derivePolar,
     deriveImplicit,
+    formatHtml,
     tangent,
     parsePoint,
     formatDisplay,
@@ -511,7 +512,7 @@
       const notes = {
         parametric: "分别输入 x(t) 与 y(t)，按 dy/dx = y'(t)/x'(t) 计算。",
         polar: '输入 r(θ)，变量可写 θ 或 theta；按 dy/dx = (r\'(θ)sinθ + r(θ)cosθ)/(r\'(θ)cosθ − r(θ)sinθ) 计算。',
-        implicit: '输入 F(x,y) 或方程，例如 x^2 + y^2 - 1 或 x^2 + y^2 = 1；按 dy/dx = -F_x/F_y 计算。',
+        implicit: '输入 F(x,y) 或方程，例如 x^2 + y^2 - 1 或 x^2 + y^2 = 1；先对两边关于 x 求导得到含 dy/dx 的方程，再解出 dy/dx。',
       };
       this.elements.modeNote.hidden = mode === 'normal';
       this.elements.modeNote.textContent = notes[mode] || '';
@@ -619,8 +620,8 @@
       this.view = { cx: 0, cy: 0, span: 20, manual: false };
       this.elements.panel.dataset.status = 'parsed';
 
-      this.elements.functionDisplay.textContent = this.result.inputText;
-      this.elements.derivativeDisplay.textContent = this.result.derivativeText;
+      this.elements.functionDisplay.innerHTML = formatHtml(this.result.ast);
+      this.elements.derivativeDisplay.innerHTML = formatHtml(this.result.derivative);
       if (window.SpecialFunctions) {
         window.SpecialFunctions.attachText(
           this.elements.resultGrid,
@@ -666,7 +667,7 @@
 
     runImplicit() {
       const result = deriveImplicit(this.elements.implicitFInput.value);
-      this.startModeResult(result, '已按隐函数 F(x,y) = 0 求导。');
+      this.startModeResult(result, '已对等式两边关于 x 求导，并解出 dy/dx。');
     }
 
     renderModeResult() {
@@ -676,44 +677,47 @@
       let cards = [];
       if (result.mode === 'parametric') {
         cards = [
-          ['x(t) =', result.xText],
-          ['y(t) =', result.yText],
-          ['dx/dt =', result.dxText],
-          ['dy/dt =', result.dyText],
-          ['dy/dx =', result.derivativeText],
+          { label: 'x(t) =', html: formatHtml(result.xAst), text: result.xText },
+          { label: 'y(t) =', html: formatHtml(result.yAst), text: result.yText },
+          { label: 'dx/dt =', html: formatHtml(result.dx), text: result.dxText },
+          { label: 'dy/dt =', html: formatHtml(result.dy), text: result.dyText },
+          { label: 'dy/dx =', html: formatHtml(result.derivative), text: result.derivativeText },
         ];
       } else if (result.mode === 'polar') {
         cards = [
-          ['r(θ) =', result.rText],
-          ["r'(θ) =", result.rPrimeText],
-          ['dy/dx =', result.derivativeText],
+          { label: 'r(θ) =', html: formatHtml(result.rAst), text: result.rText },
+          { label: "r'(θ) =", html: formatHtml(result.rPrime), text: result.rPrimeText },
+          { label: 'dy/dx =', html: formatHtml(result.derivative), text: result.derivativeText },
         ];
       } else if (result.mode === 'implicit') {
         cards = [
-          ['F(x,y) =', result.fText],
-          ['F_x =', result.fxText],
-          ['F_y =', result.fyText],
-          ['dy/dx =', result.derivativeText],
+          { label: 'F(x,y) =', html: formatHtml(result.fAst), text: result.fText },
+          {
+            label: '两边对 x 求导',
+            html: `${formatHtml(result.step)} = 0`,
+            text: `${result.stepText} = 0`,
+          },
+          { label: 'dy/dx =', html: formatHtml(result.derivative), text: result.derivativeText },
         ];
       }
 
       const grid = this.elements.modeResultGrid;
       grid.innerHTML = '';
-      cards.forEach(([label, value]) => {
+      cards.forEach((cardData) => {
         const card = document.createElement('article');
         card.className = 'derivative-result-card';
         const labelEl = document.createElement('div');
         labelEl.className = 'derivative-result-label';
-        labelEl.textContent = label;
+        labelEl.textContent = cardData.label;
         const valueEl = document.createElement('div');
-        valueEl.className = 'derivative-expression' + (label === 'dy/dx =' ? ' is-derivative' : '');
-        valueEl.textContent = value;
+        valueEl.className = 'derivative-expression' + (cardData.label === 'dy/dx =' ? ' is-derivative' : '');
+        valueEl.innerHTML = cardData.html;
         card.appendChild(labelEl);
         card.appendChild(valueEl);
         grid.appendChild(card);
       });
       if (window.SpecialFunctions) {
-        window.SpecialFunctions.attachText(grid, cards.map((item) => item[1]).join(' '));
+        window.SpecialFunctions.attachText(grid, cards.map((item) => item.text).join(' '));
       }
     }
 
