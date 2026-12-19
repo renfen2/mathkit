@@ -1060,17 +1060,21 @@
 
   /* ---------------- 粘贴 ---------------- */
 
-  async function pasteInto(slot) {
+  async function readClipboardText() {
     let text = '';
     try {
       if (navigator.clipboard && navigator.clipboard.readText) {
         const c = await navigator.clipboard.readText();
         if (c && c.trim()) text = c;
       }
-    } catch (e) { /* 没有权限，往下走 */ }
+    } catch (e) { /* 没有权限，使用内部兜底 */ }
 
-    /* 系统剪贴板读不到时，用「复制结果」留下的内部内容 */
     if (!text && state.clipText) text = state.clipText;
+    return text;
+  }
+
+  async function pasteInto(slot) {
+    let text = await readClipboardText();
 
     if (!text || !text.trim()) {
       text = window.prompt('把 Excel 里的数字复制过来粘贴（一行一个矩阵行，用 Tab 或空格分隔）', '');
@@ -1099,6 +1103,39 @@
     persistSlots();
     updateDimHint();
     toast(`已粘贴 ${rows}×${cols}`);
+  }
+
+  async function pasteOneLine(slot) {
+    const text = await readClipboardText();
+    if (!text || !text.trim()) {
+      toast('剪切板为空，无法粘贴');
+      return;
+    }
+
+    const s = state.slots[slot];
+    const need = s.rows * s.cols;
+    const normalized = text.replace(/\r/g, '');
+    const allParts = normalized.split(/[\s,，;；]+/).filter(Boolean);
+    let parts = allParts.length === need ? allParts : null;
+
+    /* 剪贴板里有多行时，尝试把第一行当作一行输入 */
+    if (!parts) {
+      const firstLine = normalized.split('\n').map(l => l.trim()).find(Boolean) || '';
+      const firstParts = firstLine.split(/[\s,，;；]+/).filter(Boolean);
+      if (firstParts.length === need) parts = firstParts;
+    }
+
+    if (!parts) {
+      toast(`需要 ${need} 个数据（${s.rows}×${s.cols}），剪切板有 ${allParts.length} 个`);
+      return;
+    }
+
+    const inp = $(`.oneline[data-oneline="${slot}"]`);
+    if (!inp) return;
+    inp.value = parts.join(' ');
+    inp.focus();
+    inp.select();
+    toast('已粘贴到一行输入');
   }
 
   /* ---------------- 事件绑定 ---------------- */
@@ -1224,6 +1261,12 @@
         if (!inp) return;
         applyOneLine(slot, inp.value);
         inp.select();
+      });
+    });
+
+    $$('.oneline-paste').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        pasteOneLine(btn.dataset.onelinePaste);
       });
     });
 

@@ -453,6 +453,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File `
 - 点击按钮调用 `applyOneLine`，原有 Enter 键载入保留；
 - 网格模式下整行隐藏；手机端输入框和按钮高度 30px。
 
+## 6.129 一行输入粘贴（V6.50）
+
+- 一行输入的“载入”右侧新增“粘贴”按钮；
+- 读取剪贴板后按当前 rows×cols 校验数量，整段不匹配时尝试第一行；
+- 只填入输入框，不自动载入；剪贴板读不到时沿用内部 `state.clipText`。
+
 ## 7. 禁止事项
 
 - 不要删 `matrix/` 下的 `core/`、`js/data.js` 分层规则
