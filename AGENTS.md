@@ -485,6 +485,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File `
 - 矩阵单元格固定 66×48（手机 54×44）并保持滚动，避免输入时改变尺寸导致网格重排；
 - 性能测试路径：`_check/regression/test-matrix-performance.cjs`。
 
+## 6.133 粘贴自动排版与复制结构（V6.54）
+
+- `math-input.js` 的 `paste` 处理器会对粘贴文本运行同一套表达式解析器，粘贴 `x^2`、`1/2`、`x**3` 等会直接生成上标/分数；
+- `copy` / `cut` 处理器把选中的结构序列化为普通表达式文本写入剪贴板，跨输入框粘贴后仍会自动排版；
+- 粘贴后会留一个零宽定位点；`_takeOperand` 会越过零宽定位点继续识别前面的文本/分数/上标，保证粘贴后马上输入 `^` 或 `**` 仍正确；
+- 回归脚本：`_check/regression/test-math-input-paste.cjs`。
+
 ## 7. 禁止事项
 
 - 不要删 `matrix/` 下的 `core/`、`js/data.js` 分层规则

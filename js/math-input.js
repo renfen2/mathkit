@@ -291,6 +291,8 @@
       this._lastRange = null;
       this._onBeforeInput = this._onBeforeInput.bind(this);
       this._onPaste = this._onPaste.bind(this);
+      this._onCopy = this._onCopy.bind(this);
+      this._onCut = this._onCut.bind(this);
       this._onContextMenu = this._onContextMenu.bind(this);
       this._onBlur = this._onBlur.bind(this);
     }
@@ -305,6 +307,8 @@
       if (!this.hasAttribute('tabindex')) this.tabIndex = 0;
       this.addEventListener('beforeinput', this._onBeforeInput);
       this.addEventListener('paste', this._onPaste);
+      this.addEventListener('copy', this._onCopy);
+      this.addEventListener('cut', this._onCut);
       this.addEventListener('contextmenu', this._onContextMenu);
       this.addEventListener('blur', this._onBlur);
 
@@ -435,12 +439,29 @@
         }
 
         if (before.replace(/[\u200b\s]/g, '') === '') {
-          const previous = node.previousSibling;
-          if (isMathNode(previous)) {
-            const previousRange = document.createRange();
-            previousRange.selectNode(previous);
-            const fragment = previousRange.extractContents();
-            return { fragment, range: previousRange };
+          let previous = node.previousSibling;
+          while (previous) {
+            if (previous.nodeType === Node.TEXT_NODE) {
+              const previousText = previous.data;
+              const previousMatch = previousText.match(OPERAND_RE);
+              if (previousMatch) {
+                const start = previousText.length - previousMatch[0].length;
+                const previousRange = document.createRange();
+                previousRange.setStart(previous, start);
+                previousRange.setEnd(previous, previousText.length);
+                const fragment = previousRange.extractContents();
+                return { fragment, range: previousRange };
+              }
+              if (previousText.replace(/[\u200b\s]/g, '') !== '') break;
+            } else if (isMathNode(previous)) {
+              const previousRange = document.createRange();
+              previousRange.selectNode(previous);
+              const fragment = previousRange.extractContents();
+              return { fragment, range: previousRange };
+            } else {
+              break;
+            }
+            previous = previous.previousSibling;
           }
         }
         return { fragment: document.createDocumentFragment(), range };
@@ -635,16 +656,50 @@
 
     _onPaste(event) {
       event.preventDefault();
-      const text = (event.clipboardData || root.clipboardData).getData('text/plain');
+      const clipboard = event.clipboardData || root.clipboardData;
+      const text = clipboard ? clipboard.getData('text/plain') : '';
       if (!text) return;
       const range = this._caretRange();
       range.deleteContents();
-      const node = document.createTextNode(text);
-      range.insertNode(node);
+      const fragment = document.createDocumentFragment();
+      let structured = false;
+      if (text.includes('/') || text.includes('^') || text.includes('**')) {
+        const ast = parseMathExpression(text);
+        if (ast) {
+          fragment.appendChild(renderMathExpression(ast));
+          structured = true;
+        }
+      }
+      if (!structured) fragment.appendChild(document.createTextNode(text));
+      const marker = document.createTextNode(ZWSP);
+      fragment.appendChild(marker);
+      range.insertNode(fragment);
       const caret = document.createRange();
-      caret.setStart(node, node.data.length);
+      caret.setStart(marker, 1);
       caret.collapse(true);
       this._setSelectionRange(caret);
+      this.focus();
+      this._notifyInput();
+    }
+
+    _onCopy(event) {
+      const range = this._currentRange();
+      if (!range || range.collapsed) return;
+      const text = serializeChildren(range.cloneContents());
+      if (!text) return;
+      event.preventDefault();
+      if (event.clipboardData) event.clipboardData.setData('text/plain', text);
+    }
+
+    _onCut(event) {
+      const range = this._currentRange();
+      if (!range || range.collapsed) return;
+      const text = serializeChildren(range.cloneContents());
+      if (!text) return;
+      event.preventDefault();
+      if (event.clipboardData) event.clipboardData.setData('text/plain', text);
+      range.deleteContents();
+      this._setSelectionRange(range);
       this.focus();
       this._notifyInput();
     }
