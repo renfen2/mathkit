@@ -440,6 +440,19 @@ powershell -NoProfile -ExecutionPolicy Bypass -File `
 - `matrix/css/style.css` 的 `.frac` 改为 `align-items: stretch` 并居中文字；
 - 分数横线按分子/分母较宽者自动拉长，避免长分母（如 a·d − b·c）横线过短。
 
+## 6.127 行列加减按钮（V6.48）
+
+- `matrix/js/app.js` 在 `.dims` 的每个下拉框外包裹 `.dim-control`，生成 `− / +` 按钮；
+- 按钮与下拉框共享 `data-slot`、`data-dim`、`data-delta`，点击调用 `resizeSlot`；
+- 到达 1 / 10 边界时按钮 disabled；
+- 手机端 32px，桌面 28px。
+
+## 6.128 一行输入载入按钮（V6.49）
+
+- `matrix/app.html` 的 `.slot-foot` 用 `.oneline-row` 包住输入框和 `载入` 按钮；
+- 点击按钮调用 `applyOneLine`，原有 Enter 键载入保留；
+- 网格模式下整行隐藏；手机端输入框和按钮高度 30px。
+
 ## 7. 禁止事项
 
 - 不要删 `matrix/` 下的 `core/`、`js/data.js` 分层规则

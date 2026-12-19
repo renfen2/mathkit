@@ -203,6 +203,50 @@
 
   function slotEl(slot) { return $(`.slot[data-slot="${slot}"]`); }
 
+  function makeDimButton(slot, dim, delta) {
+    const isRows = dim === 'rows';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'dim-step';
+    btn.dataset.slot = slot;
+    btn.dataset.dim = dim;
+    btn.dataset.delta = String(delta);
+    btn.textContent = delta < 0 ? '−' : '+';
+    const action = delta < 0 ? '减一' : '加一';
+    btn.setAttribute('aria-label', `${slot} ${isRows ? '行数' : '列数'}${action}`);
+    btn.title = isRows
+      ? (delta < 0 ? '行数减一' : '行数加一')
+      : (delta < 0 ? '列数减一' : '列数加一');
+    return btn;
+  }
+
+  function wrapDimControls() {
+    $$('.dims label').forEach((label) => {
+      if (label.closest('.dim-control')) return;
+      const sel = label.querySelector('.sel-rows, .sel-cols');
+      if (!sel) return;
+      const dim = sel.classList.contains('sel-rows') ? 'rows' : 'cols';
+      const slot = sel.dataset.slot;
+      const control = document.createElement('div');
+      control.className = 'dim-control';
+      label.parentNode.insertBefore(control, label);
+      control.appendChild(makeDimButton(slot, dim, -1));
+      control.appendChild(label);
+      control.appendChild(makeDimButton(slot, dim, 1));
+    });
+    updateDimButtons();
+  }
+
+  function updateDimButtons() {
+    $$('.dim-step').forEach((btn) => {
+      const s = state.slots[btn.dataset.slot];
+      if (!s) return;
+      const value = btn.dataset.dim === 'rows' ? s.rows : s.cols;
+      const delta = Number(btn.dataset.delta);
+      btn.disabled = (delta < 0 && value <= 1) || (delta > 0 && value >= MAX_DIM);
+    });
+  }
+
   function buildDimSelects() {
     $$('.sel-rows, .sel-cols').forEach((sel) => {
       sel.innerHTML = '';
@@ -217,6 +261,7 @@
       $(`.sel-rows[data-slot="${k}"]`).value = String(state.slots[k].rows);
       $(`.sel-cols[data-slot="${k}"]`).value = String(state.slots[k].cols);
     });
+    wrapDimControls();
   }
 
   function resizeSlot(slot, rows, cols) {
@@ -232,6 +277,10 @@
     s.rows = rows;
     s.cols = cols;
     s.cells = next;
+    const rowSel = $(`.sel-rows[data-slot="${slot}"]`);
+    const colSel = $(`.sel-cols[data-slot="${slot}"]`);
+    if (rowSel) rowSel.value = String(rows);
+    if (colSel) colSel.value = String(cols);
     renderGrid(slot);
     persistSlots();
     updateDimHint();
@@ -274,6 +323,7 @@
       }
     }
 
+    updateDimButtons();
     $(`[data-dim="${slot}"]`).textContent = `${s.rows} × ${s.cols}`;
     updateBadge(slot);
   }
@@ -1062,6 +1112,21 @@
       sel.addEventListener('change', () => resizeSlot(sel.dataset.slot, state.slots[sel.dataset.slot].rows, Number(sel.value)));
     });
 
+    /* 行列加减按钮 */
+    $$('.dim-step').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const slot = btn.dataset.slot;
+        const s = state.slots[slot];
+        if (!s) return;
+        const isRows = btn.dataset.dim === 'rows';
+        const oldValue = isRows ? s.rows : s.cols;
+        const next = Math.max(1, Math.min(MAX_DIM, oldValue + Number(btn.dataset.delta)));
+        if (next === oldValue) return;
+        if (isRows) resizeSlot(slot, next, s.cols);
+        else resizeSlot(slot, s.rows, next);
+      });
+    });
+
     /* 槽位按钮 */
     $$('.slot-actions .btn, .slot-actions .btn.mini').forEach((btn) => {
       const slot = btn.dataset.slot;
@@ -1149,6 +1214,16 @@
           applyOneLine(inp.dataset.oneline, inp.value);
           inp.select();
         }
+      });
+    });
+
+    $$('.oneline-load').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const slot = btn.dataset.onelineLoad;
+        const inp = $(`.oneline[data-oneline="${slot}"]`);
+        if (!inp) return;
+        applyOneLine(slot, inp.value);
+        inp.select();
       });
     });
 
