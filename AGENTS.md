@@ -58,8 +58,8 @@ mathkit/
 
 | 套件 | 命令 | 数量 |
 |---|---|---|
-| 工具箱（Node CLI） | `node tests/run-node.mjs` | 93 |
-| 工具箱（浏览器） | 打开 `tests/tests.html` | 93（同一批） |
+| 工具箱（Node CLI） | `node tests/run-node.mjs` | 96 |
+| 工具箱（浏览器） | 打开 `tests/tests.html` | 96（同一批） |
 | 矩阵逻辑层 | `node matrix/tests/<x>.test.mjs` | 98 |
 | 界面回归（一键） | `node _check/regression/run-all.mjs` | 16 项（门户/矩阵/测试页/导数/安装引导/全平台安装页/更新检查/静态资源） |
 
@@ -491,6 +491,15 @@ powershell -NoProfile -ExecutionPolicy Bypass -File `
 - `copy` / `cut` 处理器把选中的结构序列化为普通表达式文本写入剪贴板，跨输入框粘贴后仍会自动排版；
 - 粘贴后会留一个零宽定位点；`_takeOperand` 会越过零宽定位点继续识别前面的文本/分数/上标，保证粘贴后马上输入 `^` 或 `**` 仍正确；
 - 回归脚本：`_check/regression/test-math-input-paste.cjs`。
+
+## 6.134 导数页四种求导模式（V6.55）
+
+- 导数页新增模式栏：普通函数、参数方程、极坐标、隐函数；
+- 核心 `parse(input, options)` 支持指定的变量集合，变量节点带名字；`deriveRaw(ast, variable)` 可按指定变量求导；
+- 新增 `deriveParametric(x(t), y(t))`、`derivePolar(r(θ))`、`deriveImplicit(F(x,y) 或方程)`，支持 `theta` 别名和 `f(x)=`、`y=`、`x=`、`y=`、`r=` 这类带标签输入；
+- 参数方程、极坐标、隐函数当前只显示求导公式结果，并隐藏普通函数的图像、切线与参数行；普通函数原功能保留；
+- 导数核心测试增加 3 项（93 → 96）；
+- 页面回归脚本：`_check/regression/test-derivative-modes.cjs`。
 
 ## 7. 禁止事项
 

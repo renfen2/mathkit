@@ -7,6 +7,9 @@
   const { byId } = HA.UI.dom;
   const {
     derive,
+    deriveParametric,
+    derivePolar,
+    deriveImplicit,
     tangent,
     parsePoint,
     formatDisplay,
@@ -20,8 +23,13 @@
   class DerivativePage {
     constructor() {
       this.result = null;
+      this.mode = 'normal';
       this.elements = {
         input: byId('function-input'),
+        parametricXInput: byId('parametric-x-input'),
+        parametricYInput: byId('parametric-y-input'),
+        polarRInput: byId('polar-r-input'),
+        implicitFInput: byId('implicit-f-input'),
         derive: byId('derive-button'),
         clear: byId('clear-derivative-button'),
         example: byId('example-derivative-button'),
@@ -30,6 +38,11 @@
         panel: byId('derivative-result-panel'),
         empty: byId('derivative-empty'),
         content: byId('derivative-content'),
+        summary: byId('derivative-summary'),
+        resultGrid: byId('derivative-result-grid'),
+        modeResultGrid: byId('mode-result-grid'),
+        tangentSection: byId('derivative-tangent-section'),
+        resultNote: byId('derivative-tangent-note'),
         functionDisplay: byId('function-display'),
         derivativeDisplay: byId('derivative-display'),
         pointDisplay: byId('point-display'),
@@ -51,8 +64,23 @@
         plotZoom: byId('plot-zoom'),
         plotZoomLabel: byId('plot-zoom-label'),
         autoFit: byId('auto-fit'),
+        inputTitle: byId('derivative-input-title'),
+        modeBadge: byId('derivative-mode-badge'),
+        modeButtons: Array.from(document.querySelectorAll('[data-derivative-mode]')),
+        ordinaryFields: byId('ordinary-fields'),
+        parametricFields: byId('parametric-fields'),
+        polarFields: byId('polar-fields'),
+        implicitFields: byId('implicit-fields'),
+        modeNote: byId('derivative-mode-note'),
       };
 
+      this.modeInputs = [
+        this.elements.input,
+        this.elements.parametricXInput,
+        this.elements.parametricYInput,
+        this.elements.polarRInput,
+        this.elements.implicitFInput,
+      ];
       this.play = { on: false, dir: 1, raf: 0, last: 0, acc: 0 };
       this.paramRows = [];
       this.paramValues = {};
@@ -68,16 +96,22 @@
       this.elements.clear.addEventListener('click', () => this.clear());
       this.elements.example.addEventListener('click', () => this.applyExample());
 
-      this.elements.input.addEventListener('input', () => {
-        this.clearError();
-        this.markDirty();
+      this.modeInputs.forEach((input) => {
+        if (!input) return;
+        input.addEventListener('input', () => {
+          this.clearError();
+          this.markDirty();
+        });
+        input.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter' && !event.isComposing) {
+            event.preventDefault();
+            this.run();
+          }
+        });
       });
 
-      this.elements.input.addEventListener('keydown', (event) => {
-        if (event.key === 'Enter' && !event.isComposing) {
-          event.preventDefault();
-          this.run();
-        }
+      this.elements.modeButtons.forEach((button) => {
+        button.addEventListener('click', () => this.setMode(button.dataset.derivativeMode));
       });
 
       this.elements.slider.addEventListener('input', () => {
@@ -260,7 +294,7 @@
     }
 
     renderPlot() {
-      if (!this.result) return;
+      if (!this.result || this.mode !== 'normal') return;
       try {
         HA.Analysis.DerivativePlot.render(
           this.elements.plot,
@@ -449,6 +483,60 @@
       }
     }
 
+    setMode(mode) {
+      const valid = ['normal', 'parametric', 'polar', 'implicit'];
+      if (!valid.includes(mode) || mode === this.mode) return;
+      this.mode = mode;
+
+      this.elements.modeButtons.forEach((button) => {
+        const active = button.dataset.derivativeMode === mode;
+        button.classList.toggle('is-active', active);
+        button.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+
+      this.elements.ordinaryFields.hidden = mode !== 'normal';
+      this.elements.parametricFields.hidden = mode !== 'parametric';
+      this.elements.polarFields.hidden = mode !== 'polar';
+      this.elements.implicitFields.hidden = mode !== 'implicit';
+
+      const titles = {
+        normal: '输入函数 f(x)',
+        parametric: '输入参数方程',
+        polar: '输入极坐标方程',
+        implicit: '输入隐函数',
+      };
+      this.elements.inputTitle.textContent = titles[mode];
+      this.elements.modeBadge.textContent = mode === 'normal' ? '第四步 · 滑块' : '求导公式';
+
+      const notes = {
+        parametric: "分别输入 x(t) 与 y(t)，按 dy/dx = y'(t)/x'(t) 计算。",
+        polar: '输入 r(θ)，变量可写 θ 或 theta；按 dy/dx = (r\'(θ)sinθ + r(θ)cosθ)/(r\'(θ)cosθ − r(θ)sinθ) 计算。',
+        implicit: '输入 F(x,y) 或方程，例如 x^2 + y^2 - 1 或 x^2 + y^2 = 1；按 dy/dx = -F_x/F_y 计算。',
+      };
+      this.elements.modeNote.hidden = mode === 'normal';
+      this.elements.modeNote.textContent = notes[mode] || '';
+
+      this.clearError();
+      this.hideResults();
+      this.elements.status.textContent = '';
+    }
+
+    activeInputs() {
+      if (this.mode === 'parametric') {
+        return [this.elements.parametricXInput, this.elements.parametricYInput];
+      }
+      if (this.mode === 'polar') return [this.elements.polarRInput];
+      if (this.mode === 'implicit') return [this.elements.implicitFInput];
+      return [this.elements.input];
+    }
+
+    activeExamples() {
+      if (this.mode === 'parametric') return ['t^2', 't^3'];
+      if (this.mode === 'polar') return ['theta'];
+      if (this.mode === 'implicit') return ['x^2 + y^2 - 1'];
+      return [EXAMPLE];
+    }
+
     insertKey(button) {
       const input = this.elements.input;
       if (input && typeof input.insertKeyButton === 'function') {
@@ -502,36 +590,135 @@
       this.clearError();
 
       try {
-        this.result = derive(this.elements.input.value);
-        this.elements.empty.hidden = true;
-        this.elements.content.hidden = false;
-        this.elements.plotPanel.hidden = false;
-        this.elements.slider.disabled = false;
-        this.elements.x0Input.disabled = false;
-        this.elements.x0Input.value = formatDisplay(Number(this.elements.slider.value));
-        this.elements.playButton.disabled = false;
-        this.buildParamRows(this.result.ast);
-        this.view = { cx: 0, cy: 0, span: 20, manual: false };
-        this.elements.panel.dataset.status = 'parsed';
-
-        this.elements.functionDisplay.textContent = this.result.inputText;
-        this.elements.derivativeDisplay.textContent = this.result.derivativeText;
-        const resultGrid = this.elements.content.querySelector('.derivative-result-grid');
-        if (window.SpecialFunctions && resultGrid) {
-          window.SpecialFunctions.attachText(
-            resultGrid,
-            `${this.result.inputText} ${this.result.derivativeText}`,
-          );
-        }
-        this.updateTangent();
+        if (this.mode === 'parametric') this.runParametric();
+        else if (this.mode === 'polar') this.runPolar();
+        else if (this.mode === 'implicit') this.runImplicit();
+        else this.runNormal();
       } catch (error) {
         this.hideResults();
         this.showError(error);
       }
     }
 
+    runNormal() {
+      this.result = derive(this.elements.input.value);
+      this.elements.empty.hidden = true;
+      this.elements.content.hidden = false;
+      this.elements.plotPanel.hidden = false;
+      this.elements.slider.disabled = false;
+      this.elements.x0Input.disabled = false;
+      this.elements.x0Input.value = formatDisplay(Number(this.elements.slider.value));
+      this.elements.playButton.disabled = false;
+      this.elements.resultGrid.hidden = false;
+      this.elements.modeResultGrid.hidden = true;
+      this.elements.modeResultGrid.innerHTML = '';
+      this.elements.tangentSection.hidden = false;
+      this.elements.resultNote.hidden = false;
+      this.elements.summary.textContent = '已按变量 x 求导并计算切线。';
+      this.buildParamRows(this.result.ast);
+      this.view = { cx: 0, cy: 0, span: 20, manual: false };
+      this.elements.panel.dataset.status = 'parsed';
+
+      this.elements.functionDisplay.textContent = this.result.inputText;
+      this.elements.derivativeDisplay.textContent = this.result.derivativeText;
+      if (window.SpecialFunctions) {
+        window.SpecialFunctions.attachText(
+          this.elements.resultGrid,
+          `${this.result.inputText} ${this.result.derivativeText}`,
+        );
+      }
+      this.updateTangent();
+    }
+
+    startModeResult(result, summary) {
+      this.result = result;
+      this.elements.empty.hidden = true;
+      this.elements.content.hidden = false;
+      this.elements.plotPanel.hidden = true;
+      this.elements.plot.innerHTML = '';
+      this.elements.resultGrid.hidden = true;
+      this.elements.modeResultGrid.hidden = false;
+      this.elements.tangentSection.hidden = true;
+      this.elements.resultNote.hidden = true;
+      this.elements.tangentNote.hidden = true;
+      this.elements.slider.disabled = true;
+      this.elements.x0Input.disabled = true;
+      this.elements.playButton.disabled = true;
+      this.pausePlay();
+      this.elements.summary.textContent = summary;
+      this.elements.panel.dataset.status = 'parsed';
+      this.elements.status.textContent = '求导完成';
+      this.renderModeResult();
+    }
+
+    runParametric() {
+      const result = deriveParametric(
+        this.elements.parametricXInput.value,
+        this.elements.parametricYInput.value,
+      );
+      this.startModeResult(result, "已按参数 t 求导，dy/dx = y'(t)/x'(t)。");
+    }
+
+    runPolar() {
+      const result = derivePolar(this.elements.polarRInput.value);
+      this.startModeResult(result, '已按极坐标 r(θ) 求导。');
+    }
+
+    runImplicit() {
+      const result = deriveImplicit(this.elements.implicitFInput.value);
+      this.startModeResult(result, '已按隐函数 F(x,y) = 0 求导。');
+    }
+
+    renderModeResult() {
+      const result = this.result;
+      if (!result) return;
+
+      let cards = [];
+      if (result.mode === 'parametric') {
+        cards = [
+          ['x(t) =', result.xText],
+          ['y(t) =', result.yText],
+          ['dx/dt =', result.dxText],
+          ['dy/dt =', result.dyText],
+          ['dy/dx =', result.derivativeText],
+        ];
+      } else if (result.mode === 'polar') {
+        cards = [
+          ['r(θ) =', result.rText],
+          ["r'(θ) =", result.rPrimeText],
+          ['dy/dx =', result.derivativeText],
+        ];
+      } else if (result.mode === 'implicit') {
+        cards = [
+          ['F(x,y) =', result.fText],
+          ['F_x =', result.fxText],
+          ['F_y =', result.fyText],
+          ['dy/dx =', result.derivativeText],
+        ];
+      }
+
+      const grid = this.elements.modeResultGrid;
+      grid.innerHTML = '';
+      cards.forEach(([label, value]) => {
+        const card = document.createElement('article');
+        card.className = 'derivative-result-card';
+        const labelEl = document.createElement('div');
+        labelEl.className = 'derivative-result-label';
+        labelEl.textContent = label;
+        const valueEl = document.createElement('div');
+        valueEl.className = 'derivative-expression' + (label === 'dy/dx =' ? ' is-derivative' : '');
+        valueEl.textContent = value;
+        card.appendChild(labelEl);
+        card.appendChild(valueEl);
+        grid.appendChild(card);
+      });
+      if (window.SpecialFunctions) {
+        window.SpecialFunctions.attachText(grid, cards.map((item) => item[1]).join(' '));
+      }
+    }
+
     updateTangent(quiet) {
-      if (!this.result) return;
+      if (!this.result || this.mode !== 'normal') return;
 
       const x0 = Number(this.elements.slider.value);
       this.clearError();
@@ -583,6 +770,11 @@
       this.elements.empty.hidden = false;
       this.elements.content.hidden = true;
       this.elements.plotPanel.hidden = true;
+      this.elements.modeResultGrid.hidden = true;
+      this.elements.modeResultGrid.innerHTML = '';
+      this.elements.resultGrid.hidden = false;
+      this.elements.tangentSection.hidden = false;
+      this.elements.resultNote.hidden = false;
       this.elements.plot.innerHTML = '';
       this.elements.tangentNote.hidden = true;
       this.elements.slider.disabled = true;
@@ -621,14 +813,19 @@
     }
 
     clear() {
-      this.elements.input.value = '';
+      const inputs = this.activeInputs();
+      inputs.forEach((input) => { if (input) input.value = ''; });
       this.clearError();
       this.hideResults();
-      this.elements.input.focus();
+      if (inputs[0]) inputs[0].focus();
     }
 
     applyExample() {
-      this.elements.input.value = EXAMPLE;
+      const inputs = this.activeInputs();
+      const examples = this.activeExamples();
+      inputs.forEach((input, index) => {
+        if (input) input.value = examples[index] || '';
+      });
       this.elements.slider.value = '0';
       this.elements.x0Input.value = '0';
       this.clearError();

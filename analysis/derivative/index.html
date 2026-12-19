@@ -42,7 +42,7 @@
           <span class="back-icon" aria-hidden="true">←</span>
           <span class="back-label">返回主页</span>
         </a>
-        <span class="version-chip">V6.2</span>
+        <span class="version-chip">V6.55</span>
         <button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换到亮色主题">
           <span id="theme-icon" class="theme-icon" aria-hidden="true">☀</span>
           <span id="theme-label">亮色</span>
@@ -57,9 +57,9 @@
     <div class="notice">
       <span class="notice-dot" aria-hidden="true"></span>
       <div>
-        支持多项式、<code>sin</code>、<code>cos</code>、<code>tan</code>、<code>ln</code>、<code>sqrt</code>、<code>e^x</code>
-        及四则运算，也可带参数（任意单字母，如 <code>a</code>、<code>b</code>、<code>k</code>，最多 4 个）；乘法写 <code>*</code>（也支持 <code>2x</code>），幂写 <code>^</code>。
-        输入函数后可查看固定 1:1 比例的坐标图像；拖动滑块控制切点 x0，初始为 0。
+        支持普通函数、参数方程、极坐标和隐函数四种求导模式。支持多项式、<code>sin</code>、<code>cos</code>、<code>tan</code>、<code>ln</code>、<code>sqrt</code>、<code>e^x</code>
+        及四则运算；普通函数可带参数（任意单字母，如 <code>a</code>、<code>b</code>、<code>k</code>，最多 4 个），乘法写 <code>*</code>（也支持 <code>2x</code>），幂写 <code>^</code>。
+        普通函数还可查看固定 1:1 比例的坐标图像并拖动切点 x0；其他模式显示求导公式结果。
       </div>
     </div>
 
@@ -67,37 +67,77 @@
       <article class="panel derivative-input-panel">
         <div class="panel-head">
           <div>
-            <h2>输入函数 f(x)</h2>
+            <h2 id="derivative-input-title">输入函数 f(x)</h2>
             <p>解析表达式并计算导函数。</p>
           </div>
-          <span class="badge muted">第四步 · 滑块</span>
+          <span class="badge muted" id="derivative-mode-badge">第四步 · 滑块</span>
         </div>
 
-        <div class="derivative-field">
-          <label for="function-input">f(x)</label>
-  <math-input id="function-input" class="derivative-input" contenteditable="true"
-  placeholder="x^2 - 2*x"></math-input>
+        <div class="derivative-mode-bar" role="tablist" aria-label="求导类型">
+          <button class="mode-button is-active" type="button" role="tab" aria-selected="true" data-derivative-mode="normal">普通函数</button>
+          <button class="mode-button" type="button" role="tab" aria-selected="false" data-derivative-mode="parametric">参数方程</button>
+          <button class="mode-button" type="button" role="tab" aria-selected="false" data-derivative-mode="polar">极坐标</button>
+          <button class="mode-button" type="button" role="tab" aria-selected="false" data-derivative-mode="implicit">隐函数</button>
         </div>
 
-        <div class="function-keypad" aria-label="快捷输入">
-          <span class="keypad-label">快捷输入</span>
-          <button class="keypad-button" type="button" data-exponent="2">x²</button>
-          <button class="keypad-button" type="button" data-exponent="3">x³</button>
-          <button class="keypad-button" type="button" data-exponent="">xⁿ</button>
-          <button class="keypad-button" type="button" data-base="e">eˣ</button>
-          <button class="keypad-button" type="button" data-fn="sin">sin</button>
-          <button class="keypad-button" type="button" data-fn="cos">cos</button>
-          <button class="keypad-button" type="button" data-fn="ln">ln</button>
-          <button class="keypad-button" type="button" data-fn="tan">tan</button>
-          <button class="keypad-button" type="button" data-fn="sqrt">√</button>
-          <button class="keypad-button" type="button" data-parens>( )</button>
+        <div id="ordinary-fields">
+          <div class="derivative-field">
+            <label for="function-input">f(x)</label>
+            <math-input id="function-input" class="derivative-input" contenteditable="true"
+              placeholder="x^2 - 2*x"></math-input>
+          </div>
+
+          <div class="function-keypad" id="ordinary-keypad" aria-label="快捷输入">
+            <span class="keypad-label">快捷输入</span>
+            <button class="keypad-button" type="button" data-exponent="2">x²</button>
+            <button class="keypad-button" type="button" data-exponent="3">x³</button>
+            <button class="keypad-button" type="button" data-exponent="">xⁿ</button>
+            <button class="keypad-button" type="button" data-base="e">eˣ</button>
+            <button class="keypad-button" type="button" data-fn="sin">sin</button>
+            <button class="keypad-button" type="button" data-fn="cos">cos</button>
+            <button class="keypad-button" type="button" data-fn="ln">ln</button>
+            <button class="keypad-button" type="button" data-fn="tan">tan</button>
+            <button class="keypad-button" type="button" data-fn="sqrt">√</button>
+            <button class="keypad-button" type="button" data-parens>( )</button>
+          </div>
+
+          <p class="field-note" id="ordinary-note">
+            乘法用 <code>*</code>（也支持 <code>2x</code>），幂用 <code>^</code>。
+            可点击上方按钮插入 x²、eˣ 等，或直接粘贴 x²、eˣ、×、÷。
+            x0 可通过图像下方的滑块或数字框调整，初始为 0。
+          </p>
         </div>
 
-        <p class="field-note">
-          乘法用 <code>*</code>（也支持 <code>2x</code>），幂用 <code>^</code>。
-          可点击上方按钮插入 x²、eˣ 等，或直接粘贴 x²、eˣ、×、÷。
-          x0 可通过图像下方的滑块或数字框调整，初始为 0。
-        </p>
+        <div id="parametric-fields" class="derivative-mode-fields" hidden>
+          <div class="derivative-field">
+            <label for="parametric-x-input">x(t)</label>
+            <math-input id="parametric-x-input" class="derivative-input" contenteditable="true"
+              placeholder="t^2"></math-input>
+          </div>
+          <div class="derivative-field">
+            <label for="parametric-y-input">y(t)</label>
+            <math-input id="parametric-y-input" class="derivative-input" contenteditable="true"
+              placeholder="t^3"></math-input>
+          </div>
+        </div>
+
+        <div id="polar-fields" class="derivative-mode-fields" hidden>
+          <div class="derivative-field">
+            <label for="polar-r-input">r(θ)</label>
+            <math-input id="polar-r-input" class="derivative-input" contenteditable="true"
+              placeholder="theta"></math-input>
+          </div>
+        </div>
+
+        <div id="implicit-fields" class="derivative-mode-fields" hidden>
+          <div class="derivative-field">
+            <label for="implicit-f-input">F(x,y) = 0</label>
+            <math-input id="implicit-f-input" class="derivative-input" contenteditable="true"
+              placeholder="x^2 + y^2 - 1"></math-input>
+          </div>
+        </div>
+
+        <p id="derivative-mode-note" class="field-note" hidden></p>
 
         <div class="panel-actions">
           <button id="derive-button" class="btn primary" type="button">求导并展示</button>
@@ -109,10 +149,12 @@
         <p id="derivative-error" class="error" hidden></p>
 
         <section class="help help-static">
-          <h3>支持的表达式</h3>
-          <p>数字、<code>x</code>、<code>e</code>、<code>pi</code>；<code>+ - * / ^</code>、括号；<code>sin</code> / <code>cos</code> / <code>tan</code> / <code>ln</code> / <code>exp</code> / <code>sqrt</code>、<code>e^x</code>、<code>x^x</code>。</p>
-          <p>乘法可写 <code>*</code> 或 <code>2x</code>，指数用 <code>^</code>；参数用除 <code>x</code>、<code>e</code> 外的单个小写字母（a–z）或希腊字母（α–ω），最多 4 个。</p>
-          <p class="help-note">tan 在 cos(x)=0、sqrt 负数、ln ≤ 0 处会提示「无定义」；图像固定 1:1 视口。</p>
+          <h3>支持的输入模式</h3>
+          <p><strong>普通函数</strong>：<code>f(x)</code>，按 x 求导，可带参数并显示图像、切线。</p>
+          <p><strong>参数方程</strong>：分别输入 <code>x(t)</code>、<code>y(t)</code>，结果按 <code>dy/dx = y'(t)/x'(t)</code> 计算。</p>
+          <p><strong>极坐标</strong>：输入 <code>r(θ)</code>，变量可写 <code>θ</code> 或 <code>theta</code>。</p>
+          <p><strong>隐函数</strong>：输入 <code>F(x,y)</code> 或方程（如 <code>x^2+y^2=1</code>），结果按 <code>dy/dx = -F_x/F_y</code> 计算。</p>
+          <p class="help-note">普通函数还支持图像、切线和额外参数；参数方程、极坐标、隐函数当前显示求导公式结果，暂不支持额外字母参数。运算支持数字、变量、<code>e</code>、<code>pi</code>、<code>+ - * / ^</code>、括号及 <code>sin/cos/tan/ln/exp/sqrt</code>。</p>
         </section>
       </article>
 
@@ -128,9 +170,9 @@
             <h2>求导结果</h2>
             <span class="badge success">已解析</span>
           </div>
-          <p class="result-summary">已按变量 x 求导并计算切线。</p>
+          <p class="result-summary" id="derivative-summary">已按变量 x 求导并计算切线。</p>
 
-          <div class="derivative-result-grid">
+          <div class="derivative-result-grid" id="derivative-result-grid">
             <article class="derivative-result-card">
               <div class="derivative-result-label">f(x) =</div>
               <div id="function-display" class="derivative-expression"></div>
@@ -141,7 +183,9 @@
             </article>
           </div>
 
-          <div class="derivative-tangent">
+          <div class="derivative-result-grid" id="mode-result-grid" hidden></div>
+
+          <div class="derivative-tangent" id="derivative-tangent-section">
             <div class="derivative-subhead">
               <span>某点切线</span>
               <span class="badge muted">第四步 · 动态</span>
@@ -162,8 +206,8 @@
             </div>
           </div>
 
-          <p class="derivative-note">
-            <strong>V6.2 第四步</strong>：
+          <p class="derivative-note" id="derivative-tangent-note">
+            <strong>V6.55 第四步</strong>：
             拖动滑块即可实时更新切点、斜率、切线方程与图像。
           </p>
         </div>
@@ -231,7 +275,7 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <p>V6.2 · 数学分析 · 导数与切线 · 第四步</p>
+      <p>V6.55 · 数学分析 · 导数与切线 · 第四步</p>
       <p>
         <a href="../../portal.html">返回主页</a>
         <span aria-hidden="true">·</span>

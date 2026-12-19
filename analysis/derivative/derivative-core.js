@@ -63,8 +63,8 @@
     return { type: 'num', value };
   }
 
-  function variable() {
-    return { type: 'var' };
+  function variable(name) {
+    return { type: 'var', name: name || 'x' };
   }
 
   function neg(child) {
@@ -146,7 +146,22 @@
     return tokens;
   }
 
-  function parse(input) {
+  function normalizeParseOptions(options) {
+    if (typeof options === 'string') {
+      return { variables: [options], allowParams: false };
+    }
+    const variables = options && Array.isArray(options.variables) && options.variables.length
+      ? options.variables
+      : ['x'];
+    return {
+      variables,
+      allowParams: !(options && options.allowParams === false),
+    };
+  }
+
+  function parse(input, options) {
+    const config = normalizeParseOptions(options);
+    const variables = new Set(config.variables);
     const tokens = tokenize(input);
     const usedParams = new Set();
     let position = 0;
@@ -258,8 +273,9 @@
         if (FUNCTIONS.has(name)) {
           throw new DerivativeError(`函数 ${name} 需要括号，例如 ${name}(x)。`);
         }
-        if (name === 'x') return variable();
-        if (isParamName(name)) {
+        if (variables.has(name)) return variable(name);
+        if (name === 'theta' && variables.has('θ')) return variable('θ');
+        if (config.allowParams && isParamName(name)) {
           if (!usedParams.has(name)) {
             if (usedParams.size >= MAX_PARAMS) {
               throw new DerivativeError(`最多支持 ${MAX_PARAMS} 个参数，${name} 是第 ${usedParams.size + 1} 个。`);
@@ -333,7 +349,29 @@
     });
 
     if (groups.size > 1) {
-      return nodes.length === 2 ? binary('mul', nodes[0], nodes[1]) : nodes[0];
+      const parts = [];
+      let numericInserted = false;
+      (function collect(current) {
+        if (!current) return;
+        if (current.type === 'mul') {
+          collect(current.left);
+          collect(current.right);
+          return;
+        }
+        if (current.type === 'num') {
+          if (!numericInserted) {
+            parts.push(num(coefficient));
+            numericInserted = true;
+          }
+          return;
+        }
+        parts.push(current);
+      })(nodes.length === 2 ? binary('mul', nodes[0], nodes[1]) : nodes[0]);
+      if (!numericInserted && coefficient !== 1) parts.unshift(num(coefficient));
+      if (!parts.length) return num(coefficient);
+      let result = parts[0];
+      for (let i = 1; i < parts.length; i += 1) result = binary('mul', result, parts[i]);
+      return result;
     }
 
     const parts = [];
@@ -346,6 +384,21 @@
     let result = parts[0];
     for (let i = 1; i < parts.length; i += 1) result = binary('mul', result, parts[i]);
     return result;
+  }
+
+  function termKey(node) {
+    if (node.type !== 'mul') return render(node);
+    const factors = [];
+    (function visit(current) {
+      if (current.type === 'mul') {
+        visit(current.left);
+        visit(current.right);
+      } else {
+        factors.push(render(current));
+      }
+    })(node);
+    factors.sort();
+    return factors.join('*');
   }
 
   function collectTerms(node) {
@@ -365,7 +418,7 @@
         coef *= current.left.value;
         body = current.right;
       }
-      const key = render(body);
+      const key = termKey(body);
       const item = terms.get(key) || { body: body, coef: 0 };
       item.coef += coef;
       terms.set(key, item);
@@ -376,17 +429,119 @@
     const parts = [];
     terms.forEach(function (item) {
       if (!item.coef) return;
-      if (item.coef === 1) parts.push(item.body);
-      else if (item.coef === -1) parts.push(neg(item.body));
-      else parts.push(binary('mul', num(item.coef), item.body));
+      const sign = item.coef < 0 ? -1 : 1;
+      const magnitude = Math.abs(item.coef);
+      const body = magnitude === 1
+        ? item.body
+        : binary('mul', num(magnitude), item.body);
+      parts.push({ sign, body });
     });
     if (!parts.length) return num(constant);
 
-    let result = parts[0];
-    for (let i = 1; i < parts.length; i += 1) result = binary('add', result, parts[i]);
+    let result = parts[0].sign < 0 ? neg(parts[0].body) : parts[0].body;
+    for (let i = 1; i < parts.length; i += 1) {
+      result = parts[i].sign < 0
+        ? binary('sub', result, parts[i].body)
+        : binary('add', result, parts[i].body);
+    }
     if (constant > 0) result = binary('add', result, num(constant));
     else if (constant < 0) result = binary('sub', result, num(-constant));
     return result;
+  }
+
+  function splitSign(node) {
+    if (node.type === 'neg') return { factor: node.child, negative: true };
+    if (node.type === 'num' && node.value < 0) {
+      return { factor: num(-node.value), negative: true };
+    }
+    return { factor: node, negative: false };
+  }
+
+  function gcd(a, b) {
+    let x = Math.abs(a);
+    let y = Math.abs(b);
+    while (y) {
+      const t = x % y;
+      x = y;
+      y = t;
+    }
+    return x || 1;
+  }
+
+  function collectFactors(node, accumulator) {
+    if (node.type === 'num') {
+      accumulator.coefficient *= node.value;
+      return;
+    }
+    if (node.type === 'neg') {
+      accumulator.coefficient *= -1;
+      collectFactors(node.child, accumulator);
+      return;
+    }
+    if (node.type === 'mul') {
+      collectFactors(node.left, accumulator);
+      collectFactors(node.right, accumulator);
+      return;
+    }
+    let base = node;
+    let power = 1;
+    if (node.type === 'pow' && node.exponent.type === 'num') {
+      base = node.base;
+      power = node.exponent.value;
+    }
+    const key = render(base);
+    const existing = accumulator.factors.get(key);
+    if (existing) existing.power += power;
+    else accumulator.factors.set(key, { base, power });
+  }
+
+  function factorsToNode(accumulator) {
+    const parts = [];
+    accumulator.factors.forEach(function (item) {
+      if (!item.power) return;
+      if (item.power === 1) parts.push(item.base);
+      else parts.push(makePower(item.base, num(item.power)));
+    });
+    let coefficient = accumulator.coefficient;
+    if (!parts.length) return num(coefficient);
+    if (coefficient !== 1) parts.unshift(num(coefficient));
+    let result = parts[0];
+    for (let i = 1; i < parts.length; i += 1) result = binary('mul', result, parts[i]);
+    return result;
+  }
+
+  function cancelDivisionFactors(left, right) {
+    const numerator = { coefficient: 1, factors: new Map() };
+    const denominator = { coefficient: 1, factors: new Map() };
+    collectFactors(left, numerator);
+    collectFactors(right, denominator);
+    let changed = false;
+
+    denominator.factors.forEach(function (item, key) {
+      const match = numerator.factors.get(key);
+      if (!match) return;
+      const cancel = Math.min(match.power, item.power);
+      if (cancel > 0) {
+        match.power -= cancel;
+        item.power -= cancel;
+        changed = true;
+      }
+    });
+
+    if (Number.isInteger(numerator.coefficient) && Number.isInteger(denominator.coefficient)) {
+      const common = gcd(numerator.coefficient, denominator.coefficient);
+      if (common > 1) {
+        numerator.coefficient /= common;
+        denominator.coefficient /= common;
+        changed = true;
+      }
+    }
+
+    if (!changed) return null;
+    const numeratorNode = factorsToNode(numerator);
+    const denominatorNode = factorsToNode(denominator);
+    if (isNumber(denominatorNode, 1)) return numeratorNode;
+    return binary('div', numeratorNode, denominatorNode);
   }
 
   function simplify(node) {
@@ -429,6 +584,12 @@
         if (isNumber(left, 0) || isNumber(right, 0)) return num(0);
         if (isNumber(left, 1)) return right;
         if (isNumber(right, 1)) return left;
+        const leftSign = splitSign(left);
+        const rightSign = splitSign(right);
+        if (leftSign.negative || rightSign.negative) {
+          const positive = simplify(binary('mul', leftSign.factor, rightSign.factor));
+          return simplify(leftSign.negative !== rightSign.negative ? neg(positive) : positive);
+        }
         return normalizeProduct([left, right]);
       }
 
@@ -441,10 +602,33 @@
         if (isNumber(left, 0)) return num(0);
         if (isNumber(right, 1)) return left;
         if (nodesEqual(left, right)) return num(1);
+        const leftSign = splitSign(left);
+        const rightSign = splitSign(right);
+        if (leftSign.negative || rightSign.negative) {
+          const positive = simplify(binary('div', leftSign.factor, rightSign.factor));
+          return simplify(leftSign.negative !== rightSign.negative ? neg(positive) : positive);
+        }
         if (left.type === 'pow' && right.type === 'pow' && nodesEqual(left.base, right.base)) {
           const exponent = simplify(binary('sub', left.exponent, right.exponent));
           return simplify(binary('pow', left.base, exponent));
         }
+        if (left.type === 'mul' && left.left.type === 'num'
+          && right.type === 'mul' && right.left.type === 'num') {
+          const a = left.left.value;
+          const b = right.left.value;
+          if (Number.isInteger(a) && Number.isInteger(b) && b) {
+            const common = gcd(a, b);
+            if (common > 1) {
+              const na = a / common;
+              const nb = b / common;
+              const numerator = na === 1 ? left.right : binary('mul', num(na), left.right);
+              const denominator = nb === 1 ? right.right : binary('mul', num(nb), right.right);
+              return simplify(binary('div', numerator, denominator));
+            }
+          }
+        }
+        const cancelled = cancelDivisionFactors(left, right);
+        if (cancelled) return cancelled;
         return binary('div', left, right);
       }
 
@@ -483,7 +667,8 @@
     }
   }
 
-  function deriveRaw(node) {
+  function deriveRaw(node, variableName) {
+    const target = variableName || 'x';
     switch (node.type) {
       case 'num':
       case 'const':
@@ -491,22 +676,22 @@
         return num(0);
 
       case 'var':
-        return num(1);
+        return node.name === target ? num(1) : num(0);
 
       case 'neg':
-        return simplify(neg(deriveRaw(node.child)));
+        return simplify(neg(deriveRaw(node.child, target)));
 
       case 'add':
-        return simplify(binary('add', deriveRaw(node.left), deriveRaw(node.right)));
+        return simplify(binary('add', deriveRaw(node.left, target), deriveRaw(node.right, target)));
 
       case 'sub':
-        return simplify(binary('sub', deriveRaw(node.left), deriveRaw(node.right)));
+        return simplify(binary('sub', deriveRaw(node.left, target), deriveRaw(node.right, target)));
 
       case 'mul':
         return simplify(binary(
           'add',
-          binary('mul', deriveRaw(node.left), node.right),
-          binary('mul', node.left, deriveRaw(node.right)),
+          binary('mul', deriveRaw(node.left, target), node.right),
+          binary('mul', node.left, deriveRaw(node.right, target)),
         ));
 
       case 'div':
@@ -514,17 +699,17 @@
           'div',
           binary(
             'sub',
-            binary('mul', deriveRaw(node.left), node.right),
-            binary('mul', node.left, deriveRaw(node.right)),
+            binary('mul', deriveRaw(node.left, target), node.right),
+            binary('mul', node.left, deriveRaw(node.right, target)),
           ),
           makePower(node.right, num(2)),
         ));
 
       case 'pow':
-        return derivePower(node);
+        return derivePower(node, target);
 
       case 'fn': {
-        const argDerivative = deriveRaw(node.arg);
+        const argDerivative = deriveRaw(node.arg, target);
         switch (node.name) {
           case 'sin':
             return simplify(binary('mul', fn('cos', node.arg), argDerivative));
@@ -558,15 +743,16 @@
     }
   }
 
-  function derivePower(node) {
+  function derivePower(node, variableName) {
+    const target = variableName || 'x';
     const exponent = node.exponent;
 
     if (exponent.type === 'num') {
       const power = exponent.value;
       if (power === 0) return num(0);
-      if (power === 1) return deriveRaw(node.base);
+      if (power === 1) return deriveRaw(node.base, target);
 
-      const baseDerivative = deriveRaw(node.base);
+      const baseDerivative = deriveRaw(node.base, target);
       if (isNumber(baseDerivative, 0)) return num(0);
 
       return simplify(binary(
@@ -576,8 +762,8 @@
       ));
     }
 
-    const exponentDerivative = deriveRaw(exponent);
-    const baseDerivative = deriveRaw(node.base);
+    const exponentDerivative = deriveRaw(exponent, target);
+    const baseDerivative = deriveRaw(node.base, target);
     const isConstantBase = node.base.type === 'num' || node.base.type === 'const';
 
     if (isConstantBase) {
@@ -802,7 +988,7 @@
         break;
 
       case 'var':
-        text = 'x';
+        text = node.name || 'x';
         precedence = 5;
         break;
 
@@ -848,13 +1034,118 @@
     return precedence < parentPrecedence ? `(${text})` : text;
   }
 
+  function stripAssignment(input, namePattern) {
+    const text = String(input == null ? '' : input).trim();
+    if (!text) return text;
+    return text.replace(new RegExp('^\\s*' + namePattern + '\\s*=\\s*'), '');
+  }
+
   function derive(input) {
-    const ast = parse(input);
+    const source = stripAssignment(input, '(?:f\\s*\\(\\s*x\\s*\\)|y)');
+    const ast = parse(source);
     const derivative = simplify(deriveRaw(ast));
     return {
       ast,
       derivative,
       inputText: render(ast),
+      derivativeText: render(derivative),
+    };
+  }
+
+  function deriveParametric(xInput, yInput) {
+    const xSource = stripAssignment(xInput, 'x(?:\\s*\\([^)]*\\))?');
+    const ySource = stripAssignment(yInput, 'y(?:\\s*\\([^)]*\\))?');
+    if (!xSource || !ySource) {
+      throw new DerivativeError('请输入参数方程 x(t) 和 y(t)。');
+    }
+    const options = { variables: ['t'], allowParams: false };
+    const xAst = parse(xSource, options);
+    const yAst = parse(ySource, options);
+    const dx = simplify(deriveRaw(xAst, 't'));
+    const dy = simplify(deriveRaw(yAst, 't'));
+    if (isNumber(dx, 0)) {
+      throw new DerivativeError("x'(t) 恒为 0，无法求 dy/dx。");
+    }
+    const derivative = simplify(simplify(binary('div', dy, dx)));
+    return {
+      mode: 'parametric',
+      xAst,
+      yAst,
+      dx,
+      dy,
+      derivative,
+      xText: render(xAst),
+      yText: render(yAst),
+      dxText: render(dx),
+      dyText: render(dy),
+      derivativeText: render(derivative),
+    };
+  }
+
+  function derivePolar(rInput) {
+    const rSource = stripAssignment(rInput, 'r(?:\\s*\\([^)]*\\))?');
+    if (!rSource) throw new DerivativeError('请输入极坐标方程 r(θ)。');
+    const options = { variables: ['θ'], allowParams: false };
+    const rAst = parse(rSource, options);
+    const rPrime = simplify(deriveRaw(rAst, 'θ'));
+    const sinTheta = fn('sin', variable('θ'));
+    const cosTheta = fn('cos', variable('θ'));
+    const numerator = simplify(binary(
+      'add',
+      binary('mul', rPrime, sinTheta),
+      binary('mul', rAst, cosTheta),
+    ));
+    const denominator = simplify(binary(
+      'sub',
+      binary('mul', rPrime, cosTheta),
+      binary('mul', rAst, sinTheta),
+    ));
+    if (isNumber(denominator, 0)) {
+      throw new DerivativeError('极坐标求导的分母恒为 0，无法求 dy/dx。');
+    }
+    const derivative = simplify(simplify(binary('div', numerator, denominator)));
+    return {
+      mode: 'polar',
+      rAst,
+      rPrime,
+      derivative,
+      rText: render(rAst),
+      rPrimeText: render(rPrime),
+      derivativeText: render(derivative),
+    };
+  }
+
+  function splitImplicitSource(input) {
+    const raw = String(input == null ? '' : input).trim();
+    if (!raw) throw new DerivativeError('请输入隐函数 F(x,y)。');
+    const parts = raw.split('=');
+    if (parts.length === 1) return raw;
+    if (parts.length !== 2) throw new DerivativeError('隐函数输入只能包含一个等号。');
+    const left = parts[0].trim();
+    const right = parts[1].trim();
+    if (!left || !right) throw new DerivativeError('等号两边都需要表达式。');
+    return `(${left})-(${right})`;
+  }
+
+  function deriveImplicit(input) {
+    const source = splitImplicitSource(input);
+    const options = { variables: ['x', 'y'], allowParams: false };
+    const fAst = parse(source, options);
+    const fx = simplify(deriveRaw(fAst, 'x'));
+    const fy = simplify(deriveRaw(fAst, 'y'));
+    if (isNumber(fy, 0)) {
+      throw new DerivativeError('F_y 恒为 0，无法用隐函数求导公式。');
+    }
+    const derivative = simplify(simplify(neg(binary('div', fx, fy))));
+    return {
+      mode: 'implicit',
+      fAst,
+      fx,
+      fy,
+      derivative,
+      fText: render(fAst),
+      fxText: render(fx),
+      fyText: render(fy),
       derivativeText: render(derivative),
     };
   }
@@ -867,7 +1158,7 @@
     collectParams,
     MAX_PARAMS,
     parse,
-    differentiate: (ast) => simplify(deriveRaw(ast)),
+    differentiate: (ast, variableName) => simplify(deriveRaw(ast, variableName)),
     format: (ast) => render(ast),
     evaluate,
     parsePoint,
@@ -875,5 +1166,8 @@
     formatNumber,
     formatDisplay,
     derive,
+    deriveParametric,
+    derivePolar,
+    deriveImplicit,
   });
 })(window.HA = window.HA || {});

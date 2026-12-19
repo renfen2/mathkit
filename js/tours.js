@@ -56,7 +56,7 @@
       { sel: '[data-tour="card-linear"]', before: portalShowTools, title: '① 线性方程组', body: '表格输入系数，精确分数求解，能看行最简形、参数化通解和矩阵变换动画。', placement: 'bottom' },
       { sel: '[data-tour="card-matrix"]', title: '② 矩阵计算与二次型', body: '矩阵加减乘、行列式、逆、秩，以及二次型配方与行列变换化简。', placement: 'bottom' },
       { sel: '[data-tour="card-set"]', title: '③ 有限集合运算', body: '交、并、差、对称差，集合关系，幂集与笛卡尔积，还有 Venn 图。', placement: 'bottom' },
-      { sel: '[data-tour="card-derivative"]', title: '④ 导数与切线', body: '输入函数解析求导，画函数图像和切线，切点可自动播放，支持参数 a、b、k 或 α、β、θ 等。', placement: 'top' },
+  { sel: '[data-tour="card-derivative"]', title: '④ 导数与切线', body: '支持普通函数、参数方程、极坐标和隐函数求导；普通函数还可画图像、切线和自动播放，支持参数 a、b、k。', placement: 'top' },
       { sel: '[data-tour="card-calc-limit"]', title: '⑤ 极限', body: '函数极限与数列极限合并入口：左右极限、间断类型，以及通项、递推与收敛速度。', placement: 'bottom' },
       { sel: '[data-tour="card-calc-integral"]', title: '⑦ 积分', body: '不定积分与定积分、反常积分与收敛判断，一个入口处理。', placement: 'bottom' },
       { sel: '[data-tour="card-calc-series"]', title: '⑧ Σ 求和 / Π 连乘', body: '有限或无限项求和与连乘，闭式结果、敛散性与逐项演示。', placement: 'bottom' },
@@ -135,7 +135,8 @@
     ],
 
     derivative: [
-      { welcome: true, title: '导数与切线', body: '输入函数，自动求导、画图像、算切线；切点可以自动播放。' },
+      { welcome: true, title: '导数与切线', body: '支持普通函数、参数方程、极坐标和隐函数求导；普通函数还可画图像、算切线，切点可以自动播放。' },
+      { sel: '.derivative-mode-bar', title: '四种求导模式', body: '普通函数、参数方程、极坐标、隐函数。参数方程、极坐标和隐函数当前显示求导公式结果。', placement: 'bottom' },
       { sel: '#function-input', title: '输入函数', body: '支持多项式、sin/cos/tan/ln/exp/sqrt，也可以带参数 a、b、k，或 α、β、θ 等希腊字母（最多 4 个）。', placement: 'bottom' },
       { sel: '.function-keypad', title: '快捷输入', body: 'x²、eˣ、sin、tan、√ 等一键插入，选中内容会被包裹。', placement: 'bottom' },
       { sel: '#derive-button', title: '求导', body: '点这里解析并求导，结果和切线一起出来。', placement: 'bottom' },

@@ -3,6 +3,9 @@
 
   const {
     derive,
+    deriveParametric,
+    derivePolar,
+    deriveImplicit,
     parse,
     evaluate,
     parsePoint,
@@ -44,7 +47,7 @@
   });
 
   test('导数：链式法则', () => {
-    assertEqual(derive('sin(x^2)').derivativeText, 'cos(x^2)*2*x');
+    assertEqual(derive('sin(x^2)').derivativeText, '2*cos(x^2)*x');
   });
 
   test('导数：商法则', () => {
@@ -129,6 +132,39 @@
   test('导数：仍不支持的高级函数', () => {
     assertThrows(() => derive('arcsin(x)'), 'arcsin');
     assertThrows(() => derive('log(x)'), 'log');
+  });
+
+  test('导数：参数方程 dy/dx', () => {
+    const result = deriveParametric('t^2', 't^3');
+    assertEqual(result.xText, 't^2');
+    assertEqual(result.yText, 't^3');
+    assertEqual(result.dxText, '2*t');
+    assertEqual(result.dyText, '3*t^2');
+    assertEqual(result.derivativeText, '3*t/2');
+
+    const line = deriveParametric('t', 't^2');
+    assertEqual(line.derivativeText, '2*t');
+    assertThrows(() => deriveParametric('1', 't^2'), "x'(t)");
+  });
+
+  test('导数：极坐标 dy/dx', () => {
+    const circle = derivePolar('1');
+    assertEqual(circle.derivativeText, '-cos(θ)/sin(θ)');
+    const spiral = derivePolar('theta');
+    assertEqual(spiral.derivativeText, '(sin(θ) + θ*cos(θ))/(cos(θ) - θ*sin(θ))');
+    assertThrows(() => derivePolar(''));
+  });
+
+  test('导数：隐函数 dy/dx', () => {
+    const circle = deriveImplicit('x^2 + y^2 - 1');
+    assertEqual(circle.fText, 'x^2 + y^2 - 1');
+    assertEqual(circle.fxText, '2*x');
+    assertEqual(circle.fyText, '2*y');
+    assertEqual(circle.derivativeText, '-x/y');
+
+    const equation = deriveImplicit('x^2 + y^2 = 1');
+    assertEqual(equation.derivativeText, '-x/y');
+    assertThrows(() => deriveImplicit('x^2 - 1'), 'F_y 恒为 0');
   });
 
   test('导数：语法错误', () => {
