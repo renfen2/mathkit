@@ -61,11 +61,11 @@ math-input:empty::before {
 
 /* 矩阵单元格 */
 math-input.cell-input {
-  width: auto;
-  min-width: 66px;
-  max-width: 220px;
-  height: auto;
-  min-height: 48px;
+  width: 66px;
+  min-width: 0;
+  max-width: none;
+  height: 48px;
+  min-height: 0;
   padding: 4px 6px;
   display: flex;
   align-items: center;
@@ -108,7 +108,7 @@ math-input.derivative-input {
 
 @media (max-width: 880px) {
   math-input.cell-input {
-    min-width: 54px;
-    min-height: 44px;
+    width: 54px;
+    height: 44px;
   }
 }

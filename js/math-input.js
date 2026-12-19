@@ -31,9 +31,26 @@
     return out;
   }
 
+  function isFullyParenthesized(text) {
+    if (!text || text[0] !== '(' || text[text.length - 1] !== ')') return false;
+    let depth = 0;
+    for (let i = 0; i < text.length; i += 1) {
+      if (text[i] === '(') depth += 1;
+      else if (text[i] === ')') {
+        depth -= 1;
+        if (depth < 0) return false;
+        if (depth === 0 && i < text.length - 1) return false;
+      }
+    }
+    return depth === 0;
+  }
+
   function wrapOperand(text) {
     if (!text) return '';
-    return /^[A-Za-z0-9_.]+$/.test(text) ? text : '(' + text + ')';
+    if (isFullyParenthesized(text)) return text;
+    if (/^[A-Za-z0-9_.\u0370-\u03FF]+$/.test(text)) return text;
+    if (/^[A-Za-z_][A-Za-z0-9_]*\s*\([^()]*\)$/.test(text)) return text;
+    return '(' + text + ')';
   }
 
   function serializeNode(node) {
@@ -50,6 +67,219 @@
       return wrapOperand(base) + '^' + wrapOperand(exp);
     }
     return serializeChildren(node);
+  }
+
+  /* ---------------------------------------------------------
+     把普通表达式文本解析成显示结构
+     只用于载入/回填，输入时仍由光标直接编辑结构
+     --------------------------------------------------------- */
+  function tokenizeMath(text) {
+    const tokens = [];
+    let i = 0;
+    while (i < text.length) {
+      const ch = text[i];
+      if (/\s/.test(ch)) { i += 1; continue; }
+      if (ch === '*' && text[i + 1] === '*') {
+        tokens.push({ type: 'op', value: '^' });
+        i += 2;
+        continue;
+      }
+      if (/[0-9]/.test(ch) || (ch === '.' && /[0-9]/.test(text[i + 1] || ''))) {
+        let j = i;
+        while (j < text.length && /[0-9.]/.test(text[j])) j += 1;
+        const value = text.slice(i, j);
+        if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(value)) return null;
+        tokens.push({ type: 'number', value });
+        i = j;
+        continue;
+      }
+      if (/[A-Za-z\u0370-\u03FF_]/.test(ch)) {
+        let j = i;
+        while (j < text.length && /[A-Za-z0-9\u0370-\u03FF_]/.test(text[j])) j += 1;
+        tokens.push({ type: 'id', value: text.slice(i, j) });
+        i = j;
+        continue;
+      }
+      if ('+-*/^()'.includes(ch)) {
+        tokens.push({ type: ch === '(' || ch === ')' ? 'paren' : 'op', value: ch });
+        i += 1;
+        continue;
+      }
+      return null;
+    }
+    return tokens;
+  }
+
+  function parseMathExpression(text) {
+    const tokens = tokenizeMath(text);
+    if (!tokens || !tokens.length) return null;
+    let pos = 0;
+    const peek = () => tokens[pos];
+    const take = () => tokens[pos++];
+
+    function parsePrimary() {
+      const token = peek();
+      if (!token) return null;
+      if (token.type === 'number') {
+        take();
+        return { type: 'number', value: token.value, precedence: 5 };
+      }
+      if (token.type === 'id') {
+        take();
+        if (peek() && peek().type === 'paren' && peek().value === '(') {
+          take();
+          const arg = parseAdditive();
+          if (!arg || !peek() || peek().value !== ')') return null;
+          take();
+          return { type: 'call', name: token.value, arg, precedence: 5 };
+        }
+        return { type: 'id', value: token.value, precedence: 5 };
+      }
+      if (token.type === 'paren' && token.value === '(') {
+        take();
+        const inner = parseAdditive();
+        if (!inner || !peek() || peek().value !== ')') return null;
+        take();
+        return inner;
+      }
+      return null;
+    }
+
+    function parsePower() {
+      const base = parsePrimary();
+      if (!base) return null;
+      if (peek() && peek().type === 'op' && peek().value === '^') {
+        take();
+        const exp = parseUnary();
+        if (!exp) return null;
+        return { type: 'power', base, exp, precedence: 4 };
+      }
+      return base;
+    }
+
+    function parseUnary() {
+      if (peek() && peek().type === 'op' && (peek().value === '+' || peek().value === '-')) {
+        const op = take().value;
+        const child = parseUnary();
+        if (!child) return null;
+        return op === '-' ? { type: 'unary', op: '-', child, precedence: 3 } : child;
+      }
+      return parsePower();
+    }
+
+    function parseMultiplicative() {
+      let left = parseUnary();
+      if (!left) return null;
+      while (peek() && peek().type === 'op' && (peek().value === '*' || peek().value === '/')) {
+        const op = take().value;
+        const right = parseUnary();
+        if (!right) return null;
+        left = { type: 'binary', op, left, right, precedence: 2 };
+      }
+      return left;
+    }
+
+    function parseAdditive() {
+      let left = parseMultiplicative();
+      if (!left) return null;
+      while (peek() && peek().type === 'op' && (peek().value === '+' || peek().value === '-')) {
+        const op = take().value;
+        const right = parseMultiplicative();
+        if (!right) return null;
+        left = { type: 'binary', op, left, right, precedence: 1 };
+      }
+      return left;
+    }
+
+    const ast = parseAdditive();
+    if (!ast || pos !== tokens.length) return null;
+    return ast;
+  }
+
+  function renderMathExpression(ast) {
+    function fragmentFor(node, parentPrecedence) {
+      const fragment = document.createDocumentFragment();
+      const wrap = node.precedence < parentPrecedence;
+      if (wrap) fragment.appendChild(document.createTextNode('('));
+      fragment.appendChild(renderNode(node));
+      if (wrap) fragment.appendChild(document.createTextNode(')'));
+      return fragment;
+    }
+
+    function renderBinary(node) {
+      const fragment = document.createDocumentFragment();
+      if (node.op === '/') {
+        const frac = document.createElement('span');
+        frac.className = 'mi-frac';
+        const num = document.createElement('span');
+        num.className = 'mi-num';
+        const den = document.createElement('span');
+        den.className = 'mi-den';
+        num.appendChild(fragmentFor(node.left, 0));
+        den.appendChild(fragmentFor(node.right, 0));
+        frac.appendChild(num);
+        frac.appendChild(den);
+        return frac;
+      }
+      if (node.op === '+') {
+        fragment.appendChild(fragmentFor(node.left, 1));
+        fragment.appendChild(document.createTextNode('+'));
+        fragment.appendChild(fragmentFor(node.right, 1));
+        return fragment;
+      }
+      if (node.op === '-') {
+        fragment.appendChild(fragmentFor(node.left, 1));
+        fragment.appendChild(document.createTextNode('-'));
+        fragment.appendChild(fragmentFor(node.right, 2));
+        return fragment;
+      }
+      fragment.appendChild(fragmentFor(node.left, 2));
+      fragment.appendChild(document.createTextNode(node.op));
+      fragment.appendChild(fragmentFor(node.right, 2));
+      return fragment;
+    }
+
+    function renderNode(node) {
+      if (node.type === 'number' || node.type === 'id') {
+        return document.createTextNode(node.value);
+      }
+      if (node.type === 'call') {
+        const fragment = document.createDocumentFragment();
+        fragment.appendChild(document.createTextNode(node.name + '('));
+        fragment.appendChild(fragmentFor(node.arg, 0));
+        fragment.appendChild(document.createTextNode(')'));
+        return fragment;
+      }
+      if (node.type === 'unary') {
+        const fragment = document.createDocumentFragment();
+        fragment.appendChild(document.createTextNode('-'));
+        fragment.appendChild(fragmentFor(node.child, 3));
+        return fragment;
+      }
+      if (node.type === 'power') {
+        const sup = document.createElement('span');
+        sup.className = 'mi-sup';
+        const base = document.createElement('span');
+        base.className = 'mi-base';
+        const exp = document.createElement('span');
+        exp.className = 'mi-exp';
+        if (node.base.type === 'power') {
+          base.appendChild(document.createTextNode('('));
+          base.appendChild(fragmentFor(node.base, 0));
+          base.appendChild(document.createTextNode(')'));
+        } else {
+          base.appendChild(fragmentFor(node.base, 4));
+        }
+        exp.appendChild(fragmentFor(node.exp, 4));
+        sup.appendChild(base);
+        sup.appendChild(exp);
+        return sup;
+      }
+      if (node.type === 'binary') return renderBinary(node);
+      return document.createTextNode('');
+    }
+
+    return fragmentFor(ast, 0);
   }
 
   class MathInput extends HTMLElement {
@@ -103,7 +333,20 @@
     }
 
     _setPlain(text) {
-      this.textContent = String(text == null ? '' : text);
+      const value = String(text == null ? '' : text);
+      this.textContent = '';
+      if (value.includes('/') || value.includes('^') || value.includes('**')) {
+        const ast = parseMathExpression(value);
+        if (ast) {
+          this.appendChild(renderMathExpression(ast));
+          this.appendChild(document.createTextNode(ZWSP));
+          this._lastRange = null;
+          this._pendingValue = '';
+          this._hasPendingValue = false;
+          return;
+        }
+      }
+      this.textContent = value;
       this._lastRange = null;
       this._pendingValue = '';
       this._hasPendingValue = false;

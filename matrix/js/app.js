@@ -401,30 +401,29 @@
       refreshMulLabels();
       return;
     }
-    try {
-      const A = effectiveMatrix('A');
-      const B = effectiveMatrix('B');
-      const order = state.mulOrder;
-      const left = order === 'AB' ? A : B;
-      const right = order === 'AB' ? B : A;
-      const leftName = order === 'AB' ? N('A') : N('B');
-      const rightName = order === 'AB' ? N('B') : N('A');
-      const ok = left[0].length === right.length;
-      if (ok) {
-        el.textContent = `✓ 可以相乘（${left.length}×${left[0].length}）×（${right.length}×${right[0].length}）`;
-        el.classList.add('good');
-        $('#opMulBtn').classList.add('primary');
-        $('#opMulBtn').textContent = `${leftName} × ${rightName}`;
-      } else {
-        el.textContent = `× 不能相乘：左 ${left.length}×${left[0].length}，右 ${right.length}×${right[0].length}（左边列数要等于右边行数）`;
-        el.classList.add('bad');
-        $('#opMulBtn').classList.remove('primary');
-        $('#opMulBtn').textContent = `${leftName} × ${rightName}`;
-      }
-    } catch (e) {
-      el.textContent = e.message || '';
+    const order = state.mulOrder;
+    const left = effectiveDimensions(order === 'AB' ? 'A' : 'B');
+    const right = effectiveDimensions(order === 'AB' ? 'B' : 'A');
+    const leftName = order === 'AB' ? N('A') : N('B');
+    const rightName = order === 'AB' ? N('B') : N('A');
+    if (left.cols === right.rows) {
+      el.textContent = `✓ 可以相乘（${left.rows}×${left.cols}）×（${right.rows}×${right.cols}）`;
+      el.classList.add('good');
+      $('#opMulBtn').classList.add('primary');
+      $('#opMulBtn').textContent = `${leftName} × ${rightName}`;
+    } else {
+      el.textContent = `× 不能相乘：左 ${left.rows}×${left.cols}，右 ${right.rows}×${right.cols}（左边列数要等于右边行数）`;
       el.classList.add('bad');
+      $('#opMulBtn').classList.remove('primary');
+      $('#opMulBtn').textContent = `${leftName} × ${rightName}`;
     }
+  }
+
+  function effectiveDimensions(slot) {
+    const s = state.slots[slot];
+    return s.transform === 'transpose'
+      ? { rows: s.cols, cols: s.rows }
+      : { rows: s.rows, cols: s.cols };
   }
 
   /* ---------------- 结果 ---------------- */
