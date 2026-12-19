@@ -97,6 +97,9 @@
       });
 
       this.elements.keypadButtons.forEach((button) => {
+        button.addEventListener('pointerdown', () => {
+          if (this.elements.input.saveSelection) this.elements.input.saveSelection();
+        });
         button.addEventListener('click', () => this.insertKey(button));
       });
 
@@ -448,6 +451,10 @@
 
     insertKey(button) {
       const input = this.elements.input;
+      if (input && typeof input.insertKeyButton === 'function') {
+        input.insertKeyButton(button);
+        return;
+      }
       const start = input.selectionStart ?? input.value.length;
       const end = input.selectionEnd ?? start;
       const selected = input.value.slice(start, end);

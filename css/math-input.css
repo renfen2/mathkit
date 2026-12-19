@@ -1,0 +1,114 @@
+/* 结构化数学输入框（函数输入框、矩阵单元格共用） */
+math-input {
+  display: block;
+  min-width: 0;
+  outline: none;
+  white-space: normal;
+  overflow-wrap: normal;
+  cursor: text;
+}
+
+math-input:empty::before {
+  content: attr(placeholder);
+  color: var(--muted, var(--subtle, #8796ad));
+  opacity: .65;
+  pointer-events: none;
+}
+
+.mi-frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  vertical-align: middle;
+  margin: 0 2px;
+  line-height: 1.08;
+  text-align: center;
+}
+
+.mi-num {
+  display: block;
+  padding: 0 2px;
+  border-bottom: 1px solid currentColor;
+  text-align: center;
+}
+
+.mi-den {
+  display: block;
+  padding: 0 2px;
+  text-align: center;
+}
+
+.mi-sup {
+  display: inline-flex;
+  align-items: flex-start;
+  vertical-align: middle;
+  line-height: 1.1;
+  margin: 0 1px;
+}
+
+.mi-base {
+  display: inline-block;
+}
+
+.mi-exp {
+  display: inline-block;
+  margin-left: 1px;
+  font-size: .68em;
+  line-height: 1;
+  transform: translateY(-.55em);
+}
+
+/* 矩阵单元格 */
+math-input.cell-input {
+  width: auto;
+  min-width: 66px;
+  max-width: 220px;
+  height: auto;
+  min-height: 48px;
+  padding: 4px 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: auto;
+  text-align: center;
+}
+
+/* 符号计算输入框 */
+.input-shell math-input {
+  width: 100%;
+  min-width: 0;
+  padding: 12px 13px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink, #0d1b34);
+  font-family: var(--font-ui, inherit);
+  font-size: 14px;
+  line-height: 1.8;
+  overflow-x: auto;
+}
+
+.input-shell math-input:focus {
+  outline: 0;
+}
+
+/* 导数页函数输入框 */
+math-input.derivative-input {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 48px;
+  padding: 8px 12px;
+  line-height: 1.7;
+  overflow-x: auto;
+}
+
+@media (max-width: 880px) {
+  math-input.cell-input {
+    min-width: 54px;
+    min-height: 44px;
+  }
+}

@@ -467,6 +467,16 @@ powershell -NoProfile -ExecutionPolicy Bypass -File `
 - 计算页用 `attachMath` 按 `[data-tex]` 识别并挂到结果标题、panel、pair 卡片；矩阵结果/特征值用 `attachText`，导数页也用 `attachText`；
 - 输入框不主动显示知识卡片按钮；点按钮弹出定义、出现原因、性质卡片。
 
+## 6.131 结构化数学输入（V6.52）
+
+- 新增 `js/math-input.js`（自定义元素 `<math-input>`）与 `css/math-input.css`；
+- 输入 `/` 自动生成竖式分数并进入分母；`^` 或 `**` 生成上标并进入指数；
+- 点击分子/分母/指数可定位，桌面端右键可跳出当前分数或指数；
+- 已接入导数页函数输入框、符号计算表达式输入框、矩阵单元格；
+- `value` 返回普通表达式文本，继续兼容原有解析、矩阵校验和计算；
+- 现有输入加载时按普通文本显示，新输入时自动结构化；连续 `/` 采用编辑器默认嵌套行为，例如 `a/b/c` 显示为 `a/(b/c)`；
+- 导数页键盘按钮通过 `insertKeyButton` 接入结构化输入。
+
 ## 7. 禁止事项
 
 - 不要删 `matrix/` 下的 `core/`、`js/data.js` 分层规则

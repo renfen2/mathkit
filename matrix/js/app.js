@@ -294,13 +294,9 @@
 
     for (let i = 0; i < s.rows; i++) {
       for (let j = 0; j < s.cols; j++) {
-        const input = document.createElement('input');
+        const input = document.createElement('math-input');
         input.className = 'cell-input';
-        input.type = 'text';
-        input.inputMode = 'text';
-        input.autocomplete = 'off';
-        input.spellcheck = false;
-        input.placeholder = '0';
+        input.setAttribute('placeholder', '0');
         input.dataset.row = String(i);
         input.dataset.col = String(j);
         input.value = s.cells[i][j];

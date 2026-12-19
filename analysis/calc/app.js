@@ -988,13 +988,15 @@ const CALC_API = window.CALC_API_BASE || "";
      Form templates
      ------------------------------------------------------------------------ */
 
-  function fieldShell({ id, label, prefix, value, placeholder, note, type = "text", attrs = "" }) {
+  function fieldShell({ id, label, prefix, value, placeholder, note, type = "text", attrs = "", math = false }) {
     return `
       <div class="field">
         <label class="field-label" for="${id}">${label}</label>
         <div class="input-shell">
           ${prefix ? `<span class="input-prefix">${prefix}</span>` : ""}
-          <input id="${id}" type="${type}" value="${esc(value)}" placeholder="${esc(placeholder)}" spellcheck="false" autocomplete="off" inputmode="text" ${attrs}>
+          ${math
+            ? `<math-input id="${id}" data-initial-value="${esc(value)}" placeholder="${esc(placeholder)}" ${attrs}></math-input>`
+            : `<input id="${id}" type="${type}" value="${esc(value)}" placeholder="${esc(placeholder)}" spellcheck="false" autocomplete="off" inputmode="text" ${attrs}>`}
         </div>
         ${note ? `<span class="input-note">${note}</span>` : ""}
       </div>`;
@@ -1031,8 +1033,9 @@ const CALC_API = window.CALC_API_BASE || "";
           label: '函数表达式 <code>f(x)</code>',
           prefix: "f(x) =",
           value: v.expr,
-          placeholder: "例如 sin(x)/x",
-          attrs: 'data-field="expr"',
+  placeholder: "例如 sin(x)/x",
+  math: true,
+  attrs: 'data-field="expr"',
         })}
 
         <div class="field-row">
@@ -1109,8 +1112,9 @@ const CALC_API = window.CALC_API_BASE || "";
             label: '通项 <code>aₙ</code>',
             prefix: "aₙ =",
             value: v.expr,
-            placeholder: "例如 (1+1/n)^n",
-            attrs: 'data-field="expr"',
+  placeholder: "例如 (1+1/n)^n",
+  math: true,
+  attrs: 'data-field="expr"',
           })}
         </div>
 
@@ -1120,8 +1124,9 @@ const CALC_API = window.CALC_API_BASE || "";
             label: '递推式 <code>aₙ₊₁ = f(aₙ)</code>',
             prefix: "aₙ₊₁ =",
             value: v.rhs,
-            placeholder: "例如 (a+2/a)/2",
-            attrs: 'data-field="rhs"',
+  placeholder: "例如 (a+2/a)/2",
+  math: true,
+  attrs: 'data-field="rhs"',
           })}
           ${fieldShell({
             id: "sequence-initial",
@@ -1148,8 +1153,9 @@ const CALC_API = window.CALC_API_BASE || "";
               label: '通项 <code>aₙ</code>',
               prefix: "aₙ =",
               value: v.targetExpr,
-              placeholder: "例如 1/n",
-              attrs: 'data-field="targetExpr"',
+  placeholder: "例如 1/n",
+  math: true,
+  attrs: 'data-field="targetExpr"',
             })}
           </div>
 
@@ -1159,8 +1165,9 @@ const CALC_API = window.CALC_API_BASE || "";
               label: '递推式 <code>aₙ₊₁ = f(aₙ)</code>',
               prefix: "aₙ₊₁ =",
               value: v.targetRhs,
-              placeholder: "例如 sin(a)",
-              attrs: 'data-field="targetRhs"',
+  placeholder: "例如 sin(a)",
+  math: true,
+  attrs: 'data-field="targetRhs"',
             })}
             ${fieldShell({
               id: "sequence-target-initial",
@@ -1236,8 +1243,9 @@ const CALC_API = window.CALC_API_BASE || "";
             label: '被积函数 <code>f(x)</code>',
             prefix: "∫",
             value: v.expr,
-            placeholder: "例如 x*exp(x)",
-            attrs: 'data-field="expr"',
+  placeholder: "例如 x*exp(x)",
+  math: true,
+  attrs: 'data-field="expr"',
           })}
         </div>
 
@@ -1312,8 +1320,9 @@ const CALC_API = window.CALC_API_BASE || "";
             label: '通项 <code>uₖ</code>',
             prefix: isProduct ? "Π" : "Σ",
             value: v.expr,
-            placeholder: "例如 1/k^2",
-            attrs: 'data-field="expr"',
+  placeholder: "例如 1/k^2",
+  math: true,
+  attrs: 'data-field="expr"',
           })}
         </div>
 
