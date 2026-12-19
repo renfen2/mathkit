@@ -509,6 +509,13 @@
 
         this.elements.functionDisplay.textContent = this.result.inputText;
         this.elements.derivativeDisplay.textContent = this.result.derivativeText;
+        const resultGrid = this.elements.content.querySelector('.derivative-result-grid');
+        if (window.SpecialFunctions && resultGrid) {
+          window.SpecialFunctions.attachText(
+            resultGrid,
+            `${this.result.inputText} ${this.result.derivativeText}`,
+          );
+        }
         this.updateTangent();
       } catch (error) {
         this.hideResults();

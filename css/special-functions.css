@@ -1,0 +1,208 @@
+/* 非基本函数知识卡片（数学分析、矩阵共用） */
+.sf-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  width: 100%;
+}
+
+.sf-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border: 1px solid var(--cell-line, var(--line, #dbe5f1));
+  border-radius: 999px;
+  background: var(--cell, var(--surface-soft, #f8fafc));
+  color: var(--muted, #62718a);
+  font: 500 12px/1.2 inherit;
+  cursor: pointer;
+}
+
+.sf-trigger:hover {
+  border-color: var(--accent, var(--blue, #1f5eff));
+  color: var(--accent, var(--blue, #1f5eff));
+}
+
+.sf-trigger-icon {
+  color: var(--accent, var(--blue, #1f5eff));
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.sf-trigger-info {
+  color: var(--muted, #62718a);
+  font-size: 12px;
+}
+
+.sf-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 7200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(8, 15, 35, .55);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+
+.sf-overlay[hidden] { display: none; }
+
+.sf-panel {
+  width: min(700px, 94vw);
+  max-height: 84vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--cell-line, var(--line, #dbe5f1));
+  border-radius: 16px;
+  background: var(--panel, var(--surface, #fff));
+  color: var(--text, var(--ink, #0d1b34));
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .35);
+}
+
+.sf-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--cell-line, var(--line, #dbe5f1));
+}
+
+.sf-head-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.sf-badge {
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  background: var(--accent-soft, var(--blue-soft, #eaf1ff));
+  color: var(--accent, var(--blue, #1f5eff));
+  font: 700 18px/1 Georgia, "Times New Roman", serif;
+}
+
+.sf-title-text {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.sf-title-name {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.sf-title-zh {
+  font-size: 12px;
+  color: var(--muted, #62718a);
+}
+
+.sf-close {
+  flex: 0 0 auto;
+  padding: 6px 12px;
+  border: 1px solid var(--cell-line, var(--line, #dbe5f1));
+  border-radius: 8px;
+  background: var(--cell, var(--surface-soft, #f8fafc));
+  color: var(--text, var(--ink, #0d1b34));
+  font: 500 12px/1 inherit;
+  cursor: pointer;
+}
+
+.sf-close:hover {
+  border-color: var(--accent, var(--blue, #1f5eff));
+}
+
+.sf-body {
+  overflow: auto;
+  padding: 16px 18px 20px;
+}
+
+.sf-section {
+  margin: 0 0 16px;
+}
+
+.sf-section:last-child { margin-bottom: 0; }
+
+.sf-section h4 {
+  margin: 0 0 7px;
+  color: var(--accent, var(--blue, #1f5eff));
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.sf-section p {
+  margin: 0;
+  color: var(--text, var(--ink, #0d1b34));
+  font-size: 13.5px;
+  line-height: 1.85;
+}
+
+.sf-formula {
+  padding: 10px 12px;
+  border: 1px solid var(--cell-line, var(--line, #dbe5f1));
+  border-radius: 10px;
+  background: var(--cell, var(--surface-soft, #f8fafc));
+  color: var(--text, var(--ink, #0d1b34));
+  font-family: var(--font-math, "KaTeX_Main", "Times New Roman", "Microsoft YaHei", serif);
+  font-size: 18px;
+  line-height: 2;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.sf-properties {
+  margin: 0;
+  padding-left: 20px;
+  color: var(--text, var(--ink, #0d1b34));
+  font-size: 13.5px;
+  line-height: 1.85;
+}
+
+.sf-properties li { margin: 3px 0; }
+
+.sf-frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: stretch;
+  vertical-align: middle;
+  margin: 0 2px;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.sf-frac-top {
+  border-bottom: 1px solid currentColor;
+  padding: 0 3px;
+}
+
+.sf-frac-bottom { padding: 0 3px; }
+
+.sf-formula sub, .sf-formula sup,
+.sf-properties sub, .sf-properties sup,
+.sf-section p sub, .sf-section p sup {
+  font-size: .72em;
+}
+
+body.sf-modal-open { overflow: hidden; }
+
+@media (max-width: 600px) {
+  .sf-overlay { padding: 10px; align-items: flex-end; }
+  .sf-panel { width: 100%; max-height: 88vh; border-radius: 16px 16px 10px 10px; }
+  .sf-body { padding: 14px 14px 18px; }
+  .sf-formula { font-size: 16px; }
+}

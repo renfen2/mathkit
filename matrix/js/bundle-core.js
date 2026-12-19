@@ -4214,6 +4214,7 @@ function describeResult(result) {
     if (!body) return;
     body.innerHTML = `<div class="eigen-trace-result">${wrapExpr(`迹 tr(A) = <b>${expr(data.scalar)}</b>`)}</div>`;
     if (root.ExprViewer) root.ExprViewer.scan(body);
+    if (root.SpecialFunctions) root.SpecialFunctions.attachText(body, body.textContent);
   }
 
   function renderAll(data) {
@@ -4276,6 +4277,7 @@ function describeResult(result) {
 
     body.innerHTML = html;
     if (root.ExprViewer) root.ExprViewer.scan(body);
+    if (root.SpecialFunctions) root.SpecialFunctions.attachText(body, body.textContent);
   }
 
   async function run(mode) {

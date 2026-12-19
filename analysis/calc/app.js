@@ -1245,7 +1245,10 @@ const CALC_API = window.CALC_API_BASE || "";
           <div class="field-row">
             <div class="field">
               <label class="field-label" for="integral-lower">下限 <em>a</em></label>
-              <div class="input-shell"><input id="integral-lower" type="text" value="${esc(v.lower)}" placeholder="0 或 -oo" spellcheck="false" autocomplete="off" data-field="lower"></div>
+              <div class="input-shell">
+                <input id="integral-lower" type="text" value="${esc(v.lower)}" placeholder="0 或 -oo" spellcheck="false" autocomplete="off" data-field="lower">
+                <button type="button" class="inline-action" data-infinity="integral-lower" data-infinity-value="-oo" title="设为负无穷大">−∞</button>
+              </div>
             </div>
             <div class="field">
               <label class="field-label" for="integral-upper">上限 <em>b</em></label>
@@ -1644,9 +1647,10 @@ const CALC_API = window.CALC_API_BASE || "";
       button.addEventListener("click", () => {
         const target = document.getElementById(button.dataset.infinity);
         if (!target) return;
-        target.value = "oo";
+        const value = button.dataset.infinityValue || "oo";
+        target.value = value;
         const key = target.dataset.field;
-        if (key) state.forms[tool.id][key] = "oo";
+        if (key) state.forms[tool.id][key] = value;
         target.focus();
       });
     });
@@ -2438,6 +2442,7 @@ const CALC_API = window.CALC_API_BASE || "";
 
     renderAllMath(card);
     initInteractivePanels(card);
+    if (window.SpecialFunctions) window.SpecialFunctions.attachMath(card);
   }
 
   function renderError(message, tool) {

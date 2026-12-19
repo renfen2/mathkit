@@ -459,6 +459,14 @@ powershell -NoProfile -ExecutionPolicy Bypass -File `
 - 读取剪贴板后按当前 rows×cols 校验数量，整段不匹配时尝试第一行；
 - 只填入输入框，不自动载入；剪贴板读不到时沿用内部 `state.clipText`。
 
+## 6.130 特殊函数知识卡片（V6.51）
+
+- 新增 `js/special-functions.js` 与 `css/special-functions.css`；
+- 积分下限增加 `−∞` 按钮（`data-infinity-value="-oo"`），与上限 `∞` 对称；
+- 结果/步骤中的 `erf、erfc、erfi、Ei、li、Si、Ci、Shi、Chi、Γ、ζ、W` 等非基本函数会显示 `ƒ 函数名` 知识卡片按钮；
+- 计算页用 `attachMath` 按 `[data-tex]` 识别并挂到结果标题、panel、pair 卡片；矩阵结果/特征值用 `attachText`，导数页也用 `attachText`；
+- 输入框不主动显示知识卡片按钮；点按钮弹出定义、出现原因、性质卡片。
+
 ## 7. 禁止事项
 
 - 不要删 `matrix/` 下的 `core/`、`js/data.js` 分层规则

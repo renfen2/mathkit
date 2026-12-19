@@ -468,6 +468,12 @@
       body.appendChild(div);
     }
     if (window.ExprViewer) window.ExprViewer.scan(body);
+    if (window.SpecialFunctions) {
+      const source = payload.matrix
+        ? payload.matrix.map(row => row.map(v => String(v)).join(' ')).join(' ')
+        : String(payload.scalar);
+      window.SpecialFunctions.attachText(body, source);
+    }
     $('#copyBtn').disabled = false;
     $('#saveBtn').disabled = !payload.matrix;
   }
