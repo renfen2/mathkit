@@ -3,6 +3,8 @@
 数学工具箱网址：https://mathkit.pages.dev/portal.html  
 下载与安装：https://mathkit.pages.dev/install.html
 
+团队：党\*\*、钟\*\*、翟\*\*
+
 统一门户 + 已完成的线性方程组模块 + 数学分析模块的有限集合运算（第四步）+ 导数与切线（第四步）。
 
 - **高等代数**
