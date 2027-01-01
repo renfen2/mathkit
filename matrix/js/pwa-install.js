@@ -10,6 +10,7 @@
 
   var deferred = null;
   var installed = false;
+  var prompting = false;
 
   function isStandalone() {
     return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
@@ -96,6 +97,12 @@
         b.disabled = false;
       }
     }
+    var notes = document.querySelectorAll('[data-pwa-install-note]');
+    for (var j = 0; j < notes.length; j++) {
+      notes[j].textContent = (installed || isStandalone())
+        ? '已安装，可从桌面 / 开始菜单打开'
+        : '点击后按浏览器提示确认，装好可从桌面 / 开始菜单打开';
+    }
   }
 
   function appUrl() {
@@ -147,7 +154,14 @@
         '<p><b>方法二</b>：点「用 Chrome 打开」，没反应就用方法一。</p>' +
         '<p>或者：' + menuPath(name) + '（可能带地址栏、不一定能离线）。</p>';
     } else {
-      steps = '<p>请用 Chrome 或 Edge 打开本页，点地址栏右侧的 <b>安装</b> 图标。</p>';
+      var menu = /Edge/i.test(name)
+        ? 'Edge 右上角 <b>…</b> → <b>应用</b> → <b>将此站点作为应用安装</b>'
+        : /Chrome/i.test(name)
+          ? 'Chrome 右上角 <b>⋮</b> → <b>投放、保存和分享</b> → <b>将网页作为应用安装</b>'
+          : 'Chrome / Edge 右上角菜单 → <b>安装应用</b>';
+      steps = '<p>当前浏览器暂时没有弹出一键安装提示。你还可以：</p>' +
+        '<p><b>方法一</b>：' + menu + '。</p>' +
+        '<p><b>方法二</b>：点地址栏右侧的 <b>安装</b> 图标，或查看全平台安装教程。</p>';
     }
 
     var box = document.createElement('div');
@@ -205,6 +219,7 @@
   }
 
   async function install() {
+    if (prompting) return;
     if (installed || isStandalone()) {
       toast('已经安装过了');
       return;
@@ -212,6 +227,7 @@
 
     if (deferred) {
       try {
+        prompting = true;
         deferred.prompt();
         var choice = await deferred.userChoice;
         deferred = null;
@@ -224,6 +240,8 @@
         }
       } catch (e) {
         showGuide();
+      } finally {
+        prompting = false;
       }
       return;
     }

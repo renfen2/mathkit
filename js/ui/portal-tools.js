@@ -247,7 +247,7 @@
   function markInApp() {
     if (location.host === 'appassets.androidplatform.net') {
       document.documentElement.dataset.app = 'installed';
-      document.querySelectorAll('[data-pwa-install]').forEach(function (el) { el.hidden = true; });
+      document.querySelectorAll('[data-pwa-install], [data-pwa-install-host]').forEach(function (el) { el.hidden = true; });
     }
   }
 

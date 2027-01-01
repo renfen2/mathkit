@@ -46,6 +46,32 @@
   font-size: 11.5px;
 }
 
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-top: 18px;
+}
+
+.hero-install-btn {
+  height: 38px;
+  padding: 0 18px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  box-shadow: 0 6px 18px rgba(59, 130, 246, 0.22);
+}
+
+.hero-install-btn.is-installed {
+  box-shadow: none;
+}
+
+.hero-install-note {
+  color: var(--text-faint);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
 .status-dot {
   width: 6px;
   height: 6px;
@@ -358,6 +384,19 @@ a.module-card--external:hover .card-action {
     font-size: 28px;
   }
 
+  .hero-actions {
+    align-items: flex-start;
+    margin-top: 14px;
+  }
+
+  .hero-install-btn {
+    width: 100%;
+  }
+
+  .hero-install-note {
+    flex-basis: 100%;
+  }
+
   .section-heading {
     align-items: center;
   }
@@ -565,5 +604,4 @@ a.module-card--external:hover .card-action {
 @media (max-width: 560px) {
   .limit-picker__options { grid-template-columns: 1fr; }
 }
-
 
