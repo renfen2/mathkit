@@ -1,0 +1,6 @@
+798acb3819550109629dc340eca16191ed86476aa3d821f5741501673a75961c  mathkit-promo-hd-compare.jpg
+c301063a035fc9598c2730449ce14f27b92181c13d72f1e97173efe01f0cd448  mathkit-promo-hd-contact-sheet.jpg
+be3e67755de922cd3ca5cd1d0d68cd0021f28a674b39e8c1aa5e0b8c2b360652  mathkit-promo-hd-cover.jpg
+c8947102a325208cb30aca0fe8f201cf932e0697d8fdc751d4ef55ea5392ee29  mathkit-promo-hd-cover-4k.jpg
+ccd12aeeea008d6fd52b2a729c5c16d626625731f735c81051800492bbd5d8aa  mathkit-promo-hd-endcard.jpg
+2db487f6f64eed88773a0b997a316317a4d1b1735bf0db5efdd418a81c04a954  mathkit-promo-hd-formula-still.jpg
